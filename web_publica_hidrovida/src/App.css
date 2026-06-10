@@ -1,0 +1,547 @@
+/* ===================================================
+   HidroVida - Main Stylesheet
+   Replica fiel del diseño de referencia
+   =================================================== */
+
+/* ===== Design Tokens ===== */
+:root {
+  --color-primary-light: #6F9FBC;
+  --color-primary-dark: #1F5E91;
+  --color-bg: #EAF4F9;
+  --color-navbar: #7BAFD4;
+  --color-text-dark: #1A4B6B;
+  --color-text-body: #3A8BB7;
+  --color-white: #FFFFFF;
+  --color-hover-dark: #164059;
+  --color-active: #1A4B6B;
+  --shadow-navbar: 0 4px 16px rgba(31, 94, 145, 0.12);
+  --transition-fast: 0.25s ease;
+  --transition-normal: 0.35s ease;
+  --navbar-height: 120px;
+  --max-width: 1400px;
+}
+
+/* ===== Layout Container ===== */
+.landing-container {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: pageLoad 0.6s ease-out;
+}
+
+@keyframes pageLoad {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===================================================
+   NAVBAR — Fiel a la referencia
+   =================================================== */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-navbar);
+  padding: 0 40px;
+  height: var(--navbar-height);
+  color: var(--color-white);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-navbar);
+}
+
+/* --- Nav blocks layout --- */
+.nav-block {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-left {
+  min-width: 200px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.nav-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 70px;
+}
+
+.nav-right {
+  min-width: 180px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* --- Logo --- */
+.logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-text {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* --- Nav Items --- */
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--color-white);
+  gap: 6px;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.nav-item:hover {
+  transform: translateY(-2px);
+  opacity: 0.85;
+}
+
+.nav-item svg {
+  width: 36px;
+  height: 36px;
+  transition: all var(--transition-fast);
+}
+
+/* Iconos con FILL (relleno sólido blanco) — como en la referencia */
+.nav-item svg.fill-icon {
+  fill: var(--color-white);
+  stroke: none;
+}
+
+/* Iconos con stroke para los que lo necesitan */
+.nav-item svg.stroke-icon {
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-item span {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* Active state — texto más oscuro como en la referencia */
+.nav-item.active {
+  color: var(--color-active);
+}
+
+.nav-item.active svg.fill-icon {
+  fill: var(--color-active);
+}
+
+.nav-item.active svg.stroke-icon {
+  stroke: var(--color-active);
+}
+
+/* --- Hamburger Menu (mobile) --- */
+.hamburger-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--color-white);
+  cursor: pointer;
+  padding: 8px;
+}
+
+.hamburger-btn svg {
+  width: 28px;
+  height: 28px;
+  stroke: var(--color-white);
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Mobile Nav Overlay --- */
+.mobile-nav-overlay {
+  display: none;
+}
+
+/* ===================================================
+   HERO SECTION — Fiel a la referencia
+   =================================================== */
+.main-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 50px 60px;
+  background-color: var(--color-bg);
+  overflow: hidden;
+}
+
+.hero-section {
+  display: flex;
+  width: 100%;
+  max-width: 1448px;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hero-text-column {
+  position: relative;
+  z-index: 10;
+  flex: 0 0 45%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+  padding: 0 20px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-text-column h1 {
+  color: var(--color-text-dark);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 18px;
+}
+
+.hero-text-column p {
+  color: var(--color-text-body);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+
+/* --- CTA Button — como en la referencia --- */
+.cta-button {
+  background-color: var(--color-text-dark);
+  color: var(--color-white);
+  border: none;
+  border-radius: 12px;
+  padding: 13px 34px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cta-button:hover {
+  background-color: var(--color-hover-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(31, 94, 145, 0.3);
+}
+
+.cta-button:active {
+  transform: translateY(0);
+}
+
+.cta-arrow {
+  display: inline-flex;
+  transition: transform var(--transition-fast);
+}
+
+.cta-button:hover .cta-arrow {
+  transform: translateX(3px);
+}
+
+/* --- Image Column --- */
+.hero-image-column {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 55%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.hero-image {
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  object-fit: contain;
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+}
+
+/* --- Posiciones absolutas exactas para pantallas grandes --- */
+@media (min-width: 1449px) {
+  .hero-section {
+    position: relative;
+    height: 800px;
+    display: block;
+  }
+
+  .hero-text-column {
+    position: absolute;
+    width: 555px;
+    height: 358px;
+    left: 100px;
+    top: 220px;
+    padding: 0;
+  }
+
+  .hero-image {
+    position: absolute;
+    width: 1200px;
+    height: 580px;
+    left: 442px;
+    top: 50px;
+    max-width: none;
+  }
+}
+
+/* ===================================================
+   RESPONSIVE — Tablet (max-width: 1024px)
+   =================================================== */
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 0 24px;
+    height: 100px;
+  }
+
+  .nav-center {
+    gap: 36px;
+  }
+
+  .nav-item svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-item span {
+    font-size: 12px;
+  }
+
+  .logo-text {
+    font-size: 22px;
+  }
+
+  .main-content {
+    padding: 32px 28px 50px;
+  }
+
+  .hero-text-column h1 {
+    font-size: 28px;
+  }
+
+  .hero-text-column p {
+    font-size: 16px;
+  }
+
+  .hero-image {
+    max-width: 500px;
+  }
+}
+
+/* ===================================================
+   RESPONSIVE — Mobile (max-width: 768px)
+   =================================================== */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 20px;
+    height: 70px;
+  }
+
+  .nav-left {
+    min-width: auto;
+    gap: 0;
+  }
+
+  .logo-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    font-size: 18px;
+  }
+
+  /* Hide desktop nav, show hamburger */
+  .nav-center,
+  .nav-right {
+    display: none;
+  }
+
+  .hamburger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Mobile Nav Overlay */
+  .mobile-nav-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(26, 75, 107, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 2000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .mobile-nav-overlay.open {
+    display: flex;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .mobile-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: var(--color-white);
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .mobile-close-btn svg {
+    width: 32px;
+    height: 32px;
+    stroke: var(--color-white);
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-nav-overlay .nav-item {
+    padding: 14px 28px;
+    gap: 10px;
+    flex-direction: row;
+    width: 220px;
+    justify-content: flex-start;
+    border-radius: 12px;
+  }
+
+  .mobile-nav-overlay .nav-item svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .mobile-nav-overlay .nav-item span {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .mobile-nav-overlay .nav-item:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: none;
+    opacity: 1;
+  }
+
+  .mobile-nav-overlay .nav-item.active {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+
+  .main-content {
+    padding: 28px 20px 40px;
+  }
+
+  .hero-section {
+    flex-direction: column;
+    text-align: center;
+    gap: 28px;
+  }
+
+  .hero-text-column {
+    flex: none;
+    width: 100%;
+    order: 1;
+    padding: 0;
+  }
+
+  .hero-text-column h1 {
+    font-size: 28px;
+  }
+
+  .hero-text-column p {
+    font-size: 15px;
+    max-width: 100%;
+  }
+
+  .cta-button {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .hero-image-column {
+    flex: none;
+    width: 100%;
+    justify-content: center;
+    order: 2;
+  }
+
+  .hero-image {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-text-column h1 {
+    font-size: 24px;
+  }
+
+  .hero-text-column p {
+    font-size: 14px;
+  }
+
+  .cta-button {
+    font-size: 15px;
+    padding: 12px 24px;
+  }
+}
