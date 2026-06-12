@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, Link } from 'react-router-dom';
 import logoImg from '../assets/logo_blanco.svg';
+import logoBlancoPng from '../assets/logo_blanco.png';
 
 import iconInicio from '../assets/Inicio_blanco.svg';
 import iconInicioSelected from '../assets/Component.svg';
@@ -15,6 +16,9 @@ import iconAlerta from '../assets/icon-notificacion.svg';
 import iconAlertaSelected from '../assets/icon-notificacion_seleccionado.svg';
 
 import iconLogin from '../assets/icon-perfil.svg';
+
+import facebookIcon from '../assets/facebook.svg';
+import instaIcon from '../assets/insta.svg';
 
 const Layout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -208,8 +212,65 @@ const Layout = () => {
       <main className="main-content">
         <Outlet />
       </main>
+
+      {/* ── FOOTER ── */}
+      <footer className="ul-footer">
+        <div className="ul-footer-inner">
+
+          {/* Columna 1: Marca */}
+          <div className="ul-footer-brand">
+            <Link to="/Inicio" className="ul-footer-logo">
+              <img src={logoBlancoPng} alt="HidroVida logo" style={{ width: '202px', height: 'auto' }} />
+            </Link>
+            <p className="ul-footer-desc">Comprometidos con la calidad del agua y bienestar de nuestra comunidad</p>
+          </div>
+
+          {/* Columna 2: Enlaces rápidos */}
+          <div className="ul-footer-col">
+            <h5>Enlaces rápidos</h5>
+            <ul>
+              <li><Link to="/Inicio">Inicio</Link></li>
+              <li><Link to="/Monitoreo">Monitoreo</Link></li>
+              <li><Link to="/Reportes">Reportes</Link></li>
+              <li><Link to="/Alertas">Alertas</Link></li>
+            </ul>
+          </div>
+
+          {/* Columna 3: Soporte */}
+          <div className="ul-footer-col">
+            <h5>Soporte</h5>
+            <ul>
+              <li><a href="#">Centro de ayuda</a></li>
+              <li><a href="#">Preguntas frecuentes</a></li>
+              <li><a href="#">Contacto</a></li>
+              <li><a href="#">Términos de uso</a></li>
+              <li><a href="#">Políticas de privacidad</a></li>
+            </ul>
+          </div>
+
+          {/* Columna 4: Síguenos */}
+          <div className="ul-footer-col">
+            <h5>Síguenos</h5>
+            <div className="ul-social-links">
+              <a href="#" className="ul-social-link">
+                <img src={facebookIcon} alt="Facebook" />
+                <span>HidroVida.sv</span>
+              </a>
+              <a href="#" className="ul-social-link">
+                <img src={instaIcon} alt="Instagram" />
+                <span>@hidrovida.sv</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+        <div className="ul-copyright">© 2026 HidroVida. Todos los derechos reservados.</div>
+      </footer>
     </div>
   );
-};
+}
+
+
+
 
 export default Layout;
