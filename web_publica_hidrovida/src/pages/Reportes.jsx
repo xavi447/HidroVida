@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import aguaSuciaIcon from '../assets/iconos_reporte/agua_sucia.svg';
 import sinAguaIcon from '../assets/iconos_reporte/sin_agua.svg';
 import malOlorIcon from '../assets/iconos_reporte/mal_olor.svg';
 import tuberiaRotaIcon from '../assets/iconos_reporte/tuberia_rota.svg';
 
 const Reportes = () => {
+  const navigate = useNavigate();
   const [categoria, setCategoria] = useState('agua_sucia');
   const [detalles, setDetalles] = useState('');
   const [ubicacion, setUbicacion] = useState('');
@@ -125,7 +127,7 @@ const Reportes = () => {
           <button type="button" className="reportes-cancel-btn">
             CANCELAR
           </button>
-          <button type="button" className="reportes-send-btn">
+          <button type="button" className="reportes-send-btn" onClick={() => navigate('/Login')}>
             ENVIAR
           </button>
         </div>
