@@ -9,9 +9,9 @@ import tipWasher from '../assets/image 4.png';
 
 
 import iconAlertTriangle from '../assets/Vector.svg';
-
-
 import iconReporte from '../assets/icon-reporte_seleccionado.svg';
+import statIconImg from '../assets/stat-icon-img.svg';
+import vector1 from '../assets/Vector (1).svg';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -86,9 +86,7 @@ const Home = () => {
           <div className="dashboard-stats">
             <div className="stat-item">
               <div className="stat-icon-img">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="#1A3A52" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M9 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm11.5-2V5h-1v7l-2 3v2h6v-2l-2-3zm-1.5 3h-2l1-1.5 1 1.5z" />
-                </svg>
+                <img src={statIconImg} alt="Icono de estado" style={{ width: '60px', height: '60px' }} />
               </div>
               <div className="stat-text">
                 <h4>Tu agua hoy:</h4>
@@ -98,10 +96,7 @@ const Home = () => {
             </div>
             <div className="stat-item">
               <div className="stat-icon-img">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="12" cy="12" r="10" stroke="#1A3A52" strokeWidth="2.5" />
-                  <path d="M12 6V12L16 14" stroke="#1A3A52" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <img src={vector1} alt="Icono de reloj" style={{ width: '60px', height: '60px' }} />
               </div>
               <div className="stat-text">
                 <h4>Última medición</h4>
