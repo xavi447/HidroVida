@@ -1163,7 +1163,8 @@
 }
 
 .alert-content {
-  display: contents; /* Allows children to participate in the grid */
+  display: contents;
+  /* Allows children to participate in the grid */
 }
 
 .alert-icon {
@@ -1252,6 +1253,7 @@
   align-items: flex-end;
   justify-content: center;
 }
+
 .gauge-inner {
   width: 190px;
   height: 95px;
@@ -1280,6 +1282,7 @@
   font-weight: 800;
   color: var(--color-text-dark);
 }
+
 .gauge-inner span:nth-of-type(2) {
   font-size: 18px;
   font-weight: 800;
@@ -1403,15 +1406,18 @@
   display: flex;
   justify-content: center;
   gap: 20px;
-  flex: 0 1 800px; /* Limits the width of the cards area to avoid empty spaces */
+  flex: 0 1 800px;
+  /* Limits the width of the cards area to avoid empty spaces */
   overflow-x: auto;
   padding-bottom: 10px;
   /* Scrollbar styles para un look más limpio */
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
+  /* Firefox */
 }
 
 .tips-grid::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+  display: none;
+  /* Chrome/Safari */
 }
 
 .tip-card {
@@ -1435,8 +1441,8 @@
 
 .tip-img {
   width: 100%;
-  height: auto;
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
 }
 
 .tip-text {
@@ -1482,7 +1488,8 @@
 }
 
 .compliance-text {
-  display: contents; /* allows SVG and text to be part of the grid if needed, or flex */
+  display: contents;
+  /* allows SVG and text to be part of the grid if needed, or flex */
 }
 
 .compliance-text {
@@ -1504,4 +1511,4 @@
 
 .compliance-link:hover {
   text-decoration: underline;
-}
+}
