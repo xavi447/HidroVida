@@ -24,18 +24,21 @@ const Login = () => {
       
       <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
         <div className="auth-form-group">
-          <label>Número de cuenta</label>
-          <input type="text" className="auth-input" placeholder="0000-000-0000" />
+          <label htmlFor="numeroCuenta">Número de cuenta</label>
+          <input type="text" id="numeroCuenta" name="numeroCuenta" className="auth-input" placeholder="0000-000-0000" autoComplete="username" />
           <span className="auth-hint">Puedes encontrar tu Número de Cuenta en el margen superior izquierdo de tu factura</span>
         </div>
         
         <div className="auth-form-group">
-          <label>Contraseña</label>
+          <label htmlFor="password">Contraseña</label>
           <div className="auth-input-wrapper">
             <input 
+              id="password"
+              name="password"
               type={showPassword ? "text" : "password"} 
               className="auth-input" 
               placeholder="Ingrese su contraseña" 
+              autoComplete="current-password"
             />
             <button 
               type="button" 

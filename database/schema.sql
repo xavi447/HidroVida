@@ -1,0 +1,59 @@
+-- -----------------------------------------------------
+-- Script de Creación de Base de Datos para HidroVida (PostgreSQL)
+-- -----------------------------------------------------
+
+-- 1. Tabla de Roles (Estructura independiente para evitar redundancia)
+CREATE TABLE roles (
+    id_rol SERIAL PRIMARY KEY,
+    nombre_rol VARCHAR(50) NOT NULL UNIQUE,
+    descripcion VARCHAR(255)
+);
+
+-- 2. Tabla de Zonas / Sectores (Para cumplir con la 3FN y evitar duplicidad de nombres de zonas)
+CREATE TABLE zonas (
+    id_zona SERIAL PRIMARY KEY,
+    nombre_zona VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 3. Tabla de Usuarios (Cuentas)
+-- Contiene las credenciales y la información de la cuenta
+CREATE TABLE usuarios (
+    id_usuario SERIAL PRIMARY KEY,
+    nombre_completo VARCHAR(150) NOT NULL,
+    numero_cuenta VARCHAR(50) NOT NULL UNIQUE, -- Restricción de unicidad para la cuenta
+    password_hash VARCHAR(255) NOT NULL, -- Destinado al hash de la contraseña (nunca texto plano)
+    id_zona INT NOT NULL,
+    id_rol INT NOT NULL,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- Claves foráneas (Relaciones)
+    CONSTRAINT fk_usuario_zona 
+        FOREIGN KEY (id_zona) 
+        REFERENCES zonas(id_zona) 
+        ON DELETE RESTRICT 
+        ON UPDATE CASCADE,
+        
+    CONSTRAINT fk_usuario_rol 
+        FOREIGN KEY (id_rol) 
+        REFERENCES roles(id_rol) 
+        ON DELETE RESTRICT 
+        ON UPDATE CASCADE
+);
+
+-- -----------------------------------------------------
+-- Registros Iniciales (Seed Data)
+-- -----------------------------------------------------
+
+-- Insertar roles iniciales requeridos para las pruebas
+-- Según las reglas, el registro desde la HU debe quedar asociado al rol 'Usuario'
+INSERT INTO roles (nombre_rol, descripcion) VALUES 
+('Usuario', 'Rol por defecto para nuevos registros de clientes'),
+('Administrador', 'Rol con acceso total al sistema');
+
+-- Insertar algunas zonas o sectores de ejemplo para poder probar el registro
+INSERT INTO zonas (nombre_zona) VALUES 
+('Centro'), 
+('Norte'), 
+('Sur'), 
+('Oriente'), 
+('Occidente');
