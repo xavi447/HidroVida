@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React from 'react';
 import alvertenciaIcon from '../assets/Alvertencia.svg';
 import notificacionIcon from '../assets/notificacion.svg';

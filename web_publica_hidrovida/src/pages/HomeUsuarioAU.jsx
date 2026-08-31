@@ -1,5 +1,4 @@
 import React from 'react';
-import heroImage from '../assets/image 5.png';
 import ActiveAlerts from '../components/ActiveAlerts';
 import { alertas } from './Alertas';
 

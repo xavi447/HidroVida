@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
 import logoImg from '../assets/logo_blanco.svg';
 import logoBlancoPng from '../assets/logo_blanco.png';
@@ -51,7 +51,7 @@ const LayoutUsuarioAU = () => {
     navigate('/');
   };
 
-  const NavItems = () => (
+  const renderNavItems = () => (
     <>
       <NavLink
         to="/usuario/inicio"
@@ -128,7 +128,7 @@ const LayoutUsuarioAU = () => {
         </div>
 
         <div className="nav-block nav-center">
-          <NavItems />
+          {renderNavItems()}
         </div>
 
         <div className="nav-block nav-right auth-nav-right">
@@ -176,7 +176,7 @@ const LayoutUsuarioAU = () => {
           <span>Bienvenido, Usuario/A</span>
         </div>
 
-        <NavItems />
+        {renderNavItems()}
 
         <button onClick={handleLogout} className="nav-item btn-logout-mobile">
           <img src={iconSalir} className="stroke-icon custom-icon" alt="Salir" style={{ width: '26px', height: '26px' }} />

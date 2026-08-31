@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import logoImg from '../assets/logo_blanco.svg';
 import logoBlancoPng from '../assets/logo_blanco.png';
@@ -45,7 +45,7 @@ const Layout = () => {
   }, [mobileMenuOpen]);
 
   // Componente de items de navegación reutilizable
-  const NavItems = () => (
+  const renderNavItems = () => (
     <>
       <NavLink
         to="/Inicio"
@@ -132,49 +132,16 @@ const Layout = () => {
 
         {/* Menú central (desktop) */}
         <div className="nav-block nav-center">
-          <NavLink to="/Inicio" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <img src={isActive ? iconInicioSelected : iconInicio} className="stroke-icon custom-icon" alt="Inicio" />
-                <span>Inicio</span>
-              </>
-            )}
-          </NavLink>
-          <NavLink to="/Monitoreo" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <img src={isActive ? iconMonitoreoSelected : iconMonitoreo} className="stroke-icon custom-icon" alt="Monitoreo" />
-                <span>Monitoreo</span>
-              </>
-            )}
-          </NavLink>
-          <NavLink to="/Reportes" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <img src={isActive ? iconReporteSelected : iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
-                <span>Reportes</span>
-              </>
-            )}
-          </NavLink>
-          <NavLink to="/Alertas" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <img src={isActive ? iconAlertaSelected : iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
-                <span>Alertas</span>
-              </>
-            )}
-          </NavLink>
+          {renderNavItems()}
         </div>
 
         {/* Login (desktop) */}
         <div className="nav-block nav-right">
-          <NavLink to="/Login" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
-                <span>Iniciar sesión</span>
-              </>
-            )}
+          <NavLink to="/Login" className="nav-item auth-link">
+            <>
+              <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
+              <span>Iniciar sesión</span>
+            </>
           </NavLink>
         </div>
 
@@ -206,7 +173,7 @@ const Layout = () => {
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
-        <NavItems />
+        {renderNavItems()}
       </div>
 
       <main className="main-content">
