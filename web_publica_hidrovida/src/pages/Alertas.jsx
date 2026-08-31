@@ -2,7 +2,7 @@ import React from 'react';
 import alvertenciaIcon from '../assets/Alvertencia.svg';
 import notificacionIcon from '../assets/notificacion.svg';
 
-const alertas = [
+export const alertas = [
   {
     id: 1,
     tipo: 'red',
