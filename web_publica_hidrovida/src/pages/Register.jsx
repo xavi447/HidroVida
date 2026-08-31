@@ -20,10 +20,30 @@ const CheckIcon = () => (
   </svg>
 );
 
+const formatAccountNumber = (value) => {
+  const cleanValue = value.replace(/\D/g, '');
+  let formattedValue = '';
+  if (cleanValue.length > 0) {
+    formattedValue += cleanValue.substring(0, 4);
+  }
+  if (cleanValue.length > 4) {
+    formattedValue += '-' + cleanValue.substring(4, 7);
+  }
+  if (cleanValue.length > 7) {
+    formattedValue += '-' + cleanValue.substring(7, 11);
+  }
+  return formattedValue;
+};
+
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [numeroCuenta, setNumeroCuenta] = useState('');
   const navigate = useNavigate();
+
+  const handleNumeroCuentaChange = (e) => {
+    setNumeroCuenta(formatAccountNumber(e.target.value));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -65,7 +85,17 @@ const Register = () => {
         
         <div className="auth-form-group">
           <label htmlFor="numeroCuenta">Número de cuenta</label>
-          <input type="text" id="numeroCuenta" name="numeroCuenta" className="auth-input" placeholder="0000-000-0000" autoComplete="username" />
+          <input 
+            type="text" 
+            id="numeroCuenta" 
+            name="numeroCuenta" 
+            className="auth-input" 
+            placeholder="0000-000-0000" 
+            autoComplete="username" 
+            value={numeroCuenta}
+            onChange={handleNumeroCuentaChange}
+            maxLength="13"
+          />
         </div>
         
         <div className="auth-form-group">
