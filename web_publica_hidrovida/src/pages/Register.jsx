@@ -40,8 +40,9 @@ const Register = () => {
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [numeroCuenta, setNumeroCuenta] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
-
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
   };
@@ -57,6 +58,11 @@ const Register = () => {
 
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) {
       alert('La contraseña no cumple con todos los requisitos solicitados.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      alert('Las contraseñas no coinciden.');
       return;
     }
 
@@ -90,14 +96,18 @@ const Register = () => {
       <img src={logoImg} alt="HidroVida Logo" className="auth-logo" />
       <h2 className="auth-subtitle">Únete a HidroVida y mantente informado sobre<br/>la gestión del agua en tu comunidad</h2>
       
+      <p className="auth-required-text" style={{ color: 'white', fontSize: '14px', marginBottom: '15px', fontWeight: 'bold' }}>
+        Los campos marcados con * son necesarios para registrarte
+      </p>
+
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-form-group">
-          <label htmlFor="nombreCompleto">Nombre completo</label>
+          <label htmlFor="nombreCompleto">Nombre completo*</label>
           <input type="text" id="nombreCompleto" name="nombreCompleto" className="auth-input" placeholder="Ej. Juan Perez" autoComplete="name" />
         </div>
         
         <div className="auth-form-group">
-          <label htmlFor="numeroCuenta">Número de cuenta</label>
+          <label htmlFor="numeroCuenta">Número de cuenta*</label>
           <input 
             type="text" 
             id="numeroCuenta" 
@@ -112,12 +122,12 @@ const Register = () => {
         </div>
         
         <div className="auth-form-group">
-          <label htmlFor="sectorZona">Sector/Zona</label>
+          <label htmlFor="sectorZona">Sector/Zona*</label>
           <input type="text" id="sectorZona" name="sectorZona" className="auth-input" placeholder="Caserío/calle/número de casa" autoComplete="off" />
         </div>
         
         <div className="auth-form-group">
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">Contraseña*</label>
           <div className="auth-input-wrapper">
             <input 
               id="password"
@@ -139,16 +149,38 @@ const Register = () => {
               <EyeIcon visible={showPassword} />
             </button>
           </div>
-          <span className="auth-hint">Tu contraseña debe contener al menos:</span>
-          {passwordFocused && (
-            <div className="password-requirements">
-              <div className="req-item" style={{ color: hasLength ? '#10b981' : 'inherit' }}><CheckIcon /> 8 caracteres</div>
-              <div className="req-item" style={{ color: hasDigit ? '#10b981' : 'inherit' }}><CheckIcon /> 1 dígito</div>
-              <div className="req-item" style={{ color: hasLower ? '#10b981' : 'inherit' }}><CheckIcon /> 1 minúscula a-z</div>
-              <div className="req-item" style={{ color: hasUpper ? '#10b981' : 'inherit' }}><CheckIcon /> 1 mayúscula a-z</div>
-              <div className="req-item" style={{ color: hasSpecial ? '#10b981' : 'inherit' }}><CheckIcon /> 1 caracter especial (@#$%&/)</div>
-            </div>
-          )}
+          <div className="auth-hint" style={{ marginTop: '8px', fontSize: '11px', color: '#e0f2fe', lineHeight: '1.4' }}>
+            Para proteger tu cuenta de HidroVida, tu contraseña debe tener un mínimo de 8 elementos y debe llevar:
+            <ul style={{ paddingLeft: '15px', margin: '4px 0' }}>
+              <li>Al menos una mayúscula y una minúscula.</li>
+              <li>Al menos un número.</li>
+              <li>Un símbolo, ejemplo: @,#,$,!</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="auth-form-group">
+          <label htmlFor="confirmPassword">Confirmar contraseña*</label>
+          <div className="auth-input-wrapper">
+            <input 
+              id="confirmPassword"
+              name="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"} 
+              className="auth-input" 
+              placeholder="********" 
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <button 
+              type="button" 
+              className="auth-password-toggle"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            >
+              <EyeIcon visible={showConfirmPassword} />
+            </button>
+          </div>
+          <span className="auth-hint">Repite tu contraseña.</span>
         </div>
         
         <button type="submit" className="auth-submit-btn">Crear cuenta</button>

@@ -4,19 +4,18 @@ import './ActiveAlerts.css';
 
 const ActiveAlerts = ({ alertas }) => {
   const navigate = useNavigate();
-  
+
   if (!alertas || alertas.length === 0) return null;
 
-  // Filtrar la primera alerta roja (mayor prioridad)
+  //prioridad
   const mainAlert = alertas.find(a => a.tipo === 'red');
 
-  // Si no hay alertas rojas, retornamos null (se oculta el componente)
+  // Si no hay alertas rojas este componente se debe de ocultar
   if (!mainAlert) return null;
 
   return (
     <div className="active-alerts-container">
       <div className="active-alert-card">
-        {/* Icono izquierdo */}
         <div className="active-alert-icon-wrapper">
           <div className="icon-circle">
             <img src={mainAlert.icono} alt="Advertencia" />
@@ -26,7 +25,7 @@ const ActiveAlerts = ({ alertas }) => {
         {/* Contenido central */}
         <div className="active-alert-content">
           <h2 className="active-alert-title">{mainAlert.titulo}</h2>
-          
+
           <div className="active-alert-meta">
             <span className="meta-item">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -43,13 +42,13 @@ const ActiveAlerts = ({ alertas }) => {
               {mainAlert.fecha}
             </span>
           </div>
-          
+
           <div className="active-alert-reason">
             <strong>Motivo:</strong> {mainAlert.motivo}
           </div>
         </div>
 
-        {/* Botón derecho */}
+
         <div className="active-alert-action">
           <button className="btn-ver-detalles" onClick={() => navigate('/usuario/alertas')}>
             Ver detalles &rarr;

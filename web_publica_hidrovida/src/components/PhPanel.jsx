@@ -8,15 +8,15 @@ const PhPanel = ({ phValue = 7.2 }) => {
     let info = {};
 
     if (phValue >= 6.5 && phValue <= 8.5) {
-      // Verde (Seguro): pH entre 6.5 y 8.5. Lo posicionamos en la zona verde (20 a 80 grados)
+
       calculatedAngle = 20 + ((phValue - 6.5) / 2) * 60;
       info = { text: 'SEGURO', color: '#33BF00', darkColor: '#24A7B5' };
     } else if ((phValue >= 5.5 && phValue < 6.5) || (phValue > 8.5 && phValue <= 9.5)) {
-      // Amarillo (Precaución): un poco bajo o un poco alto. Lo posicionamos en la zona amarilla (~120 grados)
+
       calculatedAngle = 120;
       info = { text: 'PRECAUCIÓN', color: '#F0D000', darkColor: '#D4B800' };
     } else {
-      // Rojo (Peligro): muy bajo o muy alto. Lo posicionamos en la zona roja (~165 grados)
+
       calculatedAngle = 165;
       info = { text: 'PELIGRO', color: '#FF0000', darkColor: '#C0392B' };
     }

@@ -19,7 +19,6 @@ export const alertas = [
   {
     id: 2,
     tipo: 'yellow',
-    // Aca va el icono svg llamado notificacion.svg
     icono: notificacionIcon,
     titulo: 'Corte próxima semana',
     fecha: 'Lunes 28 de abril; todo el día.',
@@ -40,38 +39,36 @@ export default function Alertas() {
           </div>
         ) : (
           alertas.map((alerta) => (
-          <div
-            key={alerta.id}
-            className={`alertas-card alert-card-${alerta.tipo}`}
-            id={`alerta-card-${alerta.id}`}
-          >
-            {/* Icono izquierdo */}
-            <div className="alertas-card-icon-wrap">
-              <img
-                src={alerta.icono}
-                alt={alerta.tipo === 'red' ? 'Advertencia' : 'Notificación'}
-                className="alertas-card-svg-icon"
-              />
-            </div>
-
-            {/* Contenido */}
-            <div className="alertas-card-content">
-              <div className="alertas-card-title">{alerta.titulo}</div>
-              <div className="alertas-card-fecha">{alerta.fecha}</div>
-              <div className="alertas-card-meta">
-                <span>
-                  <strong>Zona afectada:</strong> {alerta.zona}
-                </span>
-                <span>
-                  <strong>Motivo:</strong> {alerta.motivo}
-                </span>
+            <div
+              key={alerta.id}
+              className={`alertas-card alert-card-${alerta.tipo}`}
+              id={`alerta-card-${alerta.id}`}
+            >
+              <div className="alertas-card-icon-wrap">
+                <img
+                  src={alerta.icono}
+                  alt={alerta.tipo === 'red' ? 'Advertencia' : 'Notificación'}
+                  className="alertas-card-svg-icon"
+                />
               </div>
-              {alerta.descripcion && (
-                <p className="alertas-card-desc">{alerta.descripcion}</p>
-              )}
+
+              <div className="alertas-card-content">
+                <div className="alertas-card-title">{alerta.titulo}</div>
+                <div className="alertas-card-fecha">{alerta.fecha}</div>
+                <div className="alertas-card-meta">
+                  <span>
+                    <strong>Zona afectada:</strong> {alerta.zona}
+                  </span>
+                  <span>
+                    <strong>Motivo:</strong> {alerta.motivo}
+                  </span>
+                </div>
+                {alerta.descripcion && (
+                  <p className="alertas-card-desc">{alerta.descripcion}</p>
+                )}
+              </div>
             </div>
-          </div>
-        )))}
+          )))}
       </div>
     </div>
   );
