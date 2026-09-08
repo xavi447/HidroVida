@@ -3,8 +3,13 @@ import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import { query } from './db.js';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -26,6 +31,15 @@ app.post('/api/register', async (req, res) => {
     // Validación básica
     if (!nombreCompleto || !numeroCuenta || !password || !sectorZona) {
       return res.status(400).json({ error: 'Todos los campos son obligatorios' });
+    }
+
+    // Validación de seguridad de contraseña
+    if (password.length < 8 || 
+        !/[0-9]/.test(password) || 
+        !/[a-z]/.test(password) || 
+        !/[A-Z]/.test(password) || 
+        !/[@#$%&/]/.test(password)) {
+      return res.status(400).json({ error: 'La contraseña no cumple con los requisitos de seguridad' });
     }
 
     // 1. Verificar si la zona ya existe (o insertarla si decidimos hacerlo dinámicamente)
@@ -76,7 +90,16 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+// Servir la aplicación frontend de React
+const frontendPath = path.join(__dirname, '../web_publica_hidrovida/dist');
+app.use(express.static(frontendPath));
+
+// Ruta comodín para redirigir cualquier otra petición (que no sea API) al index.html del frontend
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendPath, 'index.html'));
+});
+
 // Iniciar servidor
 app.listen(port, () => {
-  console.log(`Servidor Backend corriendo en http://localhost:${port}`);
+  console.log(`🚀 HidroVida corriendo en un solo link: http://localhost:${port}`);
 });
