@@ -1,17 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useContext } from 'react';
+import { DataContext } from '../App';
 import './Monitoreo.css';
 
 const Monitoreo = () => {
-  const [phData, setPhData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setPhData(7.2);
-      setLoading(false);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
+  const { phData, tankLevel, loading } = useContext(DataContext);
 
   const getPhStatus = (ph) => {
     if (ph >= 6.5 && ph <= 8.5) return { text: 'Normal', color: '#38C61B', icon: 'check' };
@@ -93,7 +85,7 @@ const Monitoreo = () => {
               <div className="info-title">Nivel de tanque</div>
               <div className="progress-container">
                 <div className="progress-bar-bg">
-                  <div className="progress-bar-fill"></div>
+                  <div className="progress-bar-fill" style={{ width: `${tankLevel || 0}%` }}></div>
                 </div>
                 <div className="progress-labels">
                   <span>0%</span>

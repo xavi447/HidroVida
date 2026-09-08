@@ -7,7 +7,7 @@ import iconReloj from '../assets/Reloj.svg';
 
 const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) => {
 
-  // Lógica de estado de pH igual a la del medidor
+
   const phStatus = useMemo(() => {
     if (phValue >= 6.5 && phValue <= 8.5) {
       return { text: 'Óptimo', color: '#10B981', bg: '#D1FAE5' };
@@ -18,7 +18,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
     }
   }, [phValue]);
 
-  // Formatear la fecha
+
   const formattedDate = new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
     month: 'long',
@@ -42,8 +42,8 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
           <div className="card-details">
             <h3 className="card-title-text">PH del Agua</h3>
             <div className="card-value-text">{phValue}</div>
-            <div 
-              className="card-badge" 
+            <div
+              className="card-badge"
               style={{ color: phStatus.color, backgroundColor: phStatus.bg, border: `1px solid ${phStatus.color}40` }}
             >
               {phStatus.text}
@@ -68,8 +68,8 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
         </div>
         <div className="progress-bar-container">
           <div className="progress-bar-track">
-            <div 
-              className="progress-bar-fill" 
+            <div
+              className="progress-bar-fill"
               style={{ width: `${tankLevel}%` }}
             ></div>
           </div>
