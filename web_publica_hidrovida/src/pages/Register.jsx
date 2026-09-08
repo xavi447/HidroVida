@@ -39,14 +39,27 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [numeroCuenta, setNumeroCuenta] = useState('');
+  const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
   };
 
+  const hasLength = password.length >= 8;
+  const hasDigit = /[0-9]/.test(password);
+  const hasLower = /[a-z]/.test(password);
+  const hasUpper = /[A-Z]/.test(password);
+  const hasSpecial = /[@#$%&/]/.test(password);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) {
+      alert('La contraseña no cumple con todos los requisitos solicitados.');
+      return;
+    }
+
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData.entries());
 
@@ -113,6 +126,8 @@ const Register = () => {
               className="auth-input" 
               placeholder="**********" 
               autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               onFocus={() => setPasswordFocused(true)}
               onBlur={() => setPasswordFocused(false)}
             />
@@ -127,11 +142,11 @@ const Register = () => {
           <span className="auth-hint">Tu contraseña debe contener al menos:</span>
           {passwordFocused && (
             <div className="password-requirements">
-              <div className="req-item"><CheckIcon /> 8 caracteres</div>
-              <div className="req-item"><CheckIcon /> 1 dígito</div>
-              <div className="req-item"><CheckIcon /> 1 minúscula a-z</div>
-              <div className="req-item"><CheckIcon /> 1 mayúscula a-z</div>
-              <div className="req-item"><CheckIcon /> 1 caracter especial (@#$%&/)</div>
+              <div className="req-item" style={{ color: hasLength ? '#10b981' : 'inherit' }}><CheckIcon /> 8 caracteres</div>
+              <div className="req-item" style={{ color: hasDigit ? '#10b981' : 'inherit' }}><CheckIcon /> 1 dígito</div>
+              <div className="req-item" style={{ color: hasLower ? '#10b981' : 'inherit' }}><CheckIcon /> 1 minúscula a-z</div>
+              <div className="req-item" style={{ color: hasUpper ? '#10b981' : 'inherit' }}><CheckIcon /> 1 mayúscula a-z</div>
+              <div className="req-item" style={{ color: hasSpecial ? '#10b981' : 'inherit' }}><CheckIcon /> 1 caracter especial (@#$%&/)</div>
             </div>
           )}
         </div>
