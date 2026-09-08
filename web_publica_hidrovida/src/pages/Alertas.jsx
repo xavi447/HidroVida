@@ -1,8 +1,9 @@
+/* eslint-disable react-refresh/only-export-components */
 import React from 'react';
 import alvertenciaIcon from '../assets/Alvertencia.svg';
 import notificacionIcon from '../assets/notificacion.svg';
 
-const alertas = [
+export const alertas = [
   {
     id: 1,
     tipo: 'red',
@@ -32,7 +33,13 @@ export default function Alertas() {
   return (
     <div className="alertas-page">
       <div className="alertas-list">
-        {alertas.map((alerta) => (
+        {alertas.length === 0 ? (
+          <div className="alertas-empty-state" style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>
+            <h3>No hay alertas vigentes</h3>
+            <p>El servicio opera con normalidad en todas las zonas.</p>
+          </div>
+        ) : (
+          alertas.map((alerta) => (
           <div
             key={alerta.id}
             className={`alertas-card alert-card-${alerta.tipo}`}
@@ -64,7 +71,7 @@ export default function Alertas() {
               )}
             </div>
           </div>
-        ))}
+        )))}
       </div>
     </div>
   );

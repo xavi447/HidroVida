@@ -1,7 +1,24 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './Monitoreo.css';
 
 const Monitoreo = () => {
+  const [phData, setPhData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPhData(7.2);
+      setLoading(false);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const getPhStatus = (ph) => {
+    if (ph >= 6.5 && ph <= 8.5) return { text: 'Normal', color: '#38C61B', icon: 'check' };
+    if ((ph >= 5.5 && ph < 6.5) || (ph > 8.5 && ph <= 9.5)) return { text: 'Revisar', color: '#F5A623', icon: 'alert' };
+    return { text: 'Peligro', color: '#D0021B', icon: 'warning' };
+  };
+
   return (
     <div className="monitoreo-container">
 
@@ -9,13 +26,48 @@ const Monitoreo = () => {
 
         <div className="ph-card">
           <div className="ph-title">PH ACTUAL</div>
-          <div className="ph-value">7.2</div>
-          <div className="ph-badge">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
-            </svg>
-            Normal
-          </div>
+          {loading ? (
+            <div style={{ padding: '40px 0', color: '#243B4A', fontSize: '1.2rem', fontWeight: '500' }}>Cargando sensor...</div>
+          ) : phData === null ? (
+            <div style={{ padding: '40px 0', color: '#D0021B', fontSize: '1.2rem', fontWeight: '500' }}>Sin datos del sensor</div>
+          ) : (
+            <>
+              <div className="ph-value" style={{ color: getPhStatus(phData).color }}>
+                {phData}
+              </div>
+              <div
+                className="ph-badge"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '20px',
+                  fontWeight: '600',
+                  backgroundColor: getPhStatus(phData).color + '20',
+                  color: getPhStatus(phData).color,
+                  border: `1px solid ${getPhStatus(phData).color}`
+                }}
+              >
+                {getPhStatus(phData).icon === 'check' && (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '16px', height: '16px' }}>
+                    <circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />
+                  </svg>
+                )}
+                {getPhStatus(phData).icon === 'alert' && (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '16px', height: '16px' }}>
+                    <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                )}
+                {getPhStatus(phData).icon === 'warning' && (
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '16px', height: '16px' }}>
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                )}
+                {getPhStatus(phData).text}
+              </div>
+            </>
+          )}
         </div>
 
         <div className="info-row">

@@ -8,6 +8,10 @@ import Reportes from './pages/Reportes';
 import Alertas from './pages/Alertas';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import LayoutUsuarioAU from './components/LayoutUsuarioAU';
+import HomeUsuarioAU from './pages/HomeUsuarioAU';
+import Recibos from './pages/Recibos';
+import Perfil from './pages/Perfil';
 import './App.css';
 
 function App() {
@@ -24,6 +28,16 @@ function App() {
       <Route element={<AuthLayout />}>
         <Route path="Login" element={<Login />} />
         <Route path="Register" element={<Register />} />
+      </Route>
+      {/* Rutas para usuario autenticado */}
+      <Route path="/usuario" element={<LayoutUsuarioAU />}>
+        <Route index element={<Navigate to="/usuario/inicio" replace />} />
+        <Route path="inicio" element={<HomeUsuarioAU />} />
+        <Route path="calidad" element={<Monitoreo />} />
+        <Route path="reportes" element={<Reportes />} />
+        <Route path="alertas" element={<Alertas />} />
+        <Route path="recibos" element={<Recibos />} />
+        <Route path="perfil" element={<Perfil />} />
       </Route>
     </Routes>
   );
