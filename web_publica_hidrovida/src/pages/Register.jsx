@@ -113,37 +113,37 @@ const Register = () => {
   return (
     <div className="auth-card">
       <img src={logoImg} alt="HidroVida Logo" className="auth-logo" />
-      <h2 className="auth-subtitle">Únete a HidroVida y mantente informado sobre<br/>la gestión del agua en tu comunidad</h2>
-      
-      <p className="auth-required-text" style={{ color: 'white', fontSize: '14px', marginBottom: '15px', fontWeight: 'bold' }}>
+      <h2 className="auth-subtitle">Únete a HidroVida y mantente informado sobre<br />la gestión del agua en tu comunidad</h2>
+
+      <p className="auth-required-text" style={{ color: 'white', fontSize: '16px', marginBottom: '15px', fontWeight: 'bold' }}>
         Los campos marcados con * son necesarios para registrarte
       </p>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-form-group">
           <label htmlFor="nombreCompleto">Nombre completo<span style={{ color: errors.nombreCompleto ? '#ef4444' : 'inherit' }}>*</span></label>
-          <input 
-            type="text" 
-            id="nombreCompleto" 
-            name="nombreCompleto" 
-            className="auth-input" 
-            placeholder="Ej. Juan Perez" 
-            autoComplete="name" 
+          <input
+            type="text"
+            id="nombreCompleto"
+            name="nombreCompleto"
+            className="auth-input"
+            placeholder="Ej. Juan Perez"
+            autoComplete="name"
             style={{ borderColor: errors.nombreCompleto ? '#ef4444' : undefined }}
             onChange={() => clearError('nombreCompleto')}
           />
           {errors.nombreCompleto && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
         </div>
-        
+
         <div className="auth-form-group">
           <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: errors.numeroCuenta ? '#ef4444' : 'inherit' }}>*</span></label>
-          <input 
-            type="text" 
-            id="numeroCuenta" 
-            name="numeroCuenta" 
-            className="auth-input" 
-            placeholder="0000-000-0000" 
-            autoComplete="username" 
+          <input
+            type="text"
+            id="numeroCuenta"
+            name="numeroCuenta"
+            className="auth-input"
+            placeholder="0000-000000-000-0"
+            autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
             maxLength="13"
@@ -151,38 +151,38 @@ const Register = () => {
           />
           {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
         </div>
-        
+
         <div className="auth-form-group">
           <label htmlFor="sectorZona">Sector/Zona<span style={{ color: errors.sectorZona ? '#ef4444' : 'inherit' }}>*</span></label>
-          <input 
-            type="text" 
-            id="sectorZona" 
-            name="sectorZona" 
-            className="auth-input" 
-            placeholder="Caserío/calle/número de casa" 
-            autoComplete="off" 
+          <input
+            type="text"
+            id="sectorZona"
+            name="sectorZona"
+            className="auth-input"
+            placeholder="Caserío/calle/número de casa"
+            autoComplete="off"
             style={{ borderColor: errors.sectorZona ? '#ef4444' : undefined }}
             onChange={() => clearError('sectorZona')}
           />
           {errors.sectorZona && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
         </div>
-        
+
         <div className="auth-form-group">
           <label htmlFor="password">Contraseña<span style={{ color: errors.password ? '#ef4444' : 'inherit' }}>*</span></label>
           <div className="auth-input-wrapper">
-            <input 
+            <input
               id="password"
               name="password"
-              type={showPassword ? "text" : "password"} 
-              className="auth-input" 
-              placeholder="**********" 
+              type={showPassword ? "text" : "password"}
+              className="auth-input"
+              placeholder="********"
               autoComplete="new-password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); clearError('password'); }}
               style={{ borderColor: (errors.password || (password.length > 0 && (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial))) ? '#ef4444' : undefined }}
             />
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="auth-password-toggle"
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -193,35 +193,35 @@ const Register = () => {
             Para proteger tu cuenta de HidroVida, tu contraseña debe tener un mínimo de 8 elementos y debe llevar:
             <ul style={{ paddingLeft: '0', listStyleType: 'none', margin: '4px 0' }}>
               <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper && hasLength) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} Al menos una mayúscula y una minúscula.
+                {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
               </li>
               <li style={{ color: (password.length > 0 || errors.password) && !hasDigit ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && (hasDigit ? <ValidIcon /> : <InvalidIcon />)} Al menos un número.
+                {(password.length > 0 || errors.password) && (hasDigit ? <ValidIcon /> : <InvalidIcon />)} -Al menos un número.
               </li>
               <li style={{ color: (password.length > 0 || errors.password) && !hasSpecial ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && (hasSpecial ? <ValidIcon /> : <InvalidIcon />)} Un símbolo, ejemplo: @,#,$,!
+                {(password.length > 0 || errors.password) && (hasSpecial ? <ValidIcon /> : <InvalidIcon />)} -Un símbolo, ejemplo: @,#,$,!
               </li>
             </ul>
           </div>
-          {errors.password && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingrese una contraseña.</div>}
+          {errors.password && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>-Por favor, ingrese una contraseña.</div>}
         </div>
 
         <div className="auth-form-group">
           <label htmlFor="confirmPassword">Confirmar contraseña<span style={{ color: errors.confirmPassword ? '#ef4444' : 'inherit' }}>*</span></label>
           <div className="auth-input-wrapper">
-            <input 
+            <input
               id="confirmPassword"
               name="confirmPassword"
-              type={showConfirmPassword ? "text" : "password"} 
-              className="auth-input" 
-              placeholder="********" 
+              type={showConfirmPassword ? "text" : "password"}
+              className="auth-input"
+              placeholder="********"
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => { setConfirmPassword(e.target.value); clearError('confirmPassword'); }}
               style={{ borderColor: errors.confirmPassword ? '#ef4444' : undefined }}
             />
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="auth-password-toggle"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             >
@@ -231,14 +231,14 @@ const Register = () => {
           <span className="auth-hint">Repite tu contraseña.</span>
           {errors.confirmPassword && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>{typeof errors.confirmPassword === 'string' ? errors.confirmPassword : 'Por favor, confirma tu contraseña.'}</div>}
         </div>
-        
+
         <button type="submit" className="auth-submit-btn">Crear cuenta</button>
       </form>
-      
+
       <div className="auth-footer">
         ¿Ya tienes cuenta? <Link to="/Login" className="auth-link">Inicia sesión</Link>
       </div>
-      
+
       <Link to="/privacidad" className="auth-privacy">Políticas de privacidad</Link>
     </div>
   );

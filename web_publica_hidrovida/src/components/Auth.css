@@ -120,6 +120,11 @@
   font-weight: 500;
 }
 
+#password::placeholder,
+#confirmPassword::placeholder {
+  transform: translateY(3px);
+}
+
 .auth-password-toggle {
   position: absolute;
   right: 10px;
