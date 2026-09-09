@@ -44,7 +44,7 @@ const Login = () => {
       
       <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
         <div className="auth-form-group">
-          <label htmlFor="numeroCuenta">Número de cuenta</label>
+          <label htmlFor="numeroCuenta">Número de cuenta*</label>
           <input 
             type="text" 
             id="numeroCuenta" 
@@ -60,7 +60,7 @@ const Login = () => {
         </div>
         
         <div className="auth-form-group">
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">Contraseña*</label>
           <div className="auth-input-wrapper">
             <input 
               id="password"
