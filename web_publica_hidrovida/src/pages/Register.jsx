@@ -31,10 +31,13 @@ const formatAccountNumber = (value) => {
     formattedValue += cleanValue.substring(0, 4);
   }
   if (cleanValue.length > 4) {
-    formattedValue += '-' + cleanValue.substring(4, 7);
+    formattedValue += '-' + cleanValue.substring(4, 10);
   }
-  if (cleanValue.length > 7) {
-    formattedValue += '-' + cleanValue.substring(7, 11);
+  if (cleanValue.length > 10) {
+    formattedValue += '-' + cleanValue.substring(10, 13);
+  }
+  if (cleanValue.length > 13) {
+    formattedValue += '-' + cleanValue.substring(13, 14);
   }
   return formattedValue;
 };
@@ -69,7 +72,7 @@ const Register = () => {
     const formData = new FormData(e.target);
     const newErrors = {};
     if (!formData.get('nombreCompleto')) newErrors.nombreCompleto = true;
-    if (!numeroCuenta) newErrors.numeroCuenta = true;
+    if (!numeroCuenta || numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
     if (!formData.get('sectorZona')) newErrors.sectorZona = true;
     if (!password) newErrors.password = true;
     if (!confirmPassword) newErrors.confirmPassword = true;
@@ -89,7 +92,7 @@ const Register = () => {
     const data = Object.fromEntries(formData.entries());
 
     try {
-      const response = await fetch('http://localhost:3000/api/register', {
+      const response = await fetch('/api/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -146,10 +149,10 @@ const Register = () => {
             autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
-            maxLength="13"
+            maxLength="17"
             style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
-          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
+          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
         </div>
 
         <div className="auth-form-group">
