@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import logoImg from '../assets/logo_blanco.svg';
 import invisibleIcon from '../assets/Invisible.svg';
-import successIcon from '../assets/success.svg';
+import successIcon from '../assets/cuida_check-circle-outline.svg';
 import negativeIcon from '../assets/NEGATIVE.svg';
+import alvertenciaIcon from '../assets/Alvertencia.svg';
+import returnIcon from '../assets/akar-icons_arrow-back-thick-fill.svg';
+import wifiOffIcon from '../assets/bx_wifi-off.svg';
 
 const EyeIcon = ({ visible }) => (
   visible ? (
@@ -31,13 +34,10 @@ const formatAccountNumber = (value) => {
     formattedValue += cleanValue.substring(0, 4);
   }
   if (cleanValue.length > 4) {
-    formattedValue += '-' + cleanValue.substring(4, 10);
+    formattedValue += '-' + cleanValue.substring(4, 7);
   }
-  if (cleanValue.length > 10) {
-    formattedValue += '-' + cleanValue.substring(10, 13);
-  }
-  if (cleanValue.length > 13) {
-    formattedValue += '-' + cleanValue.substring(13, 14);
+  if (cleanValue.length > 7) {
+    formattedValue += '-' + cleanValue.substring(7, 11);
   }
   return formattedValue;
 };
@@ -50,6 +50,10 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showGeneralErrorModal, setShowGeneralErrorModal] = useState(false);
+  const [showConnectionErrorModal, setShowConnectionErrorModal] = useState(false);
   const navigate = useNavigate();
 
   const clearError = (field) => {
@@ -72,7 +76,7 @@ const Register = () => {
     const formData = new FormData(e.target);
     const newErrors = {};
     if (!formData.get('nombreCompleto')) newErrors.nombreCompleto = true;
-    if (!numeroCuenta || numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
+    if (!numeroCuenta || numeroCuenta.length !== 13) newErrors.numeroCuenta = true;
     if (!formData.get('sectorZona')) newErrors.sectorZona = true;
     if (!password) newErrors.password = true;
     if (!confirmPassword) newErrors.confirmPassword = true;
@@ -81,7 +85,7 @@ const Register = () => {
     if (Object.keys(newErrors).length > 0) return;
 
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) {
-      return; // Errores visuales dinámicos ya se muestran
+      return;
     }
 
     if (password !== confirmPassword) {
@@ -89,10 +93,12 @@ const Register = () => {
       return;
     }
 
+
+
     const data = Object.fromEntries(formData.entries());
 
     try {
-      const response = await fetch('/api/register', {
+      const response = await fetch('http://localhost:3000/api/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -101,20 +107,24 @@ const Register = () => {
       });
 
       if (response.ok) {
-        alert('Cuenta creada exitosamente. Ahora puedes iniciar sesión.');
-        navigate('/Login');
+        setShowSuccessModal(true);
       } else {
         const errorData = await response.json();
-        alert('Error: ' + (errorData.error || 'Ocurrió un problema al crear la cuenta'));
+        if (errorData.error === 'El número de cuenta ya está registrado') {
+          setShowDuplicateModal(true);
+          setErrors(prev => ({ ...prev, numeroCuenta: true }));
+        } else {
+          setShowGeneralErrorModal(true);
+        }
       }
     } catch (error) {
       console.error('Error al registrar:', error);
-      alert('Error de conexión con el servidor');
+      setShowConnectionErrorModal(true);
     }
   };
 
   return (
-    <div className="auth-card">
+    <div className="auth-card" style={{ position: 'relative' }}>
       <img src={logoImg} alt="HidroVida Logo" className="auth-logo" />
       <h2 className="auth-subtitle">Únete a HidroVida y mantente informado sobre<br />la gestión del agua en tu comunidad</h2>
 
@@ -145,11 +155,11 @@ const Register = () => {
             id="numeroCuenta"
             name="numeroCuenta"
             className="auth-input"
-            placeholder="0000-000000-000-0"
+            placeholder="0000-000-0000"
             autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
-            maxLength="17"
+            maxLength="13"
             style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
           {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
@@ -243,6 +253,294 @@ const Register = () => {
       </div>
 
       <Link to="/privacidad" className="auth-privacy">Políticas de privacidad</Link>
+
+      {showSuccessModal && (
+        <div style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50
+        }}>
+          <div style={{
+            backgroundColor: '#f0fdf4',
+            border: '2px solid #22c55e',
+            borderRadius: '12px',
+            padding: '60px 40px',
+            width: '100%',
+            maxWidth: '665px',
+            textAlign: 'center',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+          }}>
+            <h3 style={{
+              color: '#1f2937',
+              fontSize: '26px',
+              fontWeight: 'bold',
+              margin: '0 0 24px 0',
+              lineHeight: '1.3'
+            }}>
+              ¡Tu cuenta ha sido creada<br />de manera exitosa!
+            </h3>
+
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              margin: '0 0 32px 0'
+            }}>
+              <img src={successIcon} alt="Éxito" style={{ width: '32px', height: '32px' }} />
+              <span style={{
+                color: '#16a34a',
+                fontWeight: 'bold',
+                fontSize: '16px',
+                textAlign: 'left',
+                lineHeight: '1.3'
+              }}>
+                Ya puedes iniciar sesión para<br />acceder a tu cuenta.
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/Login')}
+              style={{
+                backgroundColor: '#1e6091',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '12px 40px',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto'
+              }}
+            >
+              Iniciar sesión
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showDuplicateModal && (
+        <div style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50
+        }}>
+          <div style={{
+            backgroundColor: '#fef2f2',
+            border: '2px solid #ef4444',
+            borderRadius: '12px',
+            padding: '60px 40px',
+            width: '100%',
+            maxWidth: '665px',
+            textAlign: 'center',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+          }}>
+            <div style={{
+              width: '130px',
+              height: '130px',
+              backgroundColor: '#f1f5f9',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px'
+            }}>
+              <img src={alvertenciaIcon} alt="Advertencia" style={{ width: '70px', height: '70px' }} />
+            </div>
+            <h3 style={{
+              color: '#991b1b',
+              fontSize: '24px',
+              fontWeight: 'bold',
+              margin: '0 0 32px 0',
+              lineHeight: '1.3'
+            }}>
+              Este número de cuenta ya se<br />encuentra registrado.
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowDuplicateModal(false)}
+              style={{
+                backgroundColor: '#1e6091',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '12px 36px',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto',
+                gap: '10px'
+              }}
+            >
+              <img src={returnIcon} alt="Regresar" style={{ width: '32px', height: '32px' }} />
+              Regresar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showConnectionErrorModal && (
+        <div style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50
+        }}>
+          <div style={{
+            backgroundColor: '#fffbeb',
+            border: '2px solid #fcd34d',
+            borderRadius: '12px',
+            padding: '60px 40px',
+            width: '100%',
+            maxWidth: '665px',
+            textAlign: 'center',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+          }}>
+            <div style={{
+              width: '100px',
+              height: '100px',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px'
+            }}>
+              <img src={wifiOffIcon} alt="Error de conexión" style={{ width: '80px', height: '80px' }} />
+            </div>
+            <h3 style={{
+              color: '#1f2937',
+              fontSize: '24px',
+              fontWeight: 'bold',
+              margin: '0 0 16px 0',
+              lineHeight: '1.3'
+            }}>
+              No pudimos completar tu registro
+            </h3>
+            <p style={{
+              color: '#991b1b',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              margin: '0 0 32px 0',
+              lineHeight: '1.4'
+            }}>
+              Verifica tu conexión e inténtalo nuevamente.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowConnectionErrorModal(false)}
+              style={{
+                backgroundColor: '#1e6091',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '12px 36px',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto'
+              }}
+            >
+              Intentar nuevamente
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showGeneralErrorModal && (
+        <div style={{
+          position: 'absolute',
+          top: 0, left: 0, right: 0, bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 50
+        }}>
+          <div style={{
+            backgroundColor: '#fef2f2',
+            border: '2px solid #ef4444',
+            borderRadius: '12px',
+            padding: '60px 40px',
+            width: '100%',
+            maxWidth: '665px',
+            textAlign: 'center',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+          }}>
+            <div style={{
+              width: '100px',
+              height: '100px',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 24px'
+            }}>
+              <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M15 9l-6 6" />
+                <path d="M9 9l6 6" />
+              </svg>
+            </div>
+            <h3 style={{
+              color: '#1f2937',
+              fontSize: '24px',
+              fontWeight: 'bold',
+              margin: '0 0 16px 0',
+              lineHeight: '1.3'
+            }}>
+              No pudimos crear tu cuenta
+            </h3>
+            <p style={{
+              color: '#991b1b',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              margin: '0 0 32px 0',
+              lineHeight: '1.4'
+            }}>
+              Ocurrió un error al crear tu cuenta. Por favor,<br />intenta nuevamente.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowGeneralErrorModal(false)}
+              style={{
+                backgroundColor: '#1e6091',
+                color: 'white',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '12px 36px',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto',
+                gap: '10px'
+              }}
+            >
+              <img src={returnIcon} alt="Regresar" style={{ width: '32px', height: '32px' }} />
+              Regresar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
