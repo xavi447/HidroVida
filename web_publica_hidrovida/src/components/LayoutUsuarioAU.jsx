@@ -188,52 +188,6 @@ const LayoutUsuarioAU = () => {
         <Outlet />
       </main>
 
-      <footer className="ul-footer">
-        <div className="ul-footer-inner">
-          <div className="ul-footer-brand">
-            <Link to="/usuario/inicio" className="ul-footer-logo">
-              <img src={logoBlancoPng} alt="HidroVida logo" style={{ width: '202px', height: 'auto' }} />
-            </Link>
-            <p className="ul-footer-desc">Comprometidos con la calidad del agua y bienestar de nuestra comunidad</p>
-          </div>
-
-          <div className="ul-footer-col">
-            <h5>Enlaces rápidos</h5>
-            <ul>
-              <li><Link to="/usuario/inicio">Inicio</Link></li>
-              <li><Link to="/usuario/calidad">Calidad</Link></li>
-              <li><Link to="/usuario/reportes">Reportes</Link></li>
-              <li><Link to="/usuario/alertas">Alertas</Link></li>
-            </ul>
-          </div>
-
-          <div className="ul-footer-col">
-            <h5>Soporte</h5>
-            <ul>
-              <li><a href="#">Centro de ayuda</a></li>
-              <li><a href="#">Preguntas frecuentes</a></li>
-              <li><a href="#">Contacto</a></li>
-              <li><a href="#">Términos de uso</a></li>
-              <li><a href="#">Políticas de privacidad</a></li>
-            </ul>
-          </div>
-
-          <div className="ul-footer-col">
-            <h5>Síguenos</h5>
-            <div className="ul-social-links">
-              <a href="#" className="ul-social-link">
-                <img src={facebookIcon} alt="Facebook" />
-                <span>HidroVida.sv</span>
-              </a>
-              <a href="#" className="ul-social-link">
-                <img src={instaIcon} alt="Instagram" />
-                <span>@hidrovida.sv</span>
-              </a>
-            </div>
-          </div>
-        </div>
-        <div className="ul-copyright">© 2026 HidroVida. Todos los derechos reservados.</div>
-      </footer>
     </div>
   );
 }
