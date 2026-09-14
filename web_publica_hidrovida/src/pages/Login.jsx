@@ -73,12 +73,15 @@ const Login = () => {
         // Guardar token y datos en localStorage
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
-        
+
         // Redirigir según el rol
         if (data.user.rol === 'Administrador') {
-          navigate('/admin');
+          navigate('/admin'); // Redirige al panel de administración en blanco
+        } else if (data.user.rol === 'Usuario') {
+          navigate('/usuario/inicio'); // Redirige a la pantalla de usuario
         } else {
-          navigate('/home');
+          // Fallback por si hay otro rol no previsto
+          navigate('/Inicio');
         }
       } else {
         // Mostrar mensajes específicos según el código de error del backend
@@ -114,9 +117,13 @@ const Login = () => {
     <div className="auth-card">
       <img src={logoImg} alt="HidroVida Logo" className="auth-logo" />
       <h2 className="auth-subtitle">Inicia sesión con tu cuenta de<br/>HidroVida</h2>
-      
+
+      <p className="auth-required-text" style={{ color: 'white', fontSize: '16px', marginBottom: '15px', fontWeight: 'bold' }}>
+        Los campos marcados con * son necesarios para iniciar sesión
+      </p>
+
       <form className="auth-form" onSubmit={handleSubmit}>
-        
+
         {error && (
           <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', color: '#fca5a5', padding: '10px', borderRadius: '5px', marginBottom: '15px', fontSize: '13px', textAlign: 'center' }}>
             {error}
@@ -124,14 +131,14 @@ const Login = () => {
         )}
 
         <div className="auth-form-group">
-          <label htmlFor="numeroCuenta">Número de cuenta*</label>
-          <input 
-            type="text" 
-            id="numeroCuenta" 
-            name="numeroCuenta" 
-            className="auth-input" 
-            placeholder="0000-000000-000-0" 
-            autoComplete="username" 
+          <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: error ? '#ef4444' : 'inherit' }}>*</span></label>
+          <input
+            type="text"
+            id="numeroCuenta"
+            name="numeroCuenta"
+            className="auth-input"
+            placeholder="0000-000000-000-0"
+            autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
             maxLength="17"
@@ -139,41 +146,41 @@ const Login = () => {
           />
           <span className="auth-hint">Puedes encontrar tu Número de Cuenta en el margen superior izquierdo de tu factura</span>
         </div>
-        
+
         <div className="auth-form-group">
-          <label htmlFor="password">Contraseña*</label>
+          <label htmlFor="password">Contraseña<span style={{ color: error ? '#ef4444' : 'inherit' }}>*</span></label>
           <div className="auth-input-wrapper">
-            <input 
+            <input
               id="password"
               name="password"
-              type={showPassword ? "text" : "password"} 
-              className="auth-input" 
-              placeholder="Ingrese su contraseña" 
+              type={showPassword ? "text" : "password"}
+              className="auth-input"
+              placeholder="Ingrese su contraseña"
               autoComplete="current-password"
               value={password}
               onChange={handlePasswordChange}
               style={{ borderColor: error ? '#ef4444' : undefined }}
             />
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="auth-password-toggle"
               onClick={() => setShowPassword(!showPassword)}
             >
               <EyeIcon visible={showPassword} />
             </button>
           </div>
-          <Link to="#" className="auth-forgot">¿Olvidastes tu contraseña?</Link>
+          <Link to="#" className="auth-forgot">¿Olvidaste tu contraseña?</Link>
         </div>
-        
+
         <button type="submit" className="auth-submit-btn" disabled={loading}>
           {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
         </button>
       </form>
-      
+
       <div className="auth-footer">
-        ¿No tienes cuenta? <Link to="/Register" className="auth-link">Registrate</Link>
+        ¿No tienes cuenta? <Link to="/Register" className="auth-link">Regístrate</Link>
       </div>
-      
+
       <Link to="/privacidad" className="auth-privacy">Políticas de privacidad</Link>
     </div>
   );

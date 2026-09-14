@@ -34,10 +34,13 @@ const formatAccountNumber = (value) => {
     formattedValue += cleanValue.substring(0, 4);
   }
   if (cleanValue.length > 4) {
-    formattedValue += '-' + cleanValue.substring(4, 7);
+    formattedValue += '-' + cleanValue.substring(4, 10);
   }
-  if (cleanValue.length > 7) {
-    formattedValue += '-' + cleanValue.substring(7, 11);
+  if (cleanValue.length > 10) {
+    formattedValue += '-' + cleanValue.substring(10, 13);
+  }
+  if (cleanValue.length > 13) {
+    formattedValue += '-' + cleanValue.substring(13, 14);
   }
   return formattedValue;
 };
@@ -54,6 +57,7 @@ const Register = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showGeneralErrorModal, setShowGeneralErrorModal] = useState(false);
   const [showConnectionErrorModal, setShowConnectionErrorModal] = useState(false);
+  const [lastSubmittedData, setLastSubmittedData] = useState(null); // Para el botón de retry
   const navigate = useNavigate();
 
   const clearError = (field) => {
@@ -70,39 +74,17 @@ const Register = () => {
   const hasUpper = /[A-Z]/.test(password);
   const hasSpecial = /[@#$%&/]/.test(password);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(e.target);
-    const newErrors = {};
-    if (!formData.get('nombreCompleto')) newErrors.nombreCompleto = true;
-    if (!numeroCuenta || numeroCuenta.length !== 13) newErrors.numeroCuenta = true;
-    if (!formData.get('sectorZona')) newErrors.sectorZona = true;
-    if (!password) newErrors.password = true;
-    if (!confirmPassword) newErrors.confirmPassword = true;
-
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length > 0) return;
-
-    if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) {
+  // Función central que envía los datos al servidor
+  const sendRegistration = async (data) => {
+    if (!navigator.onLine) {
+      setShowConnectionErrorModal(true);
       return;
     }
-
-    if (password !== confirmPassword) {
-      setErrors(prev => ({ ...prev, confirmPassword: 'Las contraseñas no coinciden.' }));
-      return;
-    }
-
-
-
-    const data = Object.fromEntries(formData.entries());
 
     try {
-      const response = await fetch('http://localhost:3000/api/register', {
+      const response = await fetch('/api/register', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
 
@@ -120,6 +102,41 @@ const Register = () => {
     } catch (error) {
       console.error('Error al registrar:', error);
       setShowConnectionErrorModal(true);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const newErrors = {};
+    if (!formData.get('nombreCompleto')) newErrors.nombreCompleto = true;
+    if (!numeroCuenta || numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
+    if (!formData.get('sectorZona')) newErrors.sectorZona = true;
+    if (!password) newErrors.password = true;
+    if (!confirmPassword) newErrors.confirmPassword = true;
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) return;
+
+    if (password !== confirmPassword) {
+      setErrors(prev => ({ ...prev, confirmPassword: 'Las contraseñas no coinciden.' }));
+      return;
+    }
+
+    const data = Object.fromEntries(formData.entries());
+    data.numeroCuenta = numeroCuenta; // asegurarse de incluir el campo controlado
+    setLastSubmittedData(data); // guardar para retry
+    await sendRegistration(data);
+  };
+
+  // Retry: vuelve a enviar el último intento
+  const handleRetry = async () => {
+    setShowConnectionErrorModal(false);
+    if (lastSubmittedData) {
+      await sendRegistration(lastSubmittedData);
     }
   };
 
@@ -155,11 +172,11 @@ const Register = () => {
             id="numeroCuenta"
             name="numeroCuenta"
             className="auth-input"
-            placeholder="0000-000-0000"
+            placeholder="0000-000000-000-0"
             autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
-            maxLength="13"
+            maxLength="17"
             style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
           {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
@@ -442,7 +459,7 @@ const Register = () => {
             </p>
             <button
               type="button"
-              onClick={() => setShowConnectionErrorModal(false)}
+              onClick={handleRetry}
               style={{
                 backgroundColor: '#1e6091',
                 color: 'white',
@@ -541,6 +558,7 @@ const Register = () => {
           </div>
         </div>
       )}
+
     </div>
   );
 };

@@ -12,6 +12,7 @@ import LayoutUsuarioAU from './components/LayoutUsuarioAU';
 import HomeUsuarioAU from './pages/HomeUsuarioAU';
 import Recibos from './pages/Recibos';
 import Perfil from './pages/Perfil';
+import AdminDashboard from './pages/AdminDashboard';
 import './App.css';
 
 export const DataContext = createContext();
@@ -48,6 +49,8 @@ function App() {
           <Route path="Login" element={<Login />} />
           <Route path="Register" element={<Register />} />
         </Route>
+        {/* Alias: /home → /usuario/inicio para compatibilidad */}
+        <Route path="/home" element={<Navigate to="/usuario/inicio" replace />} />
         {/* Rutas para usuario autenticado */}
         <Route path="/usuario" element={<LayoutUsuarioAU />}>
           <Route index element={<Navigate to="/usuario/inicio" replace />} />
@@ -58,6 +61,8 @@ function App() {
           <Route path="recibos" element={<Recibos />} />
           <Route path="perfil" element={<Perfil />} />
         </Route>
+        {/* Ruta para el administrador */}
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
     </DataContext.Provider>
   );
