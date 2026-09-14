@@ -53,7 +53,7 @@ const InvoicesPanel = () => {
   };
 
   const handlePrint = () => {
-    window.print();
+    // Infuncional por solicitud
   };
 
   if (!invoices || invoices.length === 0) {
