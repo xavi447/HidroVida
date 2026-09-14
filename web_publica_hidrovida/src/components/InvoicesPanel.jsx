@@ -34,11 +34,29 @@ const InvoiceStatusBadge = ({ status }) => {
 };
 
 const InvoicesPanel = () => {
+  const [invoices, setInvoices] = React.useState(mockInvoices);
+  const [payingId, setPayingId] = React.useState(null);
+  const [paidSuccess, setPaidSuccess] = React.useState(false);
+
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth();
   const currentYear = currentDate.getFullYear();
 
-  if (!mockInvoices || mockInvoices.length === 0) {
+  const handlePay = (id) => {
+    setPayingId(id);
+    setTimeout(() => {
+      setInvoices(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Pagado' } : inv));
+      setPayingId(null);
+      setPaidSuccess(true);
+      setTimeout(() => setPaidSuccess(false), 3000);
+    }, 1200);
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (!invoices || invoices.length === 0) {
     return (
       <div className="invoices-panel-container">
         <div className="empty-invoices-state">
@@ -57,10 +75,25 @@ const InvoicesPanel = () => {
 
   return (
     <div className="invoices-panel-container">
-      {mockInvoices.map((invoice) => {
+      {paidSuccess && (
+        <div style={{
+          backgroundColor: '#f0fdf4',
+          border: '1px solid #86efac',
+          color: '#166534',
+          padding: '12px',
+          borderRadius: '8px',
+          marginBottom: '15px',
+          fontWeight: 'bold',
+          textAlign: 'center'
+        }}>
+          ¡Pago de recibo procesado exitosamente!
+        </div>
+      )}
+      {invoices.map((invoice) => {
         const isCurrentMonth = invoice.date.getMonth() === currentMonth && invoice.date.getFullYear() === currentYear;
         const cardClass = isCurrentMonth ? 'invoice-card current-invoice' : 'invoice-card';
         const monthName = getMonthName(invoice.date);
+        const isPaid = invoice.status.toLowerCase() === 'pagado';
 
         return (
           <div key={invoice.id} className={cardClass}>
@@ -80,9 +113,9 @@ const InvoicesPanel = () => {
 
               <div className="invoice-details">
                 <div className="detail-row">
-                  <span className="detail-label">Medicion anterior :</span>
+                  <span className="detail-label">Medición anterior:</span>
                   <span className="detail-value">{invoice.medicionAnterior}m³</span>
-                  <span className="detail-label">Medicion actual:</span>
+                  <span className="detail-label">Medición actual:</span>
                   <span className="detail-value">{invoice.medicionActual}m³</span>
                 </div>
                 <div className="detail-row">
@@ -95,11 +128,16 @@ const InvoicesPanel = () => {
             </div>
 
             <div className="invoice-actions-right">
-              <button className="btn-pay">
+              <button 
+                className="btn-pay" 
+                onClick={() => handlePay(invoice.id)} 
+                disabled={isPaid || payingId === invoice.id}
+                style={{ opacity: isPaid ? 0.6 : 1, cursor: isPaid ? 'not-allowed' : 'pointer' }}
+              >
                 <img src={payIcon} alt="Pagar" width="20" height="20" />
-                Pagar Recibo
+                {payingId === invoice.id ? 'Procesando...' : isPaid ? 'Recibo Pagado' : 'Pagar Recibo'}
               </button>
-              <button className="btn-print">
+              <button className="btn-print" onClick={handlePrint}>
                 <img src={printIcon} alt="Imprimir" width="20" height="20" />
                 Imprimir Recibo
               </button>

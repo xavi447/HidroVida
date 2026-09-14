@@ -1,15 +1,18 @@
 import React from 'react';
+import InvoicesPanel from '../components/InvoicesPanel';
+import InvoiceHistory from '../components/InvoiceHistory';
 
 const Recibos = () => {
   return (
-    <div className="alertas-page">
-      <div className="alertas-header">
-        <h1 className="alertas-title">Mis Recibos</h1>
-        <p className="alertas-sub">AQUI ESTA EL APARTADO DE RECIBOS</p>
+    <div className="recibos-page" style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
+      <div className="recibos-header" style={{ marginBottom: '20px' }}>
+        <h1 style={{ color: '#1e293b', fontSize: '28px', fontWeight: 'bold' }}>Gestión de Recibos</h1>
+        <p style={{ color: '#64748b' }}>Consulta tu recibo actual, realiza pagos en línea y revisa tu historial de facturación.</p>
       </div>
 
-      <div className="alertas-empty">
-        <h4>....</h4>
+      <InvoicesPanel />
+      <div style={{ marginTop: '30px' }}>
+        <InvoiceHistory />
       </div>
     </div>
   );
