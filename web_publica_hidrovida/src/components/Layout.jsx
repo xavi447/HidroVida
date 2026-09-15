@@ -102,20 +102,6 @@ const Layout = () => {
           </>
         )}
       </NavLink>
-
-      <NavLink
-        to="/Login"
-        id="nav-login"
-        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
-      >
-        {({ isActive }) => (
-          <>
-            <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
-            <span>Iniciar sesión</span>
-          </>
-        )}
-      </NavLink>
     </>
   );
 
@@ -174,6 +160,19 @@ const Layout = () => {
           </svg>
         </button>
         {renderNavItems()}
+        <NavLink
+          to="/Login"
+          id="nav-login-mobile"
+          className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          {({ isActive }) => (
+            <>
+              <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
+              <span>Iniciar sesión</span>
+            </>
+          )}
+        </NavLink>
       </div>
 
       <main className="main-content">

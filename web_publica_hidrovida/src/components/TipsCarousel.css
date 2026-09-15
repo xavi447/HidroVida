@@ -18,6 +18,8 @@
   align-items: center;
   gap: 15px;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .carousel-control {

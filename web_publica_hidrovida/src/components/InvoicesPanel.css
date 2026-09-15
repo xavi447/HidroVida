@@ -36,6 +36,8 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .invoice-card.current-invoice {

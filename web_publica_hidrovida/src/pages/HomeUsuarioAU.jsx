@@ -19,13 +19,13 @@ const HomeUsuarioAU = () => {
 
   return (
     <div className="home-page-au">
-      <ActiveAlerts alertas={alertas} />
-      <section className="dashboard-section" style={{ display: 'flex', flexDirection: 'column', width: '100%', alignItems: 'center' }}>
+      <section className="dashboard-section">
+        <ActiveAlerts alertas={alertas} />
         <PhPanel phValue={displayPh} />
         <InfoCards phValue={displayPh} tankLevel={displayTank} lastUpdate={displayUpdate} />
+        <ReportsShortcut />
         <InvoicesPanel />
         <InvoiceHistory />
-        <ReportsShortcut />
         <TipsCarousel />
         <RegulatoryBadge />
       </section>
