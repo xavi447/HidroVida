@@ -12,7 +12,7 @@ const RegulatoryBadge = () => {
             <path d="M9 12l2 2 4-4" />
           </svg>
           <span className="regulatory-text">
-            Cumplimos con las normativas de calidad establecidas por las Autoridades
+            Cumplimos con las normativas de calidad establecidas por las autoridades
           </span>
         </div>
         <Link to="/normativas" className="regulatory-link">

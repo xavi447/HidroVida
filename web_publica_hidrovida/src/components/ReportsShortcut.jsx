@@ -14,7 +14,7 @@ const ReportsShortcut = () => {
         </div>
         
         <div className="reports-text-content">
-          <h3>¿Ves algun problema?</h3>
+          <h3>¿Ves algún problema?</h3>
           <p>Reporta incidencias y ayuda a tu comunidad</p>
         </div>
         

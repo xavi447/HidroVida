@@ -1517,33 +1517,36 @@
 .auth-nav-right {
   display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: center;
 }
 
 .auth-profile {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  cursor: default;
+  user-select: none;
 }
 
 .auth-profile-text {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  line-height: 1.25;
 }
 
 .auth-profile-text .welcome-text {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.8);
-  font-weight: 500;
+  font-size: 13px;
+  color: var(--color-white);
+  font-weight: 400;
 }
 
 .auth-profile-text .user-name {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--color-white);
 }
 

@@ -16,8 +16,7 @@ import iconAlerta from '../assets/icon-notificacion.svg';
 import iconAlertaSelected from '../assets/icon-notificacion_seleccionado.svg';
 
 import iconPerfil from '../assets/icon-perfil.svg';
-import iconRecibos from '../assets/recibo.svg';
-import iconSalir from '../assets/Salir.svg';
+import iconRecibos from '../assets/Icon-recibo.svg';
 import facebookIcon from '../assets/facebook.svg';
 import instaIcon from '../assets/insta.svg';
 
@@ -45,11 +44,6 @@ const LayoutUsuarioAU = () => {
     }
     return () => { document.body.style.overflow = ''; };
   }, [mobileMenuOpen]);
-
-  const handleLogout = () => {
-    setMobileMenuOpen(false);
-    navigate('/');
-  };
 
   const renderNavItems = () => (
     <>
@@ -132,18 +126,13 @@ const LayoutUsuarioAU = () => {
         </div>
 
         <div className="nav-block nav-right auth-nav-right">
-          <NavLink to="/usuario/perfil" className={({ isActive }) => `nav-item auth-profile ${isActive ? 'active' : ''}`}>
-            <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" style={{ width: '28px', height: '28px' }} />
+          <div className="auth-profile">
+            <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" style={{ width: '32px', height: '32px' }} />
             <div className="auth-profile-text">
               <span className="welcome-text">Bienvenido</span>
               <span className="user-name">Usuario/A</span>
             </div>
-          </NavLink>
-
-          <button onClick={handleLogout} className="nav-item btn-logout">
-            <img src={iconSalir} className="stroke-icon custom-icon" alt="Salir" style={{ width: '36px', height: '36px' }} />
-            <span style={{ color: '#e74c3c' }}>Salir</span>
-          </button>
+          </div>
         </div>
 
         <button
@@ -177,11 +166,6 @@ const LayoutUsuarioAU = () => {
         </div>
 
         {renderNavItems()}
-
-        <button onClick={handleLogout} className="nav-item btn-logout-mobile">
-          <img src={iconSalir} className="stroke-icon custom-icon" alt="Salir" style={{ width: '26px', height: '26px' }} />
-          <span style={{ color: '#e74c3c' }}>Salir</span>
-        </button>
       </div>
 
       <main className="main-content">

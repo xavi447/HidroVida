@@ -46,7 +46,7 @@ const InvoiceHistory = () => {
               </svg>
               <input 
                 type="text" 
-                placeholder="Buscar periodo" 
+                placeholder="Buscar período" 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -85,7 +85,7 @@ const InvoiceHistory = () => {
               <div className="history-table">
                 <div className="history-columns">
                   <div className="history-col">
-                    <span className="col-header">Periodo:</span>
+                    <span className="col-header">Período:</span>
                     <span className="col-value">{item.periodo}</span>
                   </div>
                   <div className="history-col">

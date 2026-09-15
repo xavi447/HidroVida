@@ -14,7 +14,7 @@ export const alertas = [
     zona: 'Zona norte, Caserío I, La loma.',
     motivo: 'Fuga de agua a gran escala en tubería principal.',
     descripcion:
-      'Estimados usuarios, se realizará una interrupción del servicio de agua, debido a una fuga en la tubería principal. Trabajaremos para reestablecer el servicio lo antes posible.',
+      'Estimados usuarios, se realizará una interrupción del servicio de agua, debido a una fuga en la tubería principal. Trabajaremos para restablecer el servicio lo antes posible.',
   },
   {
     id: 2,

@@ -40,7 +40,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
             <img src={iconPh} alt="PH" />
           </div>
           <div className="card-details">
-            <h3 className="card-title-text">PH del Agua</h3>
+            <h3 className="card-title-text">pH del Agua</h3>
             <div className="card-value-text">{phValue}</div>
             <div
               className="card-badge"
@@ -48,7 +48,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
             >
               {phStatus.text}
             </div>
-            <div className="card-subtext">rango ideal: 6.5 - 8.5</div>
+            <div className="card-subtext">Rango ideal: 6.5 - 8.5</div>
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
               a las {formattedTime}
             </div>
             <div className="card-badge link-badge">
-              ver en tiempo real
+              Ver en tiempo real
             </div>
           </div>
         </div>
