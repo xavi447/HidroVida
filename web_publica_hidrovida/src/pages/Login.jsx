@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import logoImg from '../assets/logo_blanco.svg';
 import invisibleIcon from '../assets/Invisible.svg';
 import successIcon from '../assets/cuida_check-circle-outline.svg';
@@ -36,8 +36,10 @@ const formatAccountNumber = (value) => {
 };
 
 const Login = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showPassword, setShowPassword] = useState(false);
-  const [numeroCuenta, setNumeroCuenta] = useState('');
+  const [numeroCuenta, setNumeroCuenta] = useState(location.state?.numeroCuenta || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
@@ -45,7 +47,6 @@ const Login = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showGeneralError, setShowGeneralError] = useState(false);
   const [showConnectionError, setShowConnectionError] = useState(false);
-  const navigate = useNavigate();
 
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
@@ -62,9 +63,11 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const trimmedPassword = password.trim();
+
     const newErrors = {};
     if (!numeroCuenta) newErrors.numeroCuenta = 'Por favor, rellena este campo.';
-    if (!password) newErrors.password = 'Por favor, ingrese su contraseña.';
+    if (!trimmedPassword) newErrors.password = 'Por favor, ingrese su contraseña.';
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
@@ -78,7 +81,7 @@ const Login = () => {
       const response = await fetch('http://localhost:3000/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numeroCuenta, password })
+        body: JSON.stringify({ numeroCuenta, password: trimmedPassword })
       });
 
       const data = await response.json();
@@ -293,8 +296,12 @@ const Login = () => {
                       className="auth-input"
                       placeholder="Ingrese su contraseña"
                       autoComplete="current-password"
+                      maxLength="20"
                       value={password}
-                      onChange={handlePasswordChange}
+                      onChange={(e) => {
+                        e.target.value = e.target.value.trimStart();
+                        handlePasswordChange(e);
+                      }}
                       style={{ border: errors.password ? '1px solid #ef4444' : undefined }}
                     />
                     <button

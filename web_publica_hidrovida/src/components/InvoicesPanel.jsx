@@ -5,17 +5,7 @@ import payIcon from '../assets/pagar recibos.svg';
 import printIcon from '../assets/cil_print.svg';
 
 // Mock data
-const mockInvoices = [
-  {
-    id: 1,
-    date: new Date(), // Current date to simulate "current month"
-    status: 'Pendiente',
-    medicionAnterior: 12,
-    medicionActual: 0,
-    consumoNeto: 12,
-    totalFacturado: 0.00
-  }
-];
+const mockInvoices = [];
 
 const getMonthName = (date) => {
   const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];

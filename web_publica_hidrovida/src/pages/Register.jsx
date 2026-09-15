@@ -49,6 +49,7 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [numeroCuenta, setNumeroCuenta] = useState('');
+  const [nombreCompleto, setNombreCompleto] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -68,7 +69,21 @@ const Register = () => {
     clearError('numeroCuenta');
   };
 
-  const hasLength = password.length >= 8;
+  const handleNombreCompletoChange = (e) => {
+    let val = e.target.value
+      .replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '') // solo letras y espacios
+      .replace(/\s{2,}/g, ' ')                              // no doble espacio
+      .trimStart();                                          // no espacio al inicio
+    // Limitar a máximo 4 palabras
+    const words = val.split(' ');
+    if (words.length > 4) {
+      val = words.slice(0, 4).join(' ');
+    }
+    setNombreCompleto(val);
+    clearError('nombreCompleto');
+  };
+
+  const hasLength = password.length >= 8 && password.length <= 20;
   const hasDigit = /[0-9]/.test(password);
   const hasLower = /[a-z]/.test(password);
   const hasUpper = /[A-Z]/.test(password);
@@ -109,25 +124,35 @@ const Register = () => {
     e.preventDefault();
 
     const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Aplicar trim a todos los campos
+    data.nombreCompleto = nombreCompleto.trim();
+    data.sectorZona = (data.sectorZona || '').trim();
+    const trimmedPassword = password.trim();
+    const trimmedConfirm = confirmPassword.trim();
+    
+    data.password = trimmedPassword;
+    data.confirmPassword = trimmedConfirm;
+    data.numeroCuenta = numeroCuenta; // asegurarse de incluir el campo controlado
+
     const newErrors = {};
-    if (!formData.get('nombreCompleto')) newErrors.nombreCompleto = true;
-    if (!numeroCuenta || numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
-    if (!formData.get('sectorZona')) newErrors.sectorZona = true;
-    if (!password) newErrors.password = true;
-    if (!confirmPassword) newErrors.confirmPassword = true;
+    if (!data.nombreCompleto) newErrors.nombreCompleto = true;
+    if (!data.numeroCuenta || data.numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
+    if (!data.sectorZona) newErrors.sectorZona = true;
+    if (!trimmedPassword) newErrors.password = true;
+    if (!trimmedConfirm) newErrors.confirmPassword = true;
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) return;
 
-    if (password !== confirmPassword) {
+    if (trimmedPassword !== trimmedConfirm) {
       setErrors(prev => ({ ...prev, confirmPassword: 'Las contraseñas no coinciden.' }));
       return;
     }
 
-    const data = Object.fromEntries(formData.entries());
-    data.numeroCuenta = numeroCuenta; // asegurarse de incluir el campo controlado
     setLastSubmittedData(data); // guardar para retry
     await sendRegistration(data);
   };
@@ -159,8 +184,9 @@ const Register = () => {
             className="auth-input"
             placeholder="Ej. Juan Perez"
             autoComplete="name"
+            value={nombreCompleto}
             style={{ borderColor: errors.nombreCompleto ? '#ef4444' : undefined }}
-            onChange={() => clearError('nombreCompleto')}
+            onChange={handleNombreCompletoChange}
           />
           {errors.nombreCompleto && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
         </div>
@@ -192,7 +218,10 @@ const Register = () => {
             placeholder="Caserío/calle/número de casa"
             autoComplete="off"
             style={{ borderColor: errors.sectorZona ? '#ef4444' : undefined }}
-            onChange={() => clearError('sectorZona')}
+            onChange={(e) => {
+              e.target.value = e.target.value.trimStart();
+              clearError('sectorZona');
+            }}
           />
           {errors.sectorZona && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
         </div>
@@ -207,8 +236,13 @@ const Register = () => {
               className="auth-input"
               placeholder="********"
               autoComplete="new-password"
+              maxLength="20"
               value={password}
-              onChange={(e) => { setPassword(e.target.value); clearError('password'); }}
+              onChange={(e) => { 
+                e.target.value = e.target.value.trimStart();
+                setPassword(e.target.value); 
+                clearError('password'); 
+              }}
               style={{ borderColor: (errors.password || (password.length > 0 && (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial))) ? '#ef4444' : undefined }}
             />
             <button
@@ -220,7 +254,7 @@ const Register = () => {
             </button>
           </div>
           <div className="auth-hint" style={{ marginTop: '8px', fontSize: '11px', color: '#e0f2fe', lineHeight: '1.4' }}>
-            Para proteger tu cuenta de HidroVida, tu contraseña debe tener un mínimo de 8 elementos y debe llevar:
+            Para proteger tu cuenta de HidroVida, tu contraseña debe tener entre 8 y 20 caracteres y debe llevar:
             <ul style={{ paddingLeft: '0', listStyleType: 'none', margin: '4px 0' }}>
               <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper && hasLength) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
                 {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
@@ -246,8 +280,13 @@ const Register = () => {
               className="auth-input"
               placeholder="********"
               autoComplete="new-password"
+              maxLength="20"
               value={confirmPassword}
-              onChange={(e) => { setConfirmPassword(e.target.value); clearError('confirmPassword'); }}
+              onChange={(e) => { 
+                e.target.value = e.target.value.trimStart();
+                setConfirmPassword(e.target.value); 
+                clearError('confirmPassword'); 
+              }}
               style={{ borderColor: errors.confirmPassword ? '#ef4444' : undefined }}
             />
             <button
@@ -321,7 +360,7 @@ const Register = () => {
 
             <button
               type="button"
-              onClick={() => navigate('/Login')}
+              onClick={() => navigate('/Login', { state: { numeroCuenta } })}
               style={{
                 backgroundColor: '#1e6091',
                 color: 'white',

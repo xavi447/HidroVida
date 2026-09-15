@@ -61,51 +61,39 @@ const LayoutUsuarioAU = () => {
       </NavLink>
 
       <NavLink
-        to="/usuario/calidad"
-        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
+        to="#"
+        className="nav-item"
+        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
       >
-        {({ isActive }) => (
-          <>
-            <img src={isActive ? iconMonitoreoSelected : iconMonitoreo} className="stroke-icon custom-icon" alt="Calidad" />
-            <span>Calidad</span>
-          </>
-        )}
+        <img src={iconMonitoreo} className="stroke-icon custom-icon" alt="Calidad" />
+        <span style={{ color: '#ffffff' }}>Calidad</span>
       </NavLink>
 
       <NavLink
-        to="/usuario/reportes"
-        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
+        to="#"
+        className="nav-item"
+        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
       >
-        {({ isActive }) => (
-          <>
-            <img src={isActive ? iconReporteSelected : iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
-            <span>Reportes</span>
-          </>
-        )}
+        <img src={iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
+        <span style={{ color: '#ffffff' }}>Reportes</span>
       </NavLink>
 
       <NavLink
-        to="/usuario/alertas"
-        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
+        to="#"
+        className="nav-item"
+        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
       >
-        {({ isActive }) => (
-          <>
-            <img src={isActive ? iconAlertaSelected : iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
-            <span>Alertas</span>
-          </>
-        )}
+        <img src={iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
+        <span style={{ color: '#ffffff' }}>Alertas</span>
       </NavLink>
 
       <NavLink
-        to="/usuario/recibos"
-        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
+        to="#"
+        className="nav-item"
+        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
       >
         <img src={iconRecibos} className="stroke-icon custom-icon" alt="Recibos" style={{ width: '36px', height: '36px' }} />
-        <span>Recibos</span>
+        <span style={{ color: '#ffffff' }}>Recibos</span>
       </NavLink>
     </>
   );
