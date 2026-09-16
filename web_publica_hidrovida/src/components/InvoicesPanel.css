@@ -1,11 +1,9 @@
 .invoices-panel-container {
   width: 100%;
-  max-width: 1000px;
-  margin: 20px auto;
-  padding: 0 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-sizing: border-box;
 }
 
 .empty-invoices-state {

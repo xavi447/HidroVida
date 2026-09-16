@@ -40,7 +40,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
             <img src={iconPh} alt="PH" />
           </div>
           <div className="card-details">
-            <h3 className="card-title-text">pH del Agua</h3>
+            <h3 className="card-title-text">PH del Agua</h3>
             <div className="card-value-text">{phValue}</div>
             <div
               className="card-badge"
@@ -48,7 +48,7 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
             >
               {phStatus.text}
             </div>
-            <div className="card-subtext">Rango ideal: 6.5 - 8.5</div>
+            <div className="card-subtext">Rango ideal: 6.5 -8.5</div>
           </div>
         </div>
       </div>
@@ -56,22 +56,22 @@ const InfoCards = ({ phValue = 7.2, tankLevel = 78, lastUpdate = new Date() }) =
       {/* Tarjeta 2: Nivel de Tanque */}
       <div className="info-card-item">
         <div className="card-content-wrapper">
+          <div className="card-icon tanque-icon">
+            <img src={iconTanque} alt="Tanque" />
+          </div>
           <div className="card-details tanque-details">
             <h3 className="card-title-text">Nivel de Tanque</h3>
             <div className="tanque-value-wrapper">
-              <div className="card-icon tanque-icon">
-                <img src={iconTanque} alt="Tanque" />
-              </div>
               <div className="card-value-text">{tankLevel}%</div>
             </div>
-          </div>
-        </div>
-        <div className="progress-bar-container">
-          <div className="progress-bar-track">
-            <div
-              className="progress-bar-fill"
-              style={{ width: `${tankLevel}%` }}
-            ></div>
+            <div className="progress-bar-container">
+              <div className="progress-bar-track">
+                <div
+                  className="progress-bar-fill"
+                  style={{ width: `${tankLevel}%` }}
+                ></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

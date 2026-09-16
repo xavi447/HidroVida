@@ -1,11 +1,8 @@
 .info-cards-container {
   width: 100%;
-  max-width: 1100px;
-  margin: 30px auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
-  padding: 0 40px;
   box-sizing: border-box;
 }
 
@@ -98,7 +95,7 @@
 }
 
 .progress-bar-container {
-  margin-top: 24px;
+  margin-top: 12px;
   width: 100%;
 }
 

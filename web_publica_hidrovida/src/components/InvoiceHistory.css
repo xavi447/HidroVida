@@ -1,8 +1,6 @@
 .invoice-history-container {
   width: 100%;
-  max-width: 1000px;
-  margin: 0 auto 20px;
-  padding: 0 20px;
+  box-sizing: border-box;
 }
 
 .history-card {

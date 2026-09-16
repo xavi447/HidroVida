@@ -1,12 +1,7 @@
 import React from 'react';
 import tankDesignImg from '../assets/tank_design.jpeg';
 import { useNavigate } from 'react-router-dom';
-
-
-import tipShower from '../assets/Gemini_Generated_Image_3b8qlr3b8qlr3b8q 1.png';
-import tipTap from '../assets/image 5.png';
-import tipWasher from '../assets/image 4.png';
-
+import TipsCarousel from '../components/TipsCarousel';
 
 import iconAlertTriangle from '../assets/Vector.svg';
 import iconReporte from '../assets/icon-reporte_seleccionado.svg';
@@ -122,28 +117,7 @@ const Home = () => {
         </div>
 
 
-        <div className="tips-section">
-          <h3>Consejos para el cuidado del agua</h3>
-          <div className="tips-carousel">
-            <button className="carousel-arrow">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A3A52" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
-            </button>
-            <div className="tips-grid">
-              <div className="tip-card">
-                <img src={tipShower} alt="Duchas cortas" className="tip-img" />
-              </div>
-              <div className="tip-card">
-                <img src={tipTap} alt="Repara fugas" className="tip-img" />
-              </div>
-              <div className="tip-card">
-                <img src={tipWasher} alt="Lavadora carga completa" className="tip-img" />
-              </div>
-            </div>
-            <button className="carousel-arrow">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A3A52" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
-            </button>
-          </div>
-        </div>
+        <TipsCarousel />
 
 
         <div className="compliance-banner">

@@ -9,10 +9,10 @@ export const alertas = [
     tipo: 'red',
     // Aca va el icono svg llamado Alvertencia.svg
     icono: alvertenciaIcon,
-    titulo: 'Corte de agua inmediato',
-    fecha: '22 de abril de 8:00 a.m a 2:00 p.m.',
-    zona: 'Zona norte, Caserío I, La loma.',
-    motivo: 'Fuga de agua a gran escala en tubería principal.',
+    titulo: 'Corte por mantenimiento de sensores',
+    fecha: '5 de Juilio de 2026, 1:29AM',
+    zona: 'Este. ',
+    motivo: 'Reparación de sensores',
     descripcion:
       'Estimados usuarios, se realizará una interrupción del servicio de agua, debido a una fuga en la tubería principal. Trabajaremos para restablecer el servicio lo antes posible.',
   },

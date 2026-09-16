@@ -97,7 +97,6 @@
   .carousel-item {
     flex: 0 0 100%;
   }
-  .carousel-track {
-    /* Need dynamic inline style for responsive JS transform, but for now we keep it simple */
-  }
+
+  .carousel-track {}
 }
