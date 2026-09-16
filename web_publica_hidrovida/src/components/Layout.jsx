@@ -109,41 +109,43 @@ const Layout = () => {
     <div className="landing-container">
       {/* ==================== NAVBAR ==================== */}
       <nav className="navbar" role="navigation" aria-label="Navegación principal">
-        {/* Logo */}
-        <div className="nav-block nav-left">
-          <div className="logo-icon">
-            <img src={logoImg} alt="HidroVida Logo" style={{ width: '230px', height: 'auto' }} />
+        <div className="navbar-container">
+          {/* Logo */}
+          <div className="nav-block nav-left">
+            <div className="logo-icon">
+              <img src={logoImg} alt="HidroVida Logo" style={{ width: '230px', height: 'auto' }} />
+            </div>
           </div>
-        </div>
 
-        {/* Menú central (desktop) */}
-        <div className="nav-block nav-center">
-          {renderNavItems()}
-        </div>
+          {/* Menú central (desktop) */}
+          <div className="nav-block nav-center">
+            {renderNavItems()}
+          </div>
 
-        {/* Login (desktop) */}
-        <div className="nav-block nav-right">
-          <NavLink to="/Login" className="nav-item auth-link">
-            <>
-              <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
-              <span>Iniciar sesión</span>
-            </>
-          </NavLink>
-        </div>
+          {/* Login (desktop) */}
+          <div className="nav-block nav-right">
+            <NavLink to="/Login" className="nav-item auth-link">
+              <>
+                <img src={iconLogin} className="stroke-icon custom-icon" alt="Iniciar sesión" />
+                <span>Iniciar sesión</span>
+              </>
+            </NavLink>
+          </div>
 
-        {/* Hamburger Button (mobile) */}
-        <button
-          className="hamburger-btn"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Abrir menú"
-          id="hamburger-menu"
-        >
-          <svg viewBox="0 0 24 24">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
+          {/* Hamburger Button (mobile) */}
+          <button
+            className="hamburger-btn"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Abrir menú"
+            id="hamburger-menu"
+          >
+            <svg viewBox="0 0 24 24">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
       </nav>
 
       {/* ==================== MOBILE NAV OVERLAY ==================== */}

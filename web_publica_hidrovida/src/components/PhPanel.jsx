@@ -27,7 +27,7 @@ const PhPanel = ({ phValue = 7.2 }) => {
   return (
     <div className="ph-panel-container">
       <div className="ph-panel-card">
-        <h2 className="ph-panel-title">¿Cómo está tu nivel de pH del agua hoy?</h2>
+        <h2 className="ph-panel-title">¿Cómo estan tu nivel de ph de agua hoy?</h2>
 
         <div className="ph-gauge-wrapper">
           <svg

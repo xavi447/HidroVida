@@ -92,7 +92,7 @@ const LayoutUsuarioAU = () => {
         className="nav-item"
         onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
       >
-        <img src={iconRecibos} className="stroke-icon custom-icon" alt="Recibos" style={{ width: '36px', height: '36px' }} />
+        <img src={iconRecibos} className="stroke-icon custom-icon" alt="Recibos" />
         <span style={{ color: '#ffffff' }}>Recibos</span>
       </NavLink>
     </>
@@ -100,40 +100,42 @@ const LayoutUsuarioAU = () => {
 
   return (
     <div className="landing-container">
-      <nav className="navbar" role="navigation" aria-label="Navegación principal autenticada">
-        <div className="nav-block nav-left">
-          <div className="logo-icon">
-            <Link to="/usuario/inicio">
-              <img src={logoImg} alt="HidroVida Logo" style={{ width: '230px', height: 'auto' }} />
-            </Link>
-          </div>
-        </div>
-
-        <div className="nav-block nav-center">
-          {renderNavItems()}
-        </div>
-
-        <div className="nav-block nav-right auth-nav-right">
-          <div className="auth-profile">
-            <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" style={{ width: '32px', height: '32px' }} />
-            <div className="auth-profile-text">
-              <span className="welcome-text">Bienvenido</span>
-              <span className="user-name">Usuario/A</span>
+      <nav className="navbar navbar-au" role="navigation" aria-label="Navegación principal autenticada">
+        <div className="navbar-container">
+          <div className="nav-block nav-left">
+            <div className="logo-icon">
+              <Link to="/usuario/inicio">
+                <img src={logoImg} alt="HidroVida Logo" style={{ width: '220px', height: 'auto' }} />
+              </Link>
             </div>
           </div>
-        </div>
 
-        <button
-          className="hamburger-btn"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Abrir menú"
-        >
-          <svg viewBox="0 0 24 24">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
+          <div className="nav-block nav-center">
+            {renderNavItems()}
+          </div>
+
+          <div className="nav-block nav-right auth-nav-right">
+            <div className="auth-profile">
+              <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" />
+              <div className="auth-profile-text">
+                <span className="welcome-text">Bienvenido</span>
+                <span className="user-name">Usuario/A</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            className="hamburger-btn"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Abrir menú"
+          >
+            <svg viewBox="0 0 24 24">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
       </nav>
 
       <div className={`mobile-nav-overlay ${mobileMenuOpen ? 'open' : ''}`}>
