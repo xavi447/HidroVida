@@ -1,0 +1,82 @@
+.welcome-banner-wrapper {
+  width: 100%;
+  padding: 36px 0 20px 0;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.welcome-banner-container {
+  width: 100%;
+  max-width: 1040px;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.welcome-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.welcome-banner-title {
+  color: #0f172a;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.welcome-banner-subtitle {
+  color: #334155;
+  font-size: 15px;
+  margin: 0;
+  font-weight: 500;
+}
+
+.welcome-banner-right {
+  display: flex;
+  align-items: center;
+}
+
+.date-picker-ui {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 4px;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.date-picker-ui:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.calendar-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.date-picker-text {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .welcome-banner-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
