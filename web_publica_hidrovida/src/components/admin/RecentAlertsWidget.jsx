@@ -43,8 +43,8 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
     };
   });
 
-  const handleViewAll = () => {
-    navigate('/admin/alertas');
+  const handleViewAll = (e) => {
+    if (e) e.preventDefault();
   };
 
   // Renderizado del ícono correspondiente según severidad

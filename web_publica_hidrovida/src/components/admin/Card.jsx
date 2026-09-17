@@ -252,7 +252,7 @@ export const AlertasActivasCard = ({ count, alerts }) => {
       subtitle={subtitle}
       icon={iconAlertas}
       actionText="Ver todas las alertas →"
-      actionTo="/admin/alertas"
+      onActionClick={(e) => e?.preventDefault?.()}
       className="card-alertas-activas"
     />
   );

@@ -66,7 +66,7 @@ const Home = () => {
                 <p>{mainAlert.fecha}</p>
               </div>
             </div>
-            <button className="btn-alert" onClick={() => navigate('/Alertas')}>Ver todas las alertas →</button>
+            <button className="btn-alert" onClick={(e) => e.preventDefault()} style={{ cursor: 'default' }}>Ver todas las alertas →</button>
           </div>
         )}
 
