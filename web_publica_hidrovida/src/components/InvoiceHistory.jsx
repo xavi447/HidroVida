@@ -2,7 +2,17 @@ import React, { useState } from 'react';
 import './InvoiceHistory.css';
 import clockIcon from '../assets/Reloj.svg';
 
-const mockHistoryData = [];
+const mockHistoryData = [
+  {
+    id: 1,
+    periodo: 'Septiembre 2026',
+    lecturaAnt: '12 m³',
+    lecturaAct: '0 m³',
+    consumo: '12 m³',
+    total: '$0.00',
+    estado: 'Pendiente',
+  }
+];
 
 const InvoiceHistory = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);

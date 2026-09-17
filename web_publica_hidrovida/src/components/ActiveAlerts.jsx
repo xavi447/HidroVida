@@ -1,9 +1,7 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import './ActiveAlerts.css';
 
 const ActiveAlerts = ({ alertas }) => {
-  const navigate = useNavigate();
 
   if (!alertas || alertas.length === 0) return null;
 
@@ -50,7 +48,7 @@ const ActiveAlerts = ({ alertas }) => {
 
 
         <div className="active-alert-action">
-          <button className="btn-ver-detalles" onClick={() => navigate('/usuario/alertas')}>
+          <button className="btn-ver-detalles" onClick={(e) => e.preventDefault()} style={{ cursor: 'default' }}>
             Ver detalles &rarr;
           </button>
         </div>
