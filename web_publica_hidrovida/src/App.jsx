@@ -12,7 +12,9 @@ import LayoutUsuarioAU from './components/LayoutUsuarioAU';
 import HomeUsuarioAU from './pages/HomeUsuarioAU';
 import Recibos from './pages/Recibos';
 import Perfil from './pages/Perfil';
+import AdminLayout from './components/admin/AdminLayout';
 import AdminDashboard from './pages/AdminDashboard';
+import { alertas as initialAlertas } from './pages/Alertas';
 import './App.css';
 
 export const DataContext = createContext();
@@ -20,8 +22,11 @@ export const DataContext = createContext();
 function App() {
   const [phData, setPhData] = useState(null);
   const [tankLevel, setTankLevel] = useState(0);
+  const [alertsData, setAlertsData] = useState(null);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const currentAlerts = alertsData || initialAlertas;
 
   useEffect(() => {
     //Control del coso de calidad de agua y tanque
@@ -35,7 +40,17 @@ function App() {
   }, []);
 
   return (
-    <DataContext.Provider value={{ phData, tankLevel, lastUpdate, loading }}>
+    <DataContext.Provider value={{ 
+      phData, 
+      setPhData, 
+      tankLevel, 
+      setTankLevel, 
+      alertsData: currentAlerts, 
+      setAlertsData, 
+      lastUpdate, 
+      setLastUpdate, 
+      loading 
+    }}>
       <Routes>
         <Route path="/" element={<Layout />}>
           {/* Redirigir la raíz a /Inicio */}
@@ -61,8 +76,13 @@ function App() {
           <Route path="recibos" element={<Recibos />} />
           <Route path="perfil" element={<Perfil />} />
         </Route>
-        {/* Ruta para el administrador */}
-        <Route path="/admin" element={<AdminDashboard />} />
+        {/* Rutas para administrador */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="/admin/panel" replace />} />
+          <Route path="panel" element={<AdminDashboard />} />
+          <Route path="inicio" element={<Navigate to="/admin/panel" replace />} />
+          <Route path="alertas" element={<Alertas />} />
+        </Route>
       </Routes>
     </DataContext.Provider>
   );

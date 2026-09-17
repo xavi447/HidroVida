@@ -1,0 +1,288 @@
+.system-activity-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 26px 28px 22px 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  border: 1px solid #eef2f6;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.system-activity-card:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Header */
+.activity-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.activity-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.activity-main-title {
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.activity-subtitle {
+  color: #64748b;
+  font-size: 13.5px;
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Botón Actualizar */
+.btn-activity-refresh {
+  background-color: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-activity-refresh:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #334155;
+  transform: translateY(-1px);
+}
+
+.btn-activity-refresh:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.refresh-icon-svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.3s ease;
+}
+
+.spin-animation {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Contenedor con altura fija y scroll vertical encapsulado */
+.activity-scroll-container {
+  height: 380px;
+  max-height: 400px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 14px;
+  box-sizing: border-box;
+}
+
+/* Scrollbar estilizada */
+.activity-scroll-container::-webkit-scrollbar {
+  width: 9px;
+}
+
+.activity-scroll-container::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.activity-scroll-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+  border: 2px solid #f1f5f9;
+}
+
+.activity-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Estructura semántica de lista (ul / li) */
+.activity-timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.activity-timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  position: relative;
+  padding-bottom: 24px;
+}
+
+.activity-timeline-item:last-child {
+  padding-bottom: 8px;
+}
+
+/* Columna del nodo conector */
+.activity-timeline-node-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 42px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.activity-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: none;
+}
+
+.badge-alert {
+  background-color: #ff9999;
+}
+
+.badge-sensor {
+  background-color: #2ecc71;
+}
+
+.badge-receipt {
+  background-color: #00bbf9;
+}
+
+.badge-default {
+  background-color: #f1f5f9;
+}
+
+.badge-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #64748b;
+}
+
+.activity-badge-img {
+  object-fit: contain;
+  display: block;
+}
+
+.badge-img-alert {
+  width: 22px;
+  height: 22px;
+}
+
+.badge-img-sensor {
+  width: 24px;
+  height: 24px;
+}
+
+.badge-img-receipt {
+  width: 20px;
+  height: 20px;
+}
+
+/* Hilo conector neutral continuo entre nodos */
+.activity-connector-line {
+  position: absolute;
+  top: 21px;
+  bottom: -24px;
+  width: 2px;
+  background-color: #cbd5e1;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.activity-timeline-item:last-child .activity-connector-line {
+  display: none;
+}
+
+/* Columna de Contenido */
+.activity-timeline-content-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  min-width: 0;
+}
+
+.activity-item-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+}
+
+.activity-item-details {
+  font-size: 13.5px;
+  color: #8899a6;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+/* Columna de Tiempo */
+.activity-timeline-time-col {
+  flex-shrink: 0;
+  padding-top: 8px;
+  text-align: right;
+  margin-right: 6px;
+}
+
+.activity-time-text {
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Adaptabilidad para pantallas más pequeñas */
+@media (max-width: 640px) {
+  .system-activity-card {
+    padding: 20px 16px;
+  }
+  .activity-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .activity-timeline-item {
+    gap: 12px;
+  }
+  .activity-timeline-time-col {
+    display: none;
+  }
+}
