@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { checkAccountExists } from '../utils/accountValidation';
 import logoImg from '../assets/logo_blanco.svg';
 import invisibleIcon from '../assets/Invisible.svg';
 import successIcon from '../assets/cuida_check-circle-outline.svg';
@@ -54,6 +55,8 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [accountError, setAccountError] = useState('');
+  const [isAccountValid, setIsAccountValid] = useState(false);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showGeneralErrorModal, setShowGeneralErrorModal] = useState(false);
@@ -67,6 +70,21 @@ const Register = () => {
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
     clearError('numeroCuenta');
+    if (accountError) setAccountError('');
+    setIsAccountValid(false);
+  };
+
+  const handleNumeroCuentaBlur = async () => {
+    if (numeroCuenta.length > 0) {
+      const result = await checkAccountExists(numeroCuenta);
+      if (!result.exists) {
+        setAccountError(result.message);
+        setIsAccountValid(false);
+      } else {
+        setAccountError('');
+        setIsAccountValid(true);
+      }
+    }
   };
 
   const handleNombreCompletoChange = (e) => {
@@ -146,6 +164,16 @@ const Register = () => {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
+    if (!isAccountValid) {
+      const result = await checkAccountExists(numeroCuenta);
+      if (!result.exists) {
+        setAccountError(result.message);
+        return;
+      } else {
+        setIsAccountValid(true);
+      }
+    }
+
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) return;
 
     if (trimmedPassword !== trimmedConfirm) {
@@ -192,20 +220,23 @@ const Register = () => {
         </div>
 
         <div className="auth-form-group">
-          <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: errors.numeroCuenta ? '#ef4444' : 'inherit' }}>*</span></label>
+          <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: (errors.numeroCuenta || accountError) ? '#ef4444' : 'inherit' }}>*</span></label>
           <input
             type="text"
             id="numeroCuenta"
             name="numeroCuenta"
-            className="auth-input"
+            className={`auth-input ${(errors.numeroCuenta || accountError) ? 'input-error' : ''}`}
             placeholder="0000-000000-000-0"
             autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
+            onBlur={handleNumeroCuentaBlur}
             maxLength="17"
-            style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
-          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
+          <div className="auth-error-container">
+            {errors.numeroCuenta && !accountError && <p className="auth-error-message">Por favor, ingresa el número de cuenta completo.</p>}
+            {accountError && <p className="auth-error-message">{accountError}</p>}
+          </div>
         </div>
 
         <div className="auth-form-group">
