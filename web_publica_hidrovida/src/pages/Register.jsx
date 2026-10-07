@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { checkAccountExists } from '../utils/accountValidation';
 import logoImg from '../assets/logo_blanco.svg';
 import invisibleIcon from '../assets/Invisible.svg';
 import successIcon from '../assets/cuida_check-circle-outline.svg';
@@ -54,6 +55,8 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [accountError, setAccountError] = useState('');
+  const [isAccountValid, setIsAccountValid] = useState(false);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showGeneralErrorModal, setShowGeneralErrorModal] = useState(false);
@@ -67,6 +70,21 @@ const Register = () => {
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
     clearError('numeroCuenta');
+    if (accountError) setAccountError('');
+    setIsAccountValid(false);
+  };
+
+  const handleNumeroCuentaBlur = async () => {
+    if (numeroCuenta.length > 0) {
+      const result = await checkAccountExists(numeroCuenta);
+      if (!result.exists) {
+        setAccountError(result.message);
+        setIsAccountValid(false);
+      } else {
+        setAccountError('');
+        setIsAccountValid(true);
+      }
+    }
   };
 
   const handleNombreCompletoChange = (e) => {
@@ -93,7 +111,7 @@ const Register = () => {
   const hasDigit = /[0-9]/.test(password);
   const hasLower = /[a-z]/.test(password);
   const hasUpper = /[A-Z]/.test(password);
-  const hasSpecial = /[@#$%&/]/.test(password);
+  const hasSpecial = /[@#$%&/!*.]/.test(password);
 
   // Función central que envía los datos al servidor
   const sendRegistration = async (data) => {
@@ -174,6 +192,16 @@ const Register = () => {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
+    if (!isAccountValid) {
+      const result = await checkAccountExists(numeroCuenta);
+      if (!result.exists) {
+        setAccountError(result.message);
+        return;
+      } else {
+        setIsAccountValid(true);
+      }
+    }
+
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) return;
 
     if (data.password !== data.confirmPassword) {
@@ -223,20 +251,20 @@ const Register = () => {
         </div>
 
         <div className="auth-form-group">
-          <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: errors.numeroCuenta ? '#ef4444' : 'inherit' }}>*</span></label>
+          <label htmlFor="numeroCuenta">Número de cuenta<span style={{ color: (errors.numeroCuenta || accountError) ? '#ef4444' : 'inherit' }}>*</span></label>
           <input
             type="text"
             id="numeroCuenta"
             name="numeroCuenta"
-            className="auth-input"
+            className={`auth-input ${(errors.numeroCuenta || accountError) ? 'input-error' : ''}`}
             placeholder="0000-000000-000-0"
             autoComplete="username"
             value={numeroCuenta}
             onChange={handleNumeroCuentaChange}
+            onBlur={handleNumeroCuentaBlur}
             maxLength="17"
-            style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
-          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>{typeof errors.numeroCuenta === 'string' ? errors.numeroCuenta : 'Por favor, ingresa el número de cuenta completo.'}</div>}
+          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
         </div>
 
         <div className="auth-form-group">
@@ -267,10 +295,10 @@ const Register = () => {
               autoComplete="new-password"
               maxLength="20"
               value={password}
-              onChange={(e) => { 
+              onChange={(e) => {
                 e.target.value = e.target.value.trimStart();
-                setPassword(e.target.value); 
-                clearError('password'); 
+                setPassword(e.target.value);
+                clearError('password');
               }}
               style={{ borderColor: (errors.password || (password.length > 0 && (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial))) ? '#ef4444' : undefined }}
             />
@@ -285,17 +313,14 @@ const Register = () => {
           <div className="auth-hint" style={{ marginTop: '8px', fontSize: '11px', color: '#e0f2fe', lineHeight: '1.4' }}>
             Para proteger tu cuenta de HidroVida, tu contraseña debe tener entre 8 y 20 caracteres y debe llevar:
             <ul style={{ paddingLeft: '0', listStyleType: 'none', margin: '4px 0' }}>
-              <li style={{ color: (password.length > 0 || errors.password) && !hasLength ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && (hasLength ? <ValidIcon /> : <InvalidIcon />)} -Al menos 8 caracteres.
+              <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper && hasLength) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
+                {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
               </li>
-              <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && ((hasLower && hasUpper) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
+              <li style={{ color: hasDigit ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
+                {hasDigit ? <ValidIcon /> : <InvalidIcon />} -Al menos un número.
               </li>
-              <li style={{ color: (password.length > 0 || errors.password) && !hasDigit ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && (hasDigit ? <ValidIcon /> : <InvalidIcon />)} -Al menos un número.
-              </li>
-              <li style={{ color: (password.length > 0 || errors.password) && !hasSpecial ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && (hasSpecial ? <ValidIcon /> : <InvalidIcon />)} -Un símbolo, ejemplo: @,#,$,!
+              <li style={{ color: hasSpecial ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
+                {hasSpecial ? <ValidIcon /> : <InvalidIcon />} -Al menos un símbolo (@, #, $, !).
               </li>
             </ul>
           </div>
@@ -314,10 +339,10 @@ const Register = () => {
               autoComplete="new-password"
               maxLength="20"
               value={confirmPassword}
-              onChange={(e) => { 
+              onChange={(e) => {
                 e.target.value = e.target.value.trimStart();
-                setConfirmPassword(e.target.value); 
-                clearError('confirmPassword'); 
+                setConfirmPassword(e.target.value);
+                clearError('confirmPassword');
               }}
               style={{ borderColor: errors.confirmPassword ? '#ef4444' : undefined }}
             />

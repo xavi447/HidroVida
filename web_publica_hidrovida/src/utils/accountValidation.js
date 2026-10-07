@@ -2,7 +2,6 @@
  * Módulo de Validación y Normalización de Números de Cuenta
  * Soporta formato antiguo (6 a 10 dígitos) y formato nuevo (14 dígitos, 0000-000000-000-0)
  */
-
 /**
  * Normaliza un número de cuenta:
  * - Aplica trim()
