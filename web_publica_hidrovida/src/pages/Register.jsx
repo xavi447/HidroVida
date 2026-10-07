@@ -44,12 +44,12 @@ const formatAccountNumber = (value) => {
   }
   return formattedValue;
 };
-
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [numeroCuenta, setNumeroCuenta] = useState('');
   const [nombreCompleto, setNombreCompleto] = useState('');
+  const [sectorZona, setSectorZona] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -83,6 +83,12 @@ const Register = () => {
     clearError('nombreCompleto');
   };
 
+  const handleSectorZonaChange = (e) => {
+    const val = e.target.value.trimStart();
+    setSectorZona(val);
+    clearError('sectorZona');
+  };
+
   const hasLength = password.length >= 8 && password.length <= 20;
   const hasDigit = /[0-9]/.test(password);
   const hasLower = /[a-z]/.test(password);
@@ -107,11 +113,32 @@ const Register = () => {
         setShowSuccessModal(true);
       } else {
         const errorData = await response.json();
-        if (errorData.error === 'El número de cuenta ya está registrado') {
-          setShowDuplicateModal(true);
-          setErrors(prev => ({ ...prev, numeroCuenta: true }));
-        } else {
-          setShowGeneralErrorModal(true);
+        // Manejar según el código estructurado del backend
+        switch (errorData.code) {
+          case 'ACCOUNT_ALREADY_REGISTERED':
+            setShowDuplicateModal(true);
+            setErrors(prev => ({ ...prev, numeroCuenta: true }));
+            break;
+          case 'ACCOUNT_NOT_FOUND':
+            setErrors(prev => ({ ...prev, numeroCuenta: 'Este número de cuenta no existe. Verifica los datos ingresados.' }));
+            break;
+          case 'INVALID_ZONE':
+            setErrors(prev => ({ ...prev, sectorZona: errorData.message }));
+            break;
+          case 'WEAK_PASSWORD':
+            setErrors(prev => ({ ...prev, password: errorData.message }));
+            break;
+          case 'PASSWORD_MISMATCH':
+            setErrors(prev => ({ ...prev, confirmPassword: errorData.message }));
+            break;
+          case 'MISSING_FIELDS':
+            setErrors(prev => ({ ...prev, nombreCompleto: true, numeroCuenta: true, sectorZona: true, password: true }));
+            break;
+          case 'TOO_MANY_REQUESTS':
+            setShowGeneralErrorModal(true);
+            break;
+          default:
+            setShowGeneralErrorModal(true);
         }
       }
     } catch (error) {
@@ -123,32 +150,33 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-    
-    // Aplicar trim a todos los campos
-    data.nombreCompleto = nombreCompleto.trim();
-    data.sectorZona = (data.sectorZona || '').trim();
-    const trimmedPassword = password.trim();
-    const trimmedConfirm = confirmPassword.trim();
-    
-    data.password = trimmedPassword;
-    data.confirmPassword = trimmedConfirm;
-    data.numeroCuenta = numeroCuenta; // asegurarse de incluir el campo controlado
+    const data = {
+      nombreCompleto: nombreCompleto.trim(),
+      numeroCuenta: numeroCuenta,
+      sectorZona: sectorZona.trim(),
+      password: password.trim(),
+      confirmPassword: confirmPassword.trim()
+    };
 
     const newErrors = {};
     if (!data.nombreCompleto) newErrors.nombreCompleto = true;
-    if (!data.numeroCuenta || data.numeroCuenta.length !== 17) newErrors.numeroCuenta = true;
+    // Documentación del formato esperado:
+    // El formato exacto es "XXXX-XXXXXX-XXX-X" (ej. 0000-000000-000-0)
+    // Se valida mediante la siguiente expresión regular:
+    const accountRegex = /^\d{4}-\d{6}-\d{3}-\d{1}$/;
+    if (!data.numeroCuenta || !accountRegex.test(data.numeroCuenta)) {
+      newErrors.numeroCuenta = true;
+    }
     if (!data.sectorZona) newErrors.sectorZona = true;
-    if (!trimmedPassword) newErrors.password = true;
-    if (!trimmedConfirm) newErrors.confirmPassword = true;
+    if (!data.password) newErrors.password = true;
+    if (!data.confirmPassword) newErrors.confirmPassword = true;
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
     if (!hasLength || !hasDigit || !hasLower || !hasUpper || !hasSpecial) return;
 
-    if (trimmedPassword !== trimmedConfirm) {
+    if (data.password !== data.confirmPassword) {
       setErrors(prev => ({ ...prev, confirmPassword: 'Las contraseñas no coinciden.' }));
       return;
     }
@@ -157,9 +185,12 @@ const Register = () => {
     await sendRegistration(data);
   };
 
-  // Retry: vuelve a enviar el último intento
+  // Retry: al pulsar intentar nuevamente, se cierra el modal de no conexión y se conservan los campos
   const handleRetry = async () => {
     setShowConnectionErrorModal(false);
+    if (!navigator.onLine) {
+      return;
+    }
     if (lastSubmittedData) {
       await sendRegistration(lastSubmittedData);
     }
@@ -205,7 +236,7 @@ const Register = () => {
             maxLength="17"
             style={{ borderColor: errors.numeroCuenta ? '#ef4444' : undefined }}
           />
-          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
+          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>{typeof errors.numeroCuenta === 'string' ? errors.numeroCuenta : 'Por favor, ingresa el número de cuenta completo.'}</div>}
         </div>
 
         <div className="auth-form-group">
@@ -217,13 +248,11 @@ const Register = () => {
             className="auth-input"
             placeholder="Caserío/calle/número de casa"
             autoComplete="off"
+            value={sectorZona}
             style={{ borderColor: errors.sectorZona ? '#ef4444' : undefined }}
-            onChange={(e) => {
-              e.target.value = e.target.value.trimStart();
-              clearError('sectorZona');
-            }}
+            onChange={handleSectorZonaChange}
           />
-          {errors.sectorZona && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, rellena este campo.</div>}
+          {errors.sectorZona && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>{typeof errors.sectorZona === 'string' ? errors.sectorZona : 'Por favor, rellena este campo.'}</div>}
         </div>
 
         <div className="auth-form-group">
@@ -256,8 +285,11 @@ const Register = () => {
           <div className="auth-hint" style={{ marginTop: '8px', fontSize: '11px', color: '#e0f2fe', lineHeight: '1.4' }}>
             Para proteger tu cuenta de HidroVida, tu contraseña debe tener entre 8 y 20 caracteres y debe llevar:
             <ul style={{ paddingLeft: '0', listStyleType: 'none', margin: '4px 0' }}>
-              <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper && hasLength) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
+              <li style={{ color: (password.length > 0 || errors.password) && !hasLength ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
+                {(password.length > 0 || errors.password) && (hasLength ? <ValidIcon /> : <InvalidIcon />)} -Al menos 8 caracteres.
+              </li>
+              <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
+                {(password.length > 0 || errors.password) && ((hasLower && hasUpper) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
               </li>
               <li style={{ color: (password.length > 0 || errors.password) && !hasDigit ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
                 {(password.length > 0 || errors.password) && (hasDigit ? <ValidIcon /> : <InvalidIcon />)} -Al menos un número.

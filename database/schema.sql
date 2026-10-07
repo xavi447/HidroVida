@@ -40,6 +40,19 @@ CREATE TABLE usuarios (
         ON UPDATE CASCADE
 );
 
+-- 4. Tabla de Cuentas Autorizadas (Antiguas y Nuevas)
+CREATE TABLE cuentas (
+    id_cuenta SERIAL PRIMARY KEY,
+    numero_cuenta VARCHAR(50) NOT NULL UNIQUE,
+    tipo_formato VARCHAR(20) NOT NULL CHECK (tipo_formato IN ('antigua', 'nueva')),
+    utilizada BOOLEAN DEFAULT FALSE,
+    usuario_id INT NULL REFERENCES usuarios(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Índice Único para evitar duplicidad de números de cuenta
+CREATE UNIQUE INDEX idx_cuentas_numero_cuenta ON cuentas(numero_cuenta);
+
 -- -----------------------------------------------------
 -- Registros Iniciales (Seed Data)
 -- -----------------------------------------------------

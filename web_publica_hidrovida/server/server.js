@@ -6,102 +6,82 @@ import { query } from './db.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import authRoutes from '../src/routes/auth.routes.js';
+import { initAccountTable } from '../src/models/Account.js';
+import { registerUser } from '../src/controllers/auth.controller.js';
 
-// Cargar el .env desde la raíz del proyecto (un nivel arriba de /server/)
-dotenv.config({ path: new URL('../.env', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1') });
+// Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
+const rateLimitStore = new Map();
+const rateLimit = (options) => {
+  return (req, res, next) => {
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    const now = Date.now();
+    const windowStart = now - options.windowMs;
+    
+    let record = rateLimitStore.get(ip);
+    if (!record) {
+      record = { count: 1, firstRequest: now };
+    } else {
+      if (record.firstRequest < windowStart) {
+        record.count = 1;
+        record.firstRequest = now;
+      } else {
+        record.count++;
+      }
+    }
+    
+    rateLimitStore.set(ip, record);
+    
+    if (record.count > options.max) {
+      return res.status(429).json(options.message);
+    }
+    next();
+  };
+};
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Cargar el .env desde la raíz del proyecto (un nivel arriba de /server/)
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
 const app = express();
 const port = process.env.PORT || 3000;
+
+// Inicializar tabla de cuentas al arrancar
+initAccountTable().then(() => {
+  console.log('✅ Tabla "cuentas" verificada/inicializada en la BD.');
+}).catch((err) => {
+  console.error('⚠️ No se pudo inicializar la tabla cuentas:', err.message);
+});
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Montar rutas del módulo de Autenticación y Validación de Cuentas
+app.use('/api/auth', authRoutes);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API is running' });
 });
 
-// Ruta de registro
-app.post('/api/register', async (req, res) => {
-  try {
-    const { nombreCompleto, numeroCuenta, password, confirmPassword, sectorZona } = req.body;
-
-    // Validación básica
-    if (!nombreCompleto || !numeroCuenta || !password || !sectorZona) {
-      return res.status(400).json({ error: 'Todos los campos son obligatorios' });
-    }
-
-    // Validación de confirmación de contraseña
-    if (password !== confirmPassword) {
-      return res.status(400).json({ error: 'Las contraseñas no coinciden' });
-    }
-
-    // Validación formato número de cuenta (XXXX-XXXXXX-XXX-X)
-    const cuentaRegex = /^\d{4}-\d{6}-\d{3}-\d{1}$/;
-    if (!cuentaRegex.test(numeroCuenta)) {
-      return res.status(400).json({ error: 'El número de cuenta debe tener el formato exacto 0000-000000-000-0' });
-    }
-
-    // Validación de seguridad de contraseña
-    if (password.length < 8 || 
-        !/[0-9]/.test(password) || 
-        !/[a-z]/.test(password) || 
-        !/[A-Z]/.test(password) || 
-        !/[^a-zA-Z0-9]/.test(password)) {
-      return res.status(400).json({ error: 'La contraseña no cumple con los requisitos de seguridad' });
-    }
-
-    // 1. Verificar si la zona ya existe (o insertarla si decidimos hacerlo dinámicamente)
-    // Para este ejemplo, buscaremos la zona por nombre, si no existe la creamos
-    let zonaResult = await query('SELECT id_zona FROM zonas WHERE nombre_zona = $1', [sectorZona]);
-    let id_zona;
-    
-    if (zonaResult.rows.length === 0) {
-      // Insertar nueva zona
-      const insertZona = await query(
-        'INSERT INTO zonas (nombre_zona) VALUES ($1) RETURNING id_zona',
-        [sectorZona]
-      );
-      id_zona = insertZona.rows[0].id_zona;
-    } else {
-      id_zona = zonaResult.rows[0].id_zona;
-    }
-
-    // 2. Obtener el id_rol para "Usuario" (por defecto)
-    const rolResult = await query("SELECT id_rol FROM roles WHERE nombre_rol = 'Usuario'");
-    if (rolResult.rows.length === 0) {
-      return res.status(500).json({ error: 'Rol predeterminado no encontrado en la BD' });
-    }
-    const id_rol = rolResult.rows[0].id_rol;
-
-    // 3. Hashear la contraseña
-    const saltRounds = 10;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
-
-    // 4. Insertar el usuario
-    const insertUser = await query(
-      `INSERT INTO usuarios (nombre_completo, numero_cuenta, password_hash, id_zona, id_rol) 
-       VALUES ($1, $2, $3, $4, $5) RETURNING id_usuario, nombre_completo, numero_cuenta`,
-      [nombreCompleto, numeroCuenta, passwordHash, id_zona, id_rol]
-    );
-
-    res.status(201).json({
-      message: 'Usuario registrado exitosamente',
-      user: insertUser.rows[0]
-    });
-  } catch (err) {
-    console.error('Error en el registro:', err);
-    // Manejar el error de unicidad del número de cuenta (código 23505 en PostgreSQL)
-    if (err.code === '23505') {
-      return res.status(400).json({ error: 'El número de cuenta ya está registrado' });
-    }
-    res.status(500).json({ error: 'Error interno del servidor' });
-  }
+// Configuración de Rate Limiting para mitigar registros masivos automatizados (CA)
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 5, // Límite de 5 peticiones por IP en la ventana
+  message: {
+    code: 'TOO_MANY_REQUESTS',
+    error: 'Has superado el límite de intentos de registro. Inténtalo de nuevo más tarde.'
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
 });
+
+// Delegar /api/register al controlador unificado con validaciones y transacciones
+app.post('/api/register', registerLimiter, registerUser);
+
 
 // Ruta de login (Inicio de sesión)
 // T-001: Endpoint de inicio de sesión — recibe numeroCuenta y password
@@ -206,7 +186,7 @@ const frontendPath = path.join(__dirname, '../dist');
 app.use(express.static(frontendPath));
 
 // Ruta comodín para redirigir cualquier otra petición (que no sea API) al index.html del frontend
-app.get('/{*splat}', (req, res) => {
+app.get(/^(.*)$/, (req, res) => {
   res.sendFile(path.join(frontendPath, 'index.html'));
 });
 

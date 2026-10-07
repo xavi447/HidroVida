@@ -136,8 +136,8 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
       </div>
 
       {/* Gráfico principal LineChart */}
-      <div className="quality-chart-body">
-        <ResponsiveContainer width="100%" height={340}>
+      <div className="quality-chart-body" style={{ width: '100%', position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 340 }}>
+        <ResponsiveContainer width="100%" height={340} minWidth={0} minHeight={0} debounce={50}>
           <LineChart 
             data={chartData} 
             margin={{ top: 25, right: 30, left: 10, bottom: 45 }}
@@ -157,7 +157,7 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
               dataKey="fecha" 
               axisLine={{ stroke: '#1e293b', strokeWidth: 1.5 }}
               tickLine={false}
-              interval={0}
+              interval="preserveStartEnd"
               angle={-45}
               textAnchor="end"
               dy={8}
@@ -185,7 +185,7 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
                 stroke: '#1b2e4b', 
                 strokeWidth: 2 
               }}
-              isAnimationActive={true}
+              isAnimationActive={false}
             />
           </LineChart>
         </ResponsiveContainer>

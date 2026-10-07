@@ -23,7 +23,9 @@ const admins = [
   { nombre: 'Javier Soriano', cuenta: '0000-000002-000-0' },
   { nombre: 'Steven Campos', cuenta: '0000-000003-000-0' },
   { nombre: 'Yomi Gavidia', cuenta: '0000-000004-000-0' },
-  { nombre: 'Dany Romero', cuenta: '0000-000005-000-0' }
+  { nombre: 'Dany Romero', cuenta: '0000-000005-000-0' },
+  { nombre: 'Admin Prueba', cuenta: '0000-000006-000-0' },
+
 ];
 
 const passwordPlain = 'Admin2026#';
