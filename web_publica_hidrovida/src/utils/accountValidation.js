@@ -102,8 +102,27 @@ export const validateAccountFormat = (accountStr) => {
   };
 };
 
+/**
+ * Simula la validación en base de datos para verificar si la cuenta existe.
+ * 
+ * @param {string} accountStr 
+ * @returns {Promise<boolean>} True si existe, False si no existe
+ */
+export const checkAccountExists = async (accountStr) => {
+  // Simulando llamada a API
+  await new Promise(resolve => setTimeout(resolve, 800));
+  const clean = accountStr.replace(/[\s\-_]/g, '');
+  
+  // Condición de prueba: la cuenta '12345678901234' devolverá falso (no existe)
+  if (clean === '12345678901234') {
+    return false;
+  }
+  return true; // Asumimos que las demás existen para pruebas
+};
+
 export default {
   normalizeAccount,
   validateAccountFormat,
+  checkAccountExists,
   ACCOUNT_REGEX
 };
