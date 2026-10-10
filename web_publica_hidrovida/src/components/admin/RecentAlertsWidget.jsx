@@ -43,8 +43,8 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
     };
   });
 
-  const handleViewAll = () => {
-    navigate('/admin/alertas');
+  const handleViewAll = (e) => {
+    if (e) e.preventDefault();
   };
 
   // Renderizado del ícono correspondiente según severidad
@@ -112,7 +112,8 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
       <div className="alerts-widget-footer">
         <button 
           className="btn-view-all-alerts"
-          onClick={handleViewAll}
+          onClick={(e) => e.preventDefault()}
+          style={{ cursor: 'default' }}
           aria-label="Ver todas las alertas"
         >
           Ver todas &rarr;

@@ -5,7 +5,17 @@ import payIcon from '../assets/pagar recibos.svg';
 import printIcon from '../assets/cil_print.svg';
 
 // Mock data
-const mockInvoices = [];
+const mockInvoices = [
+  {
+    id: 1,
+    date: new Date(),
+    status: 'Pendiente',
+    medicionAnterior: 12,
+    medicionActual: 0,
+    consumoNeto: 12,
+    totalFacturado: 0.00,
+  }
+];
 
 const getMonthName = (date) => {
   const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -120,12 +130,11 @@ const InvoicesPanel = () => {
             <div className="invoice-actions-right">
               <button 
                 className="btn-pay" 
-                onClick={() => handlePay(invoice.id)} 
-                disabled={isPaid || payingId === invoice.id}
-                style={{ opacity: isPaid ? 0.6 : 1, cursor: isPaid ? 'not-allowed' : 'pointer' }}
+                onClick={(e) => e.preventDefault()}
+                style={{ cursor: 'default' }}
               >
                 <img src={payIcon} alt="Pagar" width="20" height="20" />
-                {payingId === invoice.id ? 'Procesando...' : isPaid ? 'Recibo Pagado' : 'Pagar Recibo'}
+                Pagar Recibo
               </button>
               <button className="btn-print" onClick={handlePrint}>
                 <img src={printIcon} alt="Imprimir" width="20" height="20" />

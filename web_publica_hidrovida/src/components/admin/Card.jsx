@@ -48,8 +48,8 @@ export const Sparkline = ({
   strokeColor = '#29BDB5' 
 }) => {
   return (
-    <div className="card-sparkline-container">
-      <ResponsiveContainer width="100%" height={50}>
+    <div className="card-sparkline-container" style={{ width: '100%', position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 50 }}>
+      <ResponsiveContainer width="100%" height={50} minWidth={0} minHeight={0} debounce={50}>
         <LineChart data={data} margin={{ top: 5, right: 2, left: 2, bottom: 2 }}>
           <YAxis domain={[4, 10]} hide={true} />
           <XAxis dataKey="fecha" hide={true} />
@@ -252,7 +252,7 @@ export const AlertasActivasCard = ({ count, alerts }) => {
       subtitle={subtitle}
       icon={iconAlertas}
       actionText="Ver todas las alertas →"
-      actionTo="/admin/alertas"
+      onActionClick={(e) => e?.preventDefault?.()}
       className="card-alertas-activas"
     />
   );

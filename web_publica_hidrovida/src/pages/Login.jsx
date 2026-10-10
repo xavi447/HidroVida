@@ -47,6 +47,7 @@ const Login = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showGeneralError, setShowGeneralError] = useState(false);
   const [showConnectionError, setShowConnectionError] = useState(false);
+  const [lastSubmittedData, setLastSubmittedData] = useState(null);
 
   const handleNumeroCuentaChange = (e) => {
     setNumeroCuenta(formatAccountNumber(e.target.value));
@@ -60,17 +61,10 @@ const Login = () => {
     if (errors.password) setErrors(prev => ({ ...prev, password: false }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const trimmedPassword = password.trim();
-
-    const newErrors = {};
-    if (!numeroCuenta) newErrors.numeroCuenta = 'Por favor, rellena este campo.';
-    if (!trimmedPassword) newErrors.password = 'Por favor, ingrese su contraseña.';
-
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length > 0) {
+  const sendLogin = async (credentials) => {
+    if (!navigator.onLine) {
+      setShowConnectionError(true);
+      setLoading(false);
       return;
     }
 
@@ -78,10 +72,10 @@ const Login = () => {
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:3000/api/login', {
+      const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ numeroCuenta, password: trimmedPassword })
+        body: JSON.stringify(credentials)
       });
 
       const data = await response.json();
@@ -133,6 +127,35 @@ const Login = () => {
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const trimmedPassword = password.trim();
+
+    const newErrors = {};
+    if (!numeroCuenta) newErrors.numeroCuenta = 'Por favor, rellena este campo.';
+    if (!trimmedPassword) newErrors.password = 'Por favor, ingrese su contraseña.';
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    const credentials = { numeroCuenta, password: trimmedPassword };
+    setLastSubmittedData(credentials);
+    await sendLogin(credentials);
+  };
+
+  const handleRetry = async () => {
+    setShowConnectionError(false);
+    if (!navigator.onLine) {
+      return;
+    }
+    if (lastSubmittedData) {
+      await sendLogin(lastSubmittedData);
+    }
+  };
+
   return (
     <div className="auth-card">
       <img src={logoImg} alt="HidroVida Logo" className="auth-logo" />
@@ -175,7 +198,7 @@ const Login = () => {
 
           <button
             type="button"
-            onClick={() => setShowConnectionError(false)}
+            onClick={handleRetry}
             style={{
               backgroundColor: '#1F5E88',
               color: 'white',

@@ -1,60 +1,109 @@
-// Módulo de utilidades para validación de números de cuenta de HidroVida
+/**
+ * Módulo de Validación y Normalización de Números de Cuenta
+ * Soporta formato antiguo (6 a 10 dígitos) y formato nuevo (14 dígitos, 0000-000000-000-0)
+ */
+/**
+ * Normaliza un número de cuenta:
+ * - Aplica trim()
+ * - Elimina espacios, guiones y otros separadores
+ * - Verifica que solo queden dígitos conservando ceros a la izquierda
+ * 
+ * @param {string} accountStr 
+ * @returns {string} Cadena normalizada que contiene solo dígitos, o '' si es inválida
+ */
+export const normalizeAccount = (accountStr) => {
+  if (accountStr === null || accountStr === undefined) return '';
+  const str = String(accountStr).trim();
+  if (!str) return '';
+
+  // Eliminar espacios, guiones y guiones bajos
+  const clean = str.replace(/[\s\-_]/g, '');
+
+  // Verificar que contenga exclusivamente dígitos (conserva ceros a la izquierda)
+  if (!/^\d+$/.test(clean)) {
+    return '';
+  }
+
+  return clean;
+};
 
 /**
- * Expresión regular para el formato de cuenta de HidroVida
- * Formato esperado: 0000-000000-000-0 (4 dígitos, guión, 6 dígitos, guión, 3 dígitos, guión, 1 dígito)
- * Total de caracteres: 17
+ * Expresiones regulares para pre-validación de formatos:
+ * - Formato nuevo (14 dígitos normalizados o con máscara XXXX-XXXXXX-XXX-X)
+ * - Formato antiguo (6 a 10 dígitos normalizados o con guiones opcionales)
  */
-export const ACCOUNT_FORMAT_REGEX = /^\d{4}-\d{6}-\d{3}-\d{1}$/;
+export const ACCOUNT_REGEX = {
+  // Formato nuevo con guiones exactos: 0000-000000-000-0
+  NUEVA_FORMATTED: /^\d{4}-\d{6}-\d{3}-\d{1}$/,
+  // Formato nuevo solo dígitos: 14 dígitos
+  NUEVA_RAW: /^\d{14}$/,
+  // Formato antiguo: 6 a 10 dígitos
+  ANTIGUA_RAW: /^\d{6,10}$/
+};
 
 /**
- * Mock de base de datos de cuentas registradas y válidas en el sistema de HidroVida.
- * En un entorno de producción, esto sería reemplazado por una llamada a la API (fetch/axios) 
- * hacia el backend para verificar contra la base de datos real.
+ * Pre-valida la estructura y formato de un número de cuenta
+ * 
+ * @param {string} accountStr 
+ * @returns {{ isValid: boolean, normalized: string, tipo_formato: 'antigua'|'nueva'|null, code: string, message: string }}
  */
-const MOCK_VALID_ACCOUNTS = [
-  '1234-567890-123-4',
-  '0000-000000-000-0', // Cuenta de prueba genérica
-  '9876-543210-987-6',
-  '1111-222222-333-4'
-];
-
-/**
- * Verifica si un número de cuenta existe en el registro del sistema.
- * @param {string} accountNumber - El número de cuenta ingresado por el usuario.
- * @returns {Promise<{ isValidFormat: boolean, exists: boolean, message: string }>} 
- * Retorna un objeto estructurando el resultado de la validación.
- */
-export const checkAccountExists = async (accountNumber) => {
-  // 1. Validar si el formato es correcto primero
-  const isValidFormat = ACCOUNT_FORMAT_REGEX.test(accountNumber);
-  
-  if (!isValidFormat) {
+export const validateAccountFormat = (accountStr) => {
+  if (!accountStr || typeof accountStr !== 'string' && typeof accountStr !== 'number') {
     return {
-      isValidFormat: false,
-      exists: false,
-      message: 'El número de cuenta no tiene el formato correcto (ej. 0000-000000-000-0).'
+      isValid: false,
+      normalized: '',
+      tipo_formato: null,
+      code: 'INVALID_FORMAT',
+      message: 'El número de cuenta es obligatorio y debe ser una cadena válida.'
     };
   }
 
-  // 2. Simular un retardo de red (petión asíncrona al backend)
-  await new Promise(resolve => setTimeout(resolve, 600));
+  const normalized = normalizeAccount(accountStr);
 
-  // 3. Validar si existe en la base de datos (mock en este caso)
-  const exists = MOCK_VALID_ACCOUNTS.includes(accountNumber);
-
-  if (!exists) {
+  if (!normalized) {
     return {
-      isValidFormat: true,
-      exists: false,
-      message: 'Este número de cuenta no existe. Verifica los datos ingresados.'
+      isValid: false,
+      normalized: '',
+      tipo_formato: null,
+      code: 'INVALID_FORMAT',
+      message: 'El número de cuenta contiene caracteres inválidos. Solo se permiten números y guiones.'
     };
   }
 
-  // Si pasa todas las validaciones
+  // Pre-validación de formato nuevo (14 dígitos)
+  if (normalized.length === 14 && ACCOUNT_REGEX.NUEVA_RAW.test(normalized)) {
+    return {
+      isValid: true,
+      normalized,
+      tipo_formato: 'nueva',
+      code: 'VALID_FORMAT',
+      message: 'Formato de cuenta nuevo válido.'
+    };
+  }
+
+  // Pre-validación de formato antiguo (6 a 10 dígitos)
+  if (normalized.length >= 6 && normalized.length <= 10 && ACCOUNT_REGEX.ANTIGUA_RAW.test(normalized)) {
+    return {
+      isValid: true,
+      normalized,
+      tipo_formato: 'antigua',
+      code: 'VALID_FORMAT',
+      message: 'Formato de cuenta antiguo válido.'
+    };
+  }
+
+  // Si no coincide con ninguno de los dos rangos
   return {
-    isValidFormat: true,
-    exists: true,
-    message: 'Cuenta válida y existente.'
+    isValid: false,
+    normalized,
+    tipo_formato: null,
+    code: 'INVALID_FORMAT',
+    message: 'El número de cuenta no cumple con la longitud ni el formato requerido (6-10 dígitos para cuentas antiguas, 14 dígitos para cuentas nuevas).'
   };
+};
+
+export default {
+  normalizeAccount,
+  validateAccountFormat,
+  ACCOUNT_REGEX
 };
