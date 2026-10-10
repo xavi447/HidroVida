@@ -1,0 +1,98 @@
+.admin-control-console {
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 2rem;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-console-header {
+  background-color: #2c3e50;
+  color: white;
+  padding: 0.8rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.shield-icon {
+  font-size: 1.2rem;
+  color: #f1c40f;
+}
+
+.admin-console-tabs-wrapper {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.admin-console-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+}
+.admin-console-tabs::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.console-tab {
+  background: none;
+  border: none;
+  padding: 1.2rem 1.5rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7f8c8d;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.tab-icon-svg {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.console-tab.active .tab-icon-svg {
+  opacity: 1;
+}
+
+.console-tab:hover {
+  background-color: #f1f2f6;
+  color: #34495e;
+}
+
+.console-tab.active {
+  color: #2980b9;
+  border-bottom-color: #3498db;
+  background-color: white;
+}
+
+.admin-console-content {
+  background-color: white;
+  padding: 2rem;
+}
+
+.console-placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  color: #7f8c8d;
+  font-size: 1.1rem;
+  background-color: #fcfcfc;
+  border-radius: 8px;
+  border: 1px dashed #dcdcdc;
+}

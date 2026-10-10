@@ -1,0 +1,118 @@
+import React, { useState, useContext } from 'react';
+import { DataContext } from '../../App';
+import iconListaAlertas from '../../assets/Alertas_Activas_Admindash.svg';
+import iconUbicacion from '../../assets/Vector.svg';
+import iconEliminar from '../../assets/ix_error.svg';
+import iconCampana from '../../assets/icon-notificacion.svg';
+import './AdminAlertsList.css';
+
+const AdminAlertsList = ({ onAlertDeleted }) => {
+  const { alertsData, setAlertsData } = useContext(DataContext);
+  const [alertToDelete, setAlertToDelete] = useState(null);
+
+  const handleDeleteClick = (alert) => {
+    setAlertToDelete(alert);
+  };
+
+  const confirmDelete = () => {
+    if (alertToDelete) {
+      const updatedAlerts = alertsData.filter(a => a.id !== alertToDelete.id);
+      setAlertsData(updatedAlerts);
+      setAlertToDelete(null);
+      if (onAlertDeleted) {
+        onAlertDeleted();
+      }
+    }
+  };
+
+  const cancelDelete = () => {
+    setAlertToDelete(null);
+  };
+
+  const getSeverityLabel = (tipo) => {
+    switch (tipo?.toLowerCase()) {
+      case 'red':
+      case 'rojo':
+        return 'ROJO';
+      case 'yellow':
+      case 'amarillo':
+        return 'AMARILLO';
+      case 'blue':
+      case 'azul':
+        return 'AZUL';
+      case 'green':
+      case 'verde':
+        return 'VERDE';
+      default:
+        return 'INFO';
+    }
+  };
+
+  const getSeverityClass = (tipo) => {
+    const t = tipo?.toLowerCase();
+    if (t === 'red' || t === 'rojo') return 'badge-red';
+    if (t === 'yellow' || t === 'amarillo') return 'badge-yellow';
+    if (t === 'blue' || t === 'azul') return 'badge-blue';
+    if (t === 'green' || t === 'verde') return 'badge-green';
+    return 'badge-gray';
+  };
+
+  return (
+    <div className="admin-alerts-list-container">
+      <h3 className="admin-alerts-title">
+        <img src={iconListaAlertas} alt="Lista" style={{ width: '18px', height: '18px' }} /> Alertas Activas en el Sistema
+      </h3>
+
+      <div className="admin-alerts-list">
+        {(!alertsData || alertsData.length === 0) ? (
+          <div className="empty-state">
+            <img src={iconCampana} alt="Vacio" style={{ width: '48px', height: '48px', opacity: 0.5, marginBottom: '8px' }} />
+            <p>No hay alertas activas en el sistema en este momento.</p>
+          </div>
+        ) : (
+          alertsData.map((alerta) => (
+            <div key={alerta.id} className="admin-alert-card">
+              <div className="admin-alert-content">
+                <div className="admin-alert-header">
+                  <span className={`severity-badge ${getSeverityClass(alerta.tipo || alerta.severity)}`}>
+                    {getSeverityLabel(alerta.tipo || alerta.severity)}
+                  </span>
+                  <span className="admin-alert-title">{alerta.titulo}</span>
+                </div>
+                <div className="admin-alert-details">
+                  <img src={iconUbicacion} alt="Ubicación" style={{ width: '12px', height: '12px', opacity: 0.7 }} />
+                  <span className="admin-alert-zone">{alerta.zona}</span>
+                  <span className="admin-alert-separator">|</span>
+                  <span className="admin-alert-date">{alerta.fecha}</span>
+                </div>
+              </div>
+              <button 
+                className="btn-delete-alert"
+                onClick={() => handleDeleteClick(alerta)}
+                title="Eliminar alerta"
+              >
+                <img src={iconEliminar} alt="Eliminar" style={{ width: '16px', height: '16px' }} />
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Delete Confirmation Modal */}
+      {alertToDelete && (
+        <div className="delete-modal-overlay">
+          <div className="delete-modal-content">
+            <h4>¿Eliminar alerta?</h4>
+            <p>¿Estás seguro que deseas eliminar permanentemente la alerta <strong>"{alertToDelete.titulo}"</strong>?</p>
+            <div className="delete-modal-actions">
+              <button className="btn-cancel" onClick={cancelDelete}>Cancelar</button>
+              <button className="btn-confirm-delete" onClick={confirmDelete}>Eliminar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminAlertsList;
