@@ -10,6 +10,7 @@ import {
 import QualityChartPanel from '../components/admin/QualityChartPanel';
 import RecentAlertsWidget from '../components/admin/RecentAlertsWidget';
 import SystemActivityLog from '../components/admin/SystemActivityLog';
+import AdminControlConsole from '../components/admin/AdminControlConsole';
 import { alertas } from './Alertas';
 
 const AdminDashboard = () => {
@@ -43,6 +44,7 @@ const AdminDashboard = () => {
         </div>
 
         <SystemActivityLog />
+        <AdminControlConsole />
       </div>
 
       {/* ── CONSOLA DE CONTROL DE ADMINISTRACIÓN (AL FINAL DE LA PÁGINA) ── */}
