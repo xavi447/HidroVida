@@ -26,16 +26,33 @@ function App() {
   const [lastUpdate, setLastUpdate] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const currentAlerts = alertsData || initialAlertas;
+  const currentAlerts = alertsData !== null ? alertsData : initialAlertas;
 
   useEffect(() => {
-    //Control del coso de calidad de agua y tanque
+    // Control de monitoreo de agua y tanque
     const timer = setTimeout(() => {
       setPhData(7.5);
       setTankLevel(100);
       setLastUpdate(new Date());
       setLoading(false);
     }, 1500);
+
+    // Cargar alertas desde la API (/api/public/alerts o /api/alerts/active)
+    const token = localStorage.getItem('token');
+    const endpoint = token ? '/api/alerts/active' : '/api/public/alerts';
+    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+    fetch(endpoint, { headers })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setAlertsData(data);
+        }
+      })
+      .catch((err) => {
+        console.warn('Uso de alertas locales por contingencia de red:', err.message);
+      });
+
     return () => clearTimeout(timer);
   }, []);
 
@@ -81,7 +98,9 @@ function App() {
           <Route index element={<Navigate to="/admin/panel" replace />} />
           <Route path="panel" element={<AdminDashboard />} />
           <Route path="inicio" element={<Navigate to="/admin/panel" replace />} />
-          <Route path="alertas" element={<Alertas />} />
+          <Route path="consola" element={<Navigate to="/admin/panel" replace />} />
+          <Route path="alertas" element={<Navigate to="/admin/panel?tab=alertas" replace />} />
+          <Route path="reportes" element={<Navigate to="/admin/panel?tab=reportes" replace />} />
         </Route>
       </Routes>
     </DataContext.Provider>

@@ -53,6 +53,33 @@ CREATE TABLE cuentas (
 -- Índice Único para evitar duplicidad de números de cuenta
 CREATE UNIQUE INDEX idx_cuentas_numero_cuenta ON cuentas(numero_cuenta);
 
+-- 5. Tabla de Alertas del Sistema (T-001)
+CREATE TABLE IF NOT EXISTS alertas (
+    id_alerta SERIAL PRIMARY KEY,
+    tipo_alerta VARCHAR(50) NOT NULL,
+    zona_afectada VARCHAR(100) NOT NULL,
+    titulo VARCHAR(255) NOT NULL,
+    fecha_evento DATE NOT NULL,
+    hora_inicio VARCHAR(10) NOT NULL,
+    motivo VARCHAR(255) NOT NULL,
+    descripcion TEXT,
+    estado VARCHAR(20) NOT NULL DEFAULT 'activa' CHECK (estado IN ('activa', 'inactiva')),
+    visible_publico BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_publicacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    creado_por INT NULL,
+
+    CONSTRAINT fk_alerta_creado_por 
+        FOREIGN KEY (creado_por) 
+        REFERENCES usuarios(id_usuario) 
+        ON DELETE SET NULL 
+        ON UPDATE CASCADE
+);
+
+-- Índices de consulta rápida para alertas
+CREATE INDEX IF NOT EXISTS idx_alertas_estado ON alertas(estado);
+CREATE INDEX IF NOT EXISTS idx_alertas_visible_publico ON alertas(visible_publico);
+CREATE INDEX IF NOT EXISTS idx_alertas_fecha_evento ON alertas(fecha_evento);
+
 -- -----------------------------------------------------
 -- Registros Iniciales (Seed Data)
 -- -----------------------------------------------------
@@ -70,3 +97,4 @@ INSERT INTO zonas (nombre_zona) VALUES
 ('Sur'), 
 ('Oriente'), 
 ('Occidente');
+

@@ -7,20 +7,23 @@ import InvoicesPanel from '../components/InvoicesPanel';
 import InvoiceHistory from '../components/InvoiceHistory';
 import TipsCarousel from '../components/TipsCarousel';
 import ReportsShortcut from '../components/ReportsShortcut';
-import { alertas } from './Alertas';
+import { alertas as fallbackAlertas } from './Alertas';
 import { DataContext } from '../App';
 
 const HomeUsuarioAU = () => {
-  const { phData, tankLevel, lastUpdate } = useContext(DataContext);
+  const { phData, tankLevel, lastUpdate, alertsData } = useContext(DataContext);
 
   const displayPh = phData !== null ? phData : 7.2;
   const displayTank = tankLevel !== null ? tankLevel : 78;
   const displayUpdate = lastUpdate || new Date();
 
+  // Usar las alertas del contexto (que vienen del backend/API), con fallback a las estáticas
+  const currentAlerts = alertsData || fallbackAlertas;
+
   return (
     <div className="home-page-au">
       <section className="dashboard-section">
-        <ActiveAlerts alertas={alertas} />
+        <ActiveAlerts alertas={currentAlerts} />
         <PhPanel phValue={displayPh} />
         <InfoCards phValue={displayPh} tankLevel={displayTank} lastUpdate={displayUpdate} />
         <ReportsShortcut />

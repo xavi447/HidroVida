@@ -7,7 +7,9 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import authRoutes from '../src/routes/auth.routes.js';
+import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
 import { initAccountTable } from '../src/models/Account.js';
+import { initAlertTable } from '../src/models/Alert.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
 
 // Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
@@ -48,11 +50,17 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Inicializar tabla de cuentas al arrancar
+// Inicializar tablas al arrancar
 initAccountTable().then(() => {
   console.log('✅ Tabla "cuentas" verificada/inicializada en la BD.');
 }).catch((err) => {
   console.error('⚠️ No se pudo inicializar la tabla cuentas:', err.message);
+});
+
+initAlertTable().then(() => {
+  console.log('✅ Tabla "alertas" verificada/inicializada en la BD.');
+}).catch((err) => {
+  console.error('⚠️ No se pudo inicializar la tabla alertas:', err.message);
 });
 
 // Middleware
@@ -61,6 +69,10 @@ app.use(express.json());
 
 // Montar rutas del módulo de Autenticación y Validación de Cuentas
 app.use('/api/auth', authRoutes);
+
+// Montar rutas del módulo de Alertas (T-001 a T-005)
+app.use('/api/alerts', alertRoutes);
+app.use('/api/public/alerts', publicAlertRoutes);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

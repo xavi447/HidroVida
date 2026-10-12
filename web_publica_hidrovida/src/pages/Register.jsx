@@ -264,7 +264,10 @@ const Register = () => {
             onBlur={handleNumeroCuentaBlur}
             maxLength="17"
           />
-          {errors.numeroCuenta && <div style={{ color: '#ef4444', fontSize: '11px', marginTop: '4px' }}>Por favor, ingresa el número de cuenta completo.</div>}
+          <div className="auth-error-container">
+            {errors.numeroCuenta && !accountError && <p className="auth-error-message">Por favor, ingresa el número de cuenta completo.</p>}
+            {accountError && <p className="auth-error-message">{accountError}</p>}
+          </div>
         </div>
 
         <div className="auth-form-group">
@@ -311,16 +314,19 @@ const Register = () => {
             </button>
           </div>
           <div className="auth-hint" style={{ marginTop: '8px', fontSize: '11px', color: '#e0f2fe', lineHeight: '1.4' }}>
-            Para proteger tu cuenta de HidroVida, tu contraseña debe tener entre 8 y 20 caracteres y debe llevar:
+            Para proteger tu cuenta de HidroVida, tu contraseña debe llevar:
             <ul style={{ paddingLeft: '0', listStyleType: 'none', margin: '4px 0' }}>
-              <li style={{ color: (password.length > 0 || errors.password) && !(hasLower && hasUpper && hasLength) ? '#ef4444' : 'inherit', marginBottom: '4px' }}>
-                {(password.length > 0 || errors.password) && ((hasLower && hasUpper && hasLength) ? <ValidIcon /> : <InvalidIcon />)} -Al menos una mayúscula y una minúscula.
+              <li style={{ color: (hasLower && hasUpper) ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
+                {(hasLower && hasUpper) ? <ValidIcon /> : <InvalidIcon />} Al menos una mayúscula y una minúscula.
               </li>
               <li style={{ color: hasDigit ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
-                {hasDigit ? <ValidIcon /> : <InvalidIcon />} -Al menos un número.
+                {hasDigit ? <ValidIcon /> : <InvalidIcon />} Al menos un número.
               </li>
               <li style={{ color: hasSpecial ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
-                {hasSpecial ? <ValidIcon /> : <InvalidIcon />} -Al menos un símbolo (@, #, $, !).
+                {hasSpecial ? <ValidIcon /> : <InvalidIcon />} Un símbolo, ejemplo: @,#,$,!
+              </li>
+              <li style={{ color: hasLength ? '#22c55e' : (password.length > 0 || errors.password ? '#ef4444' : 'inherit'), marginBottom: '4px' }}>
+                {hasLength ? <ValidIcon /> : <InvalidIcon />} Mínimo 8 caracteres.
               </li>
             </ul>
           </div>

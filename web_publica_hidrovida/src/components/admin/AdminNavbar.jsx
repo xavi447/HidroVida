@@ -74,18 +74,18 @@ const AdminNavbar = () => {
       </NavLink>
 
       <NavLink
-        to="#"
+        to="/admin/panel?tab=reportes"
         className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        onClick={() => setMobileMenuOpen(false)}
       >
         <img src={iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
         <span style={{ color: '#ffffff' }}>Reportes</span>
       </NavLink>
 
       <NavLink
-        to="#"
+        to="/admin/panel?tab=alertas"
         className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        onClick={() => setMobileMenuOpen(false)}
       >
         <img src={iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
         <span style={{ color: '#ffffff' }}>Alertas</span>
