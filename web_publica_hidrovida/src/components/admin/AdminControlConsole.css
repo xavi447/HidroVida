@@ -58,6 +58,9 @@
 }
 
 .admin-console-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 14px 28px;
   background: transparent;
   border: none;
@@ -69,6 +72,12 @@
   white-space: nowrap;
   transition: all 0.2s ease;
   outline: none;
+}
+
+.tab-icon-svg {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 
 .admin-console-tab:hover {
@@ -85,7 +94,7 @@
 /* ── 3. CUERPO DE LA CONSOLA ── */
 .admin-console-body {
   background-color: #f8fafc;
-  padding: 26px 26px 34px 26px;
+  padding: 24px 20px 32px 20px;
   box-sizing: border-box;
 }
 

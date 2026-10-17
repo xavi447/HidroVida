@@ -2,46 +2,14 @@ import React, { useState, useContext } from 'react';
 import { DataContext } from '../../App';
 import './AdminControlConsole.css';
 import FacturacionPanel from './FacturacionPanel';
+import AdminIncidents from './AdminIncidents';
 
-// Reportes iniciales de la comunidad exactamente según la captura
-const INITIAL_REPORTS = [
-  {
-    id: 1,
-    categoria: 'AGUA TURBIA',
-    badgeColor: 'red',
-    fechaHora: '05/06/2026 03:15 a. m.',
-    detalle: 'El agua está saliendo con un color ligeramente amarillento, aunque sin mal olor.',
-    ubicacion: 'Sector Este, Residencial Las Lomas',
-    contacto: 'Ana Torres - 555-0456',
-  },
-  {
-    id: 2,
-    categoria: 'FUGA DE AGUA',
-    badgeColor: 'red',
-    fechaHora: '05/06/2026 02:30 a. m.',
-    detalle: 'Se reporta una fuga importante de agua potable en la acera este de la avenida principal que está afectando el tránsito peatonal.',
-    ubicacion: 'Sector Norte, Av. Principal',
-    contacto: 'María Gómez - 555-0123',
-  },
-  {
-    id: 3,
-    categoria: 'PRESIÓN BAJA',
-    badgeColor: 'yellow',
-    fechaHora: '04/06/2026 09:45 a. m.',
-    detalle: 'Desde ayer por la tarde la presión del agua es muy débil en toda la cuadra.',
-    ubicacion: 'Sector Sur, Calle 8',
-    contacto: 'Carlos Ruiz - 555-0199',
-  },
-  {
-    id: 4,
-    categoria: 'CONSULTA DE FACTURACIÓN',
-    badgeColor: 'blue',
-    fechaHora: '02/06/2026 04:00 a. m.',
-    detalle: 'Duda respecto al monto del último recibo emitido.',
-    ubicacion: 'General',
-    contacto: 'Luis Martínez - 555-0789',
-  },
-];
+// Iconos reales del proyecto
+import iconAlertas from '../../assets/icon-notificacion.svg';
+import iconUsuarios from '../../assets/icon-perfil.svg';
+import iconReportes from '../../assets/icon-reporte.svg';
+import iconFacturacion from '../../assets/Icon-recibo.svg';
+import iconConsola from '../../assets/ion_speedometer.svg';
 
 // Usuarios mock para la pestaña de gestión de usuarios
 const INITIAL_USERS = [
@@ -68,10 +36,6 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
   const [motivoAlerta, setMotivoAlerta] = useState('');
   const [descripcionExtendida, setDescripcionExtendida] = useState('');
   const [formFeedback, setFormFeedback] = useState(null);
-
-  // Estado de reportes comunitarios y buscador
-  const [reportes, setReportes] = useState(INITIAL_REPORTS);
-  const [filtroReportes, setFiltroReportes] = useState('');
 
   // Fallback de alertas activas
   const currentAlerts = alertsData && alertsData.length > 0 ? alertsData : [
@@ -211,30 +175,12 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
     }
   };
 
-  // Manejar resolución / eliminación de reporte de falla
-  const handleResolveReport = (id) => {
-    setReportes((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  // Filtrado de reportes
-  const filteredReports = reportes.filter((r) => {
-    const q = filtroReportes.toLowerCase();
-    return (
-      r.categoria.toLowerCase().includes(q) ||
-      r.detalle.toLowerCase().includes(q) ||
-      r.ubicacion.toLowerCase().includes(q) ||
-      r.contacto.toLowerCase().includes(q)
-    );
-  });
-
   return (
     <div className="admin-console-card" id="admin-control-console">
       {/* ── 1. BARRA SUPERIOR AZUL OSCURA ── */}
       <div className="admin-console-topbar">
         <div className="admin-console-title-wrap">
-          <svg className="admin-console-top-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.5v-3.08c1.78-.45 3.12-1.9 3.42-3.72l-1.97-.33c-.22 1.32-1.2 2.33-2.45 2.55v-2.01c.58-.2 1.05-.62 1.3-1.18l-1.84-.77c-.1.24-.29.43-.53.51V7.5h-2v1.07c-.24-.08-.43-.27-.53-.51l-1.84.77c.25.56.72.98 1.3 1.18v2.01c-1.25-.22-2.23-1.23-2.45-2.55l-1.97.33c.3 1.82 1.64 3.27 3.42 3.72v3.08H7v2h10v-2h-4z" />
-          </svg>
+          <img src={iconConsola} alt="Consola" className="admin-console-top-icon" style={{ filter: 'brightness(0) invert(1)' }} />
           <span className="admin-console-title-text">Consola de Control de Administración</span>
         </div>
       </div>
@@ -246,28 +192,32 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
           className={`admin-console-tab ${activeTab === 'alertas' ? 'active' : ''}`}
           onClick={() => setActiveTab('alertas')}
         >
-          Gestión de Alertas
+          <img src={iconAlertas} alt="" className="tab-icon-svg" />
+          <span>Gestión de Alertas</span>
         </button>
         <button
           type="button"
           className={`admin-console-tab ${activeTab === 'usuarios' ? 'active' : ''}`}
           onClick={() => setActiveTab('usuarios')}
         >
-          Gestión de Usuarios
+          <img src={iconUsuarios} alt="" className="tab-icon-svg" />
+          <span>Gestión de Usuarios</span>
         </button>
         <button
           type="button"
           className={`admin-console-tab ${activeTab === 'reportes' ? 'active' : ''}`}
           onClick={() => setActiveTab('reportes')}
         >
-          Reportes Comunidad
+          <img src={iconReportes} alt="" className="tab-icon-svg" />
+          <span>Reportes Comunidad</span>
         </button>
         <button
           type="button"
           className={`admin-console-tab ${activeTab === 'facturacion' ? 'active' : ''}`}
           onClick={() => setActiveTab('facturacion')}
         >
-          Facturación y Recibos
+          <img src={iconFacturacion} alt="" className="tab-icon-svg" />
+          <span>Facturación y Recibos</span>
         </button>
       </div>
 
@@ -522,76 +472,11 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
         )}
 
         {/* ============================================================== */}
-        {/* PESTAÑA 3: REPORTES COMUNIDAD (CAPTURA 2)                       */}
+        {/* PESTAÑA 3: REPORTES COMUNIDAD (HU-002 INCIDENCIAS)              */}
         {/* ============================================================== */}
         {activeTab === 'reportes' && (
-          <div className="reportes-comunidad-layout">
-            <div className="reportes-header-row">
-              <div className="reportes-title-container">
-                <span className="header-icon-symbol siren-blue">🚨</span>
-                <h3 className="console-section-heading">Reportes de Falla Recibidos</h3>
-              </div>
-
-              <div className="reportes-filter-wrap">
-                <svg className="search-glass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  type="text"
-                  placeholder="Filtrar reportes..."
-                  value={filtroReportes}
-                  onChange={(e) => setFiltroReportes(e.target.value)}
-                  className="reportes-search-input"
-                />
-              </div>
-            </div>
-
-            <div className="reportes-cards-grid">
-              {filteredReports.length === 0 ? (
-                <div className="console-empty-state" style={{ gridColumn: '1 / -1' }}>
-                  <p>No se encontraron reportes comunitarios con ese criterio de búsqueda.</p>
-                </div>
-              ) : (
-                filteredReports.map((report) => (
-                  <div key={report.id} className="report-community-card">
-                    <div className="report-card-top-row">
-                      <span className={`report-category-pill pill-${report.badgeColor}`}>
-                        {report.categoria}
-                      </span>
-                      <span className="report-date-text">{report.fechaHora}</span>
-                    </div>
-
-                    <div className="report-card-info-block">
-                      <p className="report-text-detail">
-                        <strong>Detalle:</strong> {report.detalle}
-                      </p>
-                      <p className="report-text-location">
-                        <span className="report-triangle-icon">▲</span>
-                        <strong>Ubicación:</strong> {report.ubicacion}
-                      </p>
-                      <p className="report-text-contact">
-                        <strong>Contacto:</strong> {report.contacto}
-                      </p>
-                    </div>
-
-                    <div className="report-card-bottom-row">
-                      <button
-                        type="button"
-                        className="btn-resolve-report"
-                        onClick={() => handleResolveReport(report.id)}
-                      >
-                        <svg className="resolve-circle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="9" />
-                          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                        </svg>
-                        Resolver / Eliminar
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+          <div style={{ padding: '4px' }}>
+            <AdminIncidents />
           </div>
         )}
 
