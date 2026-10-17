@@ -2,6 +2,7 @@
  * Módulo de Validación y Normalización de Números de Cuenta
  * Soporta formato antiguo (6 a 10 dígitos) y formato nuevo (14 dígitos, 0000-000000-000-0)
  */
+
 /**
  * Normaliza un número de cuenta:
  * - Aplica trim()
@@ -102,8 +103,69 @@ export const validateAccountFormat = (accountStr) => {
   };
 };
 
+/**
+ * Verifica si un número de cuenta existe y está disponible para registro.
+ * Primero valida el formato localmente; luego consulta el backend.
+ * Retorna { isValidFormat, exists, message, code } — compatibe con Register.jsx.
+ *
+ * @param {string} accountNumber
+ * @returns {Promise<{ isValidFormat: boolean, exists: boolean, message: string, code?: string }>}
+ */
+export const checkAccountExists = async (accountNumber) => {
+  if (!accountNumber) {
+    return { isValidFormat: false, exists: false, message: 'El número de cuenta es obligatorio.' };
+  }
+
+  // 1. Validar formato primero
+  const formatValidation = validateAccountFormat(accountNumber);
+  if (!formatValidation.isValid) {
+    return {
+      isValidFormat: false,
+      exists: false,
+      code: formatValidation.code,
+      message: formatValidation.message
+    };
+  }
+
+  // 2. Consultar el backend
+  try {
+    const response = await fetch('/api/auth/validate-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ numeroCuenta: accountNumber })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      return {
+        isValidFormat: true,
+        exists: true,
+        code: data.code,
+        message: data.message || 'Cuenta válida y disponible para registro.'
+      };
+    } else {
+      return {
+        isValidFormat: true,
+        exists: false,
+        code: data.code,
+        message: data.message || 'Este número de cuenta no existe. Verifica los datos ingresados.'
+      };
+    }
+  } catch (error) {
+    console.warn('Backend no disponible, validando solo formato:', error.message);
+    // Fallback: si el backend no responde, aceptar si el formato es válido
+    return {
+      isValidFormat: true,
+      exists: true,
+      message: 'Cuenta con formato válido (servidor no disponible).'
+    };
+  }
+};
+
 export default {
   normalizeAccount,
   validateAccountFormat,
+  checkAccountExists,
   ACCOUNT_REGEX
 };

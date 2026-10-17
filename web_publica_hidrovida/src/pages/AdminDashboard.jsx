@@ -2,15 +2,14 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import WelcomeBanner from '../components/admin/WelcomeBanner';
 import AdminControlConsole from '../components/admin/AdminControlConsole';
-import { 
-  EstadoAguaCard, 
-  EstacionesActivasCard, 
-  AlertasActivasCard 
+import {
+  EstadoAguaCard,
+  EstacionesActivasCard,
+  AlertasActivasCard
 } from '../components/admin/Card';
 import QualityChartPanel from '../components/admin/QualityChartPanel';
 import RecentAlertsWidget from '../components/admin/RecentAlertsWidget';
 import SystemActivityLog from '../components/admin/SystemActivityLog';
-import AdminControlConsole from '../components/admin/AdminControlConsole';
 import { alertas } from './Alertas';
 
 const AdminDashboard = () => {
@@ -44,10 +43,9 @@ const AdminDashboard = () => {
         </div>
 
         <SystemActivityLog />
-        <AdminControlConsole />
       </div>
 
-      {/* ── CONSOLA DE CONTROL DE ADMINISTRACIÓN (AL FINAL DE LA PÁGINA) ── */}
+      {/* ── CONSOLA DE CONTROL DE ADMINISTRACIÓN ── */}
       <div style={{ width: '100%', maxWidth: '1040px', padding: '0 20px', boxSizing: 'border-box', marginTop: '30px' }}>
         <AdminControlConsole key={currentTab} initialTab={currentTab} />
       </div>

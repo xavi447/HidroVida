@@ -2,10 +2,10 @@ import React, { useContext } from 'react';
 import tankDesignImg from '../assets/tank_design.jpeg';
 import { useNavigate } from 'react-router-dom';
 import TipsCarousel from '../components/TipsCarousel';
+import ActiveAlerts from '../components/ActiveAlerts';
 import { DataContext } from '../App';
 import { alertas as initialAlertas } from './Alertas';
 
-import iconAlertTriangle from '../assets/Vector.svg';
 import iconReporte from '../assets/icon-reporte_seleccionado.svg';
 import statIconImg from '../assets/stat-icon-img.svg';
 import vector1 from '../assets/Vector (1).svg';
@@ -14,7 +14,7 @@ const Home = () => {
   const navigate = useNavigate();
   const { alertsData } = useContext(DataContext) || {};
   const currentAlerts = alertsData || initialAlertas;
-  const mainAlert = currentAlerts.find(a => a.tipo === 'red' || a.severity === 'ALTA') || currentAlerts[0];
+
 
   return (
     <>
@@ -49,27 +49,7 @@ const Home = () => {
 
 
       <div className="home-widgets">
-
-
-        {mainAlert && (
-          <div className="alert-box">
-            <div className="alert-content">
-              <div className="alert-icon">
-                <img 
-                  src={mainAlert.icono || iconAlertTriangle} 
-                  alt="Alerta" 
-                  style={{ width: '40px', height: '35px' }} 
-                />
-              </div>
-              <div className="alert-text">
-                <h3>{mainAlert.titulo || 'Alerta activa'}</h3>
-                <p>{mainAlert.fecha}</p>
-              </div>
-            </div>
-            <button className="btn-alert" onClick={() => navigate('/Alertas')}>Ver todas las alertas →</button>
-          </div>
-        )}
-
+        <ActiveAlerts alertas={currentAlerts} />
 
         <div className="dashboard-panel">
           <div className="dashboard-left">

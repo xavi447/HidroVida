@@ -8,9 +8,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import authRoutes from '../src/routes/auth.routes.js';
 import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
+import receiptRoutes from '../src/routes/receipt.routes.js';
 import { initAccountTable } from '../src/models/Account.js';
 import { initAlertTable } from '../src/models/Alert.js';
+import { initReceiptTable } from '../src/models/Receipt.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
+import { getLastReading } from '../src/controllers/receipt.controller.js';
+import { authenticateJWT } from '../src/middlewares/auth.js';
 
 // Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
 const rateLimitStore = new Map();
@@ -63,6 +67,12 @@ initAlertTable().then(() => {
   console.error('⚠️ No se pudo inicializar la tabla alertas:', err.message);
 });
 
+initReceiptTable().then(() => {
+  console.log('✅ Tablas "tarifas" y "recibos" verificadas/inicializadas en la BD.');
+}).catch((err) => {
+  console.error('⚠️ No se pudo inicializar tablas de facturación:', err.message);
+});
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -73,6 +83,12 @@ app.use('/api/auth', authRoutes);
 // Montar rutas del módulo de Alertas (T-001 a T-005)
 app.use('/api/alerts', alertRoutes);
 app.use('/api/public/alerts', publicAlertRoutes);
+
+// HU-003: Módulo de Recibos y Facturación
+app.use('/api/receipts', receiptRoutes);
+
+// T-005: Última lectura por número de cuenta (JWT; validación de propiedad en controller)
+app.get('/api/accounts/:number/last-reading', authenticateJWT, getLastReading);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

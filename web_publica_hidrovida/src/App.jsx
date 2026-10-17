@@ -37,36 +37,48 @@ function App() {
       setLoading(false);
     }, 1500);
 
-    // Cargar alertas desde la API (/api/public/alerts o /api/alerts/active)
-    const token = localStorage.getItem('token');
-    const endpoint = token ? '/api/alerts/active' : '/api/public/alerts';
-    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+    // Cargar alertas desde la API manejando tokens vencidos o no válidos (401)
+    const fetchAlerts = async () => {
+      const token = localStorage.getItem('token');
+      const endpoint = token ? '/api/alerts/active' : '/api/public/alerts';
+      const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
 
-    fetch(endpoint, { headers })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setAlertsData(data);
+      try {
+        let res = await fetch(endpoint, { headers });
+
+        // Si el token expiró o no es válido (401), limpiamos y usamos la ruta pública
+        if (res.status === 401 && token) {
+          localStorage.removeItem('token');
+          res = await fetch('/api/public/alerts');
         }
-      })
-      .catch((err) => {
+
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setAlertsData(data);
+          }
+        }
+      } catch (err) {
         console.warn('Uso de alertas locales por contingencia de red:', err.message);
-      });
+      }
+    };
+
+    fetchAlerts();
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <DataContext.Provider value={{ 
-      phData, 
-      setPhData, 
-      tankLevel, 
-      setTankLevel, 
-      alertsData: currentAlerts, 
-      setAlertsData, 
-      lastUpdate, 
-      setLastUpdate, 
-      loading 
+    <DataContext.Provider value={{
+      phData,
+      setPhData,
+      tankLevel,
+      setTankLevel,
+      alertsData: currentAlerts,
+      setAlertsData,
+      lastUpdate,
+      setLastUpdate,
+      loading
     }}>
       <Routes>
         <Route path="/" element={<Layout />}>

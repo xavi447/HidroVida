@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { DataContext } from '../../App';
 import './AdminControlConsole.css';
+import FacturacionPanel from './FacturacionPanel';
 
 // Reportes iniciales de la comunidad exactamente según la captura
 const INITIAL_REPORTS = [
@@ -598,33 +599,7 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
         {/* PESTAÑA 4: FACTURACIÓN Y RECIBOS                                */}
         {/* ============================================================== */}
         {activeTab === 'facturacion' && (
-          <div className="gestion-facturacion-layout">
-            <div className="reportes-header-row">
-              <div className="reportes-title-container">
-                <span className="header-icon-symbol">💳</span>
-                <h3 className="console-section-heading">Control de Facturación y Recibos</h3>
-              </div>
-            </div>
-
-            <div className="billing-summary-cards">
-              <div className="billing-mini-card">
-                <span className="billing-mini-label">Recibos Emitidos (Mes)</span>
-                <span className="billing-mini-value">1,248</span>
-              </div>
-              <div className="billing-mini-card">
-                <span className="billing-mini-label">Pagados</span>
-                <span className="billing-mini-value" style={{ color: '#16a34a' }}>982 (78.6%)</span>
-              </div>
-              <div className="billing-mini-card">
-                <span className="billing-mini-label">Pendientes / En Mora</span>
-                <span className="billing-mini-value" style={{ color: '#dc2626' }}>266</span>
-              </div>
-              <div className="billing-mini-card">
-                <span className="billing-mini-label">Recaudación Acumulada</span>
-                <span className="billing-mini-value" style={{ color: '#0284c7' }}>$14,976.00</span>
-              </div>
-            </div>
-          </div>
+          <FacturacionPanel />
         )}
       </div>
     </div>

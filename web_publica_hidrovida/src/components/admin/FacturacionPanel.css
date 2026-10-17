@@ -1,0 +1,364 @@
+/* ── FacturacionPanel.css ─────────────────────────────────────────────────── */
+
+.facturacion-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+/* ── Estadísticas ── */
+.fac-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.fac-stat-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fac-stat-label {
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fac-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.fac-stat-value small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fac-green { color: #16a34a !important; }
+.fac-red   { color: #dc2626 !important; }
+.fac-blue  { color: #0284c7 !important; }
+
+/* ── Layout principal ── */
+.fac-main-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+/* ── Tarjeta formulario ── */
+.fac-form-card,
+.fac-table-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+.fac-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 18px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fac-title-icon {
+  width: 17px;
+  height: 17px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+/* ── Feedback ── */
+.fac-feedback {
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+.fac-feedback-success {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #15803d;
+}
+
+.fac-feedback-error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}
+
+/* ── Formulario ── */
+.fac-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fac-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fac-form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.fac-input {
+  border: 1.5px solid #d1d5db;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: #1e293b;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.18s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fac-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.fac-input:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.fac-hint {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.fac-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ── Preview estimado ── */
+.fac-preview {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #1d4ed8;
+}
+
+/* ── Botón generar ── */
+.fac-btn-generar {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: opacity 0.18s, transform 0.12s;
+}
+
+.fac-btn-generar:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.fac-btn-generar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Spinner ── */
+.fac-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: fac-spin 0.7s linear infinite;
+}
+
+.fac-spinner-lg {
+  width: 22px;
+  height: 22px;
+  border-color: rgba(37,99,235,0.2);
+  border-top-color: #2563eb;
+}
+
+@keyframes fac-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Tabla ── */
+.fac-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.fac-btn-refresh {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  transition: background 0.15s;
+}
+
+.fac-btn-refresh:hover {
+  background: #e2e8f0;
+}
+
+.fac-table-wrapper {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+.fac-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.fac-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1.5px solid #e2e8f0;
+}
+
+.fac-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.fac-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.fac-td-account {
+  font-family: monospace;
+  font-size: 12px;
+  color: #475569;
+}
+
+.fac-td-total {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.fac-td-fecha {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── Pills de estado ── */
+.fac-estado-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.fac-pagado {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.fac-pendiente {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+/* ── Estados vacío / error / cargando ── */
+.fac-loading,
+.fac-empty-state,
+.fac-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: #64748b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.fac-empty-state p {
+  font-weight: 600;
+  color: #475569;
+  margin: 0;
+}
+
+.fac-empty-state small {
+  color: #94a3b8;
+}
+
+.fac-error-state p {
+  color: #dc2626;
+  font-weight: 500;
+  margin: 0;
+}
+
+.fac-btn-retry {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .fac-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fac-main-layout {
+    grid-template-columns: 1fr;
+  }
+}

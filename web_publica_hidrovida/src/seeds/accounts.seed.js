@@ -36,6 +36,7 @@ const initialAccounts = [
   { numero_cuenta: '0002-222333-444-5', tipo_formato: 'nueva' },
   { numero_cuenta: '0003-333444-555-6', tipo_formato: 'nueva' },
   { numero_cuenta: '0003-213130-501-0', tipo_formato: 'nueva' },
+  { numero_cuenta: '0003-000000-501-0', tipo_formato: 'nueva' },
 
   // Cuentas Antiguas (6 a 10 dígitos)
   { numero_cuenta: '12345678', tipo_formato: 'antigua' },

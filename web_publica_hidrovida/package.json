@@ -8,7 +8,9 @@
     "server": "node server/server.js",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "seed": "node server/seed.js",
+    "seed:cuentas": "node server/seed-cuentas.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
