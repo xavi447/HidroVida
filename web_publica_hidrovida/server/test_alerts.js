@@ -13,7 +13,7 @@ import {
   isValidAlertType, 
   isValidAlertZone 
 } from '../src/validators/alert.validator.js';
-import { authenticateJWT, requireRole } from '../middlewares/auth.js';
+import { authenticateJWT, requireRole } from '../src/middlewares/auth.js';
 import {
   createAlert,
   getActiveAlerts,

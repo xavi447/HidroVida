@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "seed": "node server/seed.js",
-    "seed:cuentas": "node server/seed-cuentas.js"
+    "seed:cuentas": "node server/seed-cuentas.js",
+    "test:alerts": "node server/test_alerts.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
