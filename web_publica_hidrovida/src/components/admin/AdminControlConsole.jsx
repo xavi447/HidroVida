@@ -3,12 +3,6 @@ import { DataContext } from '../../App';
 import './AdminControlConsole.css';
 import FacturacionPanel from './FacturacionPanel';
 
-// Íconos oficiales desde assets
-import iconSpeedometer from '../../assets/ion_speedometer.svg';
-import iconLupa from '../../assets/Lupa de busqueda.svg';
-import iconAdvertencia from '../../assets/Alvertencia.svg';
-import iconCheck from '../../assets/cuida_check-circle-outline.svg';
-
 // Reportes iniciales de la comunidad exactamente según la captura
 const INITIAL_REPORTS = [
   {
@@ -74,10 +68,6 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
   const [motivoAlerta, setMotivoAlerta] = useState('');
   const [descripcionExtendida, setDescripcionExtendida] = useState('');
   const [formFeedback, setFormFeedback] = useState(null);
-
-  // Estado de reportes comunitarios y buscador
-  const [reportes, setReportes] = useState(INITIAL_REPORTS);
-  const [filtroReportes, setFiltroReportes] = useState('');
 
   // Fallback de alertas activas
   const currentAlerts = alertsData && alertsData.length > 0 ? alertsData : [
@@ -217,28 +207,14 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
     }
   };
 
-  // Manejar resolución / eliminación de reporte de falla
-  const handleResolveReport = (id) => {
-    setReportes((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  // Filtrado de reportes
-  const filteredReports = reportes.filter((r) => {
-    const q = filtroReportes.toLowerCase();
-    return (
-      r.categoria.toLowerCase().includes(q) ||
-      r.detalle.toLowerCase().includes(q) ||
-      r.ubicacion.toLowerCase().includes(q) ||
-      r.contacto.toLowerCase().includes(q)
-    );
-  });
-
   return (
     <div className="admin-console-card" id="admin-control-console">
       {/* ── 1. BARRA SUPERIOR AZUL OSCURA ── */}
       <div className="admin-console-topbar">
         <div className="admin-console-title-wrap">
-          <img src={iconSpeedometer} alt="Consola" className="admin-console-top-img" />
+          <svg className="admin-console-top-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.5v-3.08c1.78-.45 3.12-1.9 3.42-3.72l-1.97-.33c-.22 1.32-1.2 2.33-2.45 2.55v-2.01c.58-.2 1.05-.62 1.3-1.18l-1.84-.77c-.1.24-.29.43-.53.51V7.5h-2v1.07c-.24-.08-.43-.27-.53-.51l-1.84.77c.25.56.72.98 1.3 1.18v2.01c-1.25-.22-2.23-1.23-2.45-2.55l-1.97.33c.3 1.82 1.64 3.27 3.42 3.72v3.08H7v2h10v-2h-4z" />
+          </svg>
           <span className="admin-console-title-text">Consola de Control de Administración</span>
         </div>
       </div>
@@ -250,10 +226,6 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
           className={`admin-console-tab ${activeTab === 'alertas' ? 'active' : ''}`}
           onClick={() => setActiveTab('alertas')}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: '6px', verticalAlign: 'middle', display: 'inline-block' }}>
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-          </svg>
           Gestión de Alertas
         </button>
         <button
@@ -261,21 +233,24 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
           className={`admin-console-tab ${activeTab === 'usuarios' ? 'active' : ''}`}
           onClick={() => setActiveTab('usuarios')}
         >
-          Gestión de Usuarios
+          <img src={iconUsuarios} alt="" className="tab-icon-svg" />
+          <span>Gestión de Usuarios</span>
         </button>
         <button
           type="button"
           className={`admin-console-tab ${activeTab === 'reportes' ? 'active' : ''}`}
           onClick={() => setActiveTab('reportes')}
         >
-          Reportes Comunidad
+          <img src={iconReportes} alt="" className="tab-icon-svg" />
+          <span>Reportes Comunidad</span>
         </button>
         <button
           type="button"
           className={`admin-console-tab ${activeTab === 'facturacion' ? 'active' : ''}`}
           onClick={() => setActiveTab('facturacion')}
         >
-          Facturación y Recibos
+          <img src={iconFacturacion} alt="" className="tab-icon-svg" />
+          <span>Facturación y Recibos</span>
         </button>
       </div>
 
@@ -530,20 +505,21 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
         )}
 
         {/* ============================================================== */}
-        {/* PESTAÑA 3: REPORTES COMUNIDAD (CAPTURA 2)                       */}
+        {/* PESTAÑA 3: REPORTES COMUNIDAD (HU-002 INCIDENCIAS)              */}
         {/* ============================================================== */}
         {activeTab === 'reportes' && (
           <div className="reportes-comunidad-layout">
             <div className="reportes-header-row">
               <div className="reportes-title-container">
-                <svg className="reportes-header-siren-svg" viewBox="0 0 42 42" fill="#0284c7">
-                  <path d="M21 10.0078C28.2261 10.0078 34.084 15.8657 34.084 23.0918V32.6484C34.084 32.9965 33.9457 33.3304 33.6996 33.5765C33.4534 33.8227 33.1196 33.9609 32.7715 33.9609H9.22851C8.88041 33.9609 8.54657 33.8227 8.30043 33.5765C8.05429 33.3304 7.91601 32.9965 7.91601 32.6484V23.0918C7.91601 15.8657 13.7739 10.0078 21 10.0078ZM19.8516 2.78906H22.1484C22.2355 2.78906 22.3189 2.82363 22.3804 2.88517C22.442 2.9467 22.4766 3.03016 22.4766 3.11719V7.05469C22.4766 7.14171 22.442 7.22517 22.3804 7.28671C22.3189 7.34824 22.2355 7.38281 22.1484 7.38281H19.8516C19.7645 7.38281 19.6811 7.34824 19.6195 7.28671C19.558 7.22517 19.5234 7.14171 19.5234 7.05469V3.11719C19.5234 3.03016 19.558 2.9467 19.6195 2.88517C19.6811 2.82363 19.7645 2.78906 19.8516 2.78906ZM7.27001 7.86105C7.30048 7.83055 7.33667 7.80634 7.37651 7.78983C7.41634 7.77332 7.45904 7.76482 7.50216 7.76482C7.54528 7.76482 7.58798 7.77332 7.62781 7.78983C7.66764 7.80634 7.70383 7.83055 7.73431 7.86105L10.5184 10.6452C10.5799 10.7067 10.6145 10.7902 10.6145 10.8771C10.6145 10.9641 10.5799 11.0476 10.5184 11.1091L8.89423 12.7333C8.8327 12.7948 8.74927 12.8293 8.66228 12.8293C8.5753 12.8293 8.49187 12.7948 8.43034 12.7333L5.6462 9.94916C5.58471 9.88763 5.55017 9.8042 5.55017 9.71722C5.55017 9.63023 5.58471 9.5468 5.6462 9.48527L7.27042 7.86105H7.27001ZM34.7341 7.86105L36.3583 9.48527C36.4197 9.54679 36.4541 9.63013 36.4541 9.71701C36.4541 9.8039 36.4197 9.88724 36.3583 9.94875L33.5742 12.7337C33.5437 12.7642 33.5075 12.7884 33.4677 12.8049C33.4278 12.8214 33.3851 12.8299 33.342 12.8299C33.2989 12.8299 33.2562 12.8214 33.2163 12.8049C33.1765 12.7884 33.1403 12.7642 33.1099 12.7337L31.4856 11.1095C31.4551 11.079 31.4309 11.0428 31.4144 11.003C31.3979 10.9632 31.3894 10.9205 31.3894 10.8773C31.3894 10.8342 31.3979 10.7915 31.4144 10.7517C31.4309 10.7119 31.4551 10.6757 31.4856 10.6452L34.2702 7.86105C34.3317 7.79957 34.4151 7.76503 34.5021 7.76503C34.5891 7.76503 34.6725 7.79957 34.7341 7.86105ZM7.87499 36.5859H34.125C34.4731 36.5859 34.8069 36.7242 35.0531 36.9704C35.2992 37.2165 35.4375 37.5503 35.4375 37.8984V38.8828C35.4375 38.9698 35.4029 39.0533 35.3414 39.1148C35.2798 39.1764 35.1964 39.2109 35.1094 39.2109H6.89061C6.80359 39.2109 6.72013 39.1764 6.65859 39.1148C6.59706 39.0533 6.56249 38.9698 6.56249 38.8828V37.8984C6.56249 37.5503 6.70077 37.2165 6.94691 36.9704C7.19305 36.7242 7.52689 36.5859 7.87499 36.5859ZM13.9453 23.584V33.9609H16.5703V23.584H13.9453Z" />
-                </svg>
+                <span className="header-icon-symbol siren-blue">🚨</span>
                 <h3 className="console-section-heading">Reportes de Falla Recibidos</h3>
               </div>
 
               <div className="reportes-filter-wrap">
-                <img src={iconLupa} alt="Buscar" className="search-glass-img" />
+                <svg className="search-glass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
                 <input
                   type="text"
                   placeholder="Filtrar reportes..."
@@ -574,7 +550,7 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
                         <strong>Detalle:</strong> {report.detalle}
                       </p>
                       <p className="report-text-location">
-                        <img src={iconAdvertencia} alt="" className="report-warning-img" />
+                        <span className="report-triangle-icon">▲</span>
                         <strong>Ubicación:</strong> {report.ubicacion}
                       </p>
                       <p className="report-text-contact">
@@ -588,9 +564,9 @@ export default function AdminControlConsole({ initialTab = 'alertas' }) {
                         className="btn-resolve-report"
                         onClick={() => handleResolveReport(report.id)}
                       >
-                        <svg className="resolve-check-svg" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5">
-                          <circle cx="12" cy="12" r="10" />
-                          <polyline points="8 12 11 15 16 9" />
+                        <svg className="resolve-circle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <circle cx="12" cy="12" r="9" />
+                          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
                         </svg>
                         Resolver / Eliminar
                       </button>

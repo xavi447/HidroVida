@@ -113,6 +113,8 @@ function App() {
           <Route path="consola" element={<Navigate to="/admin/panel" replace />} />
           <Route path="alertas" element={<Navigate to="/admin/panel?tab=alertas" replace />} />
           <Route path="reportes" element={<Navigate to="/admin/panel?tab=reportes" replace />} />
+          <Route path="recibos" element={<Navigate to="/admin/panel?tab=facturacion" replace />} />
+          <Route path="facturacion" element={<Navigate to="/admin/panel?tab=facturacion" replace />} />
         </Route>
       </Routes>
     </DataContext.Provider>
