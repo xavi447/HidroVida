@@ -1,0 +1,212 @@
+.active-alerts-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.active-alert-card {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 24px 30px;
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px rgba(31, 94, 145, 0.08);
+  transition: all 0.3s ease;
+}
+
+/* ── Variante Roja (exactamente como la captura) ── */
+.active-alert-card.alert-red {
+  border: 1.5px solid #dc2626;
+  background-color: #fbfcfd;
+}
+
+.active-alert-card.alert-red .alert-triangle-svg {
+  color: #ef4444;
+}
+
+.active-alert-card.alert-red .active-alert-title {
+  color: #dc2626;
+}
+
+.active-alert-card.alert-red .btn-ver-detalles {
+  background-color: #f87171;
+}
+
+.active-alert-card.alert-red .btn-ver-detalles:hover {
+  background-color: #ef4444;
+}
+
+/* ── Variante Amarilla ── */
+.active-alert-card.alert-yellow {
+  border: 1.5px solid #eab308;
+  background-color: #fbfcfd;
+}
+
+.active-alert-card.alert-yellow .alert-triangle-svg {
+  color: #eab308;
+}
+
+.active-alert-card.alert-yellow .active-alert-title {
+  color: #d97706;
+}
+
+.active-alert-card.alert-yellow .btn-ver-detalles {
+  background-color: #f59e0b;
+}
+
+.active-alert-card.alert-yellow .btn-ver-detalles:hover {
+  background-color: #d97706;
+}
+
+/* ── Variante Azul / Info ── */
+.active-alert-card.alert-blue {
+  border: 1.5px solid #0284c7;
+  background-color: #fbfcfd;
+}
+
+.active-alert-card.alert-blue .alert-triangle-svg {
+  color: #0284c7;
+}
+
+.active-alert-card.alert-blue .active-alert-title {
+  color: #0284c7;
+}
+
+.active-alert-card.alert-blue .btn-ver-detalles {
+  background-color: #0284c7;
+}
+
+.active-alert-card.alert-blue .btn-ver-detalles:hover {
+  background-color: #0369a1;
+}
+
+/* ── Ícono en círculo (misma alineación y margen que ReportsShortcut) ── */
+.active-alert-icon-wrapper {
+  margin-right: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-circle {
+  width: 52px;
+  height: 52px;
+  background-color: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Contenido Central ── */
+.active-alert-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.active-alert-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.2px;
+  line-height: 1.25;
+}
+
+.active-alert-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-item svg {
+  color: #1e293b;
+  flex-shrink: 0;
+}
+
+.active-alert-reason {
+  font-size: 14.5px;
+  color: #1e293b;
+  margin-top: 2px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.active-alert-reason strong {
+  color: #0f172a;
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+/* ── Botón de Acción ── */
+.active-alert-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 20px;
+}
+
+.btn-ver-detalles {
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  letter-spacing: -0.1px;
+}
+
+.btn-ver-detalles:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.btn-ver-detalles:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .active-alert-card {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 16px;
+    padding: 20px 20px;
+    border-radius: 12px;
+  }
+
+  .active-alert-icon-wrapper {
+    margin-right: 0;
+  }
+
+  .active-alert-action {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+    margin-top: 4px;
+  }
+}
+
+

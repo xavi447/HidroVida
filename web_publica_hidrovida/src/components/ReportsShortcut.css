@@ -1,0 +1,82 @@
+.reports-shortcut-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.reports-shortcut-card {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 24px 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(31, 94, 145, 0.08);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.reports-shortcut-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(31, 94, 145, 0.15);
+}
+
+.reports-icon-wrapper {
+  margin-right: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reports-icon {
+  width: 48px;
+  height: auto;
+}
+
+.reports-text-content {
+  flex: 1;
+}
+
+.reports-text-content h3 {
+  margin: 0 0 6px 0;
+  color: #1a4b6b;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.reports-text-content p {
+  margin: 0;
+  color: #1a4b6b;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.reports-action-btn {
+  background-color: #2CBDB2; /* Teal color matching the mockup */
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+
+.reports-shortcut-card:hover .reports-action-btn {
+  background-color: #24a89d;
+}
+
+@media (max-width: 600px) {
+  .reports-shortcut-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 15px;
+  }
+  
+  .reports-icon-wrapper {
+    margin-right: 0;
+  }
+}

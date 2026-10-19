@@ -1,0 +1,120 @@
+.quality-chart-panel {
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 28px 32px 20px 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  border: 1px solid #eef2f6;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quality-chart-panel:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+
+.quality-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.quality-panel-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quality-panel-title {
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.quality-panel-subtitle {
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Selector de rango estilo píldora/caja del mockup */
+.quality-panel-filter-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.quality-panel-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  border: 1.5px solid #1e293b;
+  border-radius: 6px;
+  padding: 7px 32px 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%231e293b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quality-panel-select:hover {
+  border-color: #0f172a;
+  background-color: #f8fafc;
+}
+
+.quality-panel-select:focus {
+  border-color: #29BDB5;
+  box-shadow: 0 0 0 3px rgba(41, 189, 181, 0.15);
+}
+
+.quality-chart-body {
+  width: 100%;
+  margin-top: 10px;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Custom Tooltip */
+.quality-chart-tooltip {
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tooltip-date-label {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.tooltip-ph-value {
+  font-size: 13px;
+  color: #29BDB5;
+}
+
+.tooltip-ph-value strong {
+  color: #ffffff;
+}
+

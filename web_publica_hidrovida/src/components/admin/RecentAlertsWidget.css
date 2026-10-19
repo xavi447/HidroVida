@@ -1,0 +1,221 @@
+.recent-alerts-widget-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 26px 24px 22px 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  border: 1px solid #eef2f6;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recent-alerts-widget-card:hover {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+
+.alerts-widget-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.alerts-widget-title {
+  color: #0f172a;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.alerts-widget-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.btn-view-all-alerts {
+  background: transparent;
+  border: none;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-view-all-alerts:hover {
+  color: #0f172a;
+  transform: translateX(3px);
+}
+
+/* Lista de cápsulas de alertas */
+.alerts-pills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.alert-pill-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alert-pill-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Severidad ALTA - Rojo */
+.alert-pill-card.pill-alta {
+  background-color: #fff1f2;
+  border: 1.5px solid #f87171;
+}
+
+/* Severidad MEDIA - Amarillo */
+.alert-pill-card.pill-media {
+  background-color: #fefce8;
+  border: 1.5px solid #facc15;
+}
+
+/* Severidad INFO - Gris/Azul */
+.alert-pill-card.pill-info {
+  background-color: #f8fafc;
+  border: 1.5px solid #1e293b;
+}
+
+/* Íconos */
+.alert-pill-icon-wrapper {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+}
+
+.pill-icon-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.pill-icon-img.red-icon {
+  width: 34px;
+  height: 30px;
+}
+
+.pill-icon-img.yellow-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.pill-info-icon-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #1b2e4b;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 19px;
+  font-family: 'Times New Roman', Times, serif;
+  user-select: none;
+}
+
+/* Contenido de texto */
+.alert-pill-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alert-pill-title {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.alert-pill-title.text-red {
+  color: #dc2626;
+}
+
+.alert-pill-title.text-slate {
+  color: #1e293b;
+}
+
+.alert-pill-text {
+  font-size: 12.5px;
+  color: #334155;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+/* Empty State */
+.alerts-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  text-align: center;
+  background-color: #f8fafc;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+}
+
+.empty-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.empty-state-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.empty-state-title {
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.empty-state-subtitle {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.4;
+}
+
