@@ -1,364 +1,777 @@
-/* ── FacturacionPanel.css ─────────────────────────────────────────────────── */
+/* ============================================================== */
+/* ESTILOS EXACTOS DE FACTURACIÓN Y RECIBOS SEGÚN MAQUETAS         */
+/* ============================================================== */
 
-.facturacion-panel {
+.facturacion-recibos-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 8px 0;
+  gap: 16px;
+  width: 100%;
+  font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #1e293b;
+  box-sizing: border-box;
 }
 
-/* ── Estadísticas ── */
-.fac-stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.fac-stat-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+/* ── BANNERS DE NOTIFICACIÓN SUPERIORES (CAPTURAS 2, 3 Y 4) ── */
+.emission-alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
   border-radius: 10px;
-  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  box-sizing: border-box;
+  animation: fadeInBanner 0.25s ease-out;
+}
+
+@keyframes fadeInBanner {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.banner-text {
+  margin: 0;
+}
+
+.banner-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+
+.banner-close-btn:hover {
+  opacity: 0.7;
+}
+
+/* 1. Banner de Error (Capturas 2 y 3) */
+.banner-error {
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+.banner-error .banner-close-btn {
+  color: #be123c;
+}
+
+.banner-icon-error-img {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* 2. Banner de Advertencia por Consumo Elevado (Captura 4) */
+.banner-warning {
+  background-color: #fefce8;
+  border: 1px solid #fef08a;
+  color: #a16207;
+}
+
+.banner-warning .banner-close-btn {
+  color: #a16207;
+}
+
+.banner-icon-warning-img {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* ── LAYOUT DE 2 COLUMNAS (CAPTURA 5) ── */
+.facturacion-columns-grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.facturacion-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+}
+
+.fac-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.fac-header-icon-blue {
+  width: 20px;
+  height: 20px;
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+.fac-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* ── FORMULARIO: GENERACIÓN DE RECIBO POR CONSUMO ── */
+.fac-generation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.fac-field-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.fac-stat-label {
-  font-size: 11.5px;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.fac-stat-value {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.fac-stat-value small {
+.fac-label {
   font-size: 13px;
-  font-weight: 500;
-}
-
-.fac-green { color: #16a34a !important; }
-.fac-red   { color: #dc2626 !important; }
-.fac-blue  { color: #0284c7 !important; }
-
-/* ── Layout principal ── */
-.fac-main-layout {
-  display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 20px;
-  align-items: flex-start;
-}
-
-/* ── Tarjeta formulario ── */
-.fac-form-card,
-.fac-table-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 20px 22px;
-}
-
-.fac-card-title {
-  font-size: 14px;
   font-weight: 700;
   color: #1e293b;
-  margin: 0 0 18px 0;
+}
+
+/* Buscador de usuario con lupa */
+.search-input-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
-.fac-title-icon {
-  width: 17px;
-  height: 17px;
-  color: #2563eb;
-  flex-shrink: 0;
+.field-search-img {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  opacity: 0.55;
 }
 
-/* ── Feedback ── */
-.fac-feedback {
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 14px;
-  line-height: 1.45;
-}
-
-.fac-feedback-success {
-  background: #f0fdf4;
-  border: 1px solid #86efac;
-  color: #15803d;
-}
-
-.fac-feedback-error {
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  color: #b91c1c;
-}
-
-/* ── Formulario ── */
-.fac-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.fac-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.fac-form-group label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.fac-input {
-  border: 1.5px solid #d1d5db;
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 13.5px;
-  color: #1e293b;
-  background: #fff;
-  outline: none;
-  transition: border-color 0.18s;
+.fac-input-search {
   width: 100%;
+  padding: 9px 12px 9px 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  outline: none;
+  background-color: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 }
 
-.fac-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+.fac-input-search:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
 }
 
-.fac-input:disabled {
-  background: #f1f5f9;
-  color: #94a3b8;
-}
-
-.fac-hint {
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-.fac-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-/* ── Preview estimado ── */
-.fac-preview {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 10px 14px;
+/* Select de usuario con cajón de impresora oficial (cil_print) */
+.select-user-group-row {
   display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  color: #1d4ed8;
+  align-items: stretch;
+  width: 100%;
 }
 
-/* ── Botón generar ── */
-.fac-btn-generar {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
+.select-printer-box {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  transition: opacity 0.18s, transform 0.12s;
+  width: 38px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  color: #64748b;
+  flex-shrink: 0;
 }
 
-.fac-btn-generar:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.fac-btn-generar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ── Spinner ── */
-.fac-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255,255,255,0.4);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: fac-spin 0.7s linear infinite;
-}
-
-.fac-spinner-lg {
-  width: 22px;
-  height: 22px;
-  border-color: rgba(37,99,235,0.2);
-  border-top-color: #2563eb;
-}
-
-@keyframes fac-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* ── Tabla ── */
-.fac-table-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0;
-}
-
-.fac-btn-refresh {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 6px 8px;
+.fac-select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  background-color: #ffffff;
+  outline: none;
   cursor: pointer;
-  color: #475569;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fac-select-with-box {
+  border-radius: 0 8px 8px 0 !important;
+  flex: 1;
+}
+
+.fac-select:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+/* Fila de 2 columnas: Mes Facturado y Año */
+.fac-fields-row {
+  display: flex;
+  gap: 12px;
+}
+
+.fac-field-half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Fila de Lectura Anterior con checkbox "Modificar manualmente" */
+.label-with-checkbox-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.manual-checkbox-label {
   display: flex;
   align-items: center;
-  transition: background 0.15s;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #475569;
+  cursor: pointer;
+  user-select: none;
 }
 
-.fac-btn-refresh:hover {
-  background: #e2e8f0;
+.manual-checkbox-label input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: #0284c7;
 }
 
-.fac-table-wrapper {
-  overflow-x: auto;
+/* Inputs de Medición con cajón de flecha */
+.measure-input-wrapper {
+  display: flex;
+  align-items: stretch;
+}
+
+.measure-arrow-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.measure-input {
+  flex: 1;
+  border-radius: 0 8px 8px 0 !important;
+}
+
+.fac-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  outline: none;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fac-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+
+.input-readonly {
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+/* ── TARJETA: DESGLOSE DEL RECIBO ── */
+.receipt-breakdown-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 4px;
 }
 
-.fac-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
+.breakdown-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #475569;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
 }
 
-.fac-table th {
-  background: #f8fafc;
-  color: #64748b;
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1.5px solid #e2e8f0;
-}
-
-.fac-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid #f1f5f9;
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
   color: #334155;
-  vertical-align: middle;
 }
 
-.fac-table tbody tr:hover {
-  background: #f8fafc;
-}
-
-.fac-td-account {
-  font-family: monospace;
-  font-size: 12px;
+.breakdown-label {
   color: #475569;
 }
 
-.fac-td-total {
+.breakdown-val {
+  color: #0f172a;
+}
+
+.breakdown-divider {
+  height: 1px;
+  background-color: #e2e8f0;
+  margin: 4px 0;
+}
+
+.breakdown-total-row {
+  font-size: 14px;
   font-weight: 700;
-  color: #1e293b;
+  color: #0f172a;
 }
 
-.fac-td-fecha {
-  font-size: 12px;
-  color: #94a3b8;
+.breakdown-total-val {
+  color: #0066ff;
+  font-size: 18px;
+  font-weight: 800;
 }
 
-/* ── Pills de estado ── */
-.fac-estado-pill {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.fac-pagado {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.fac-pendiente {
-  background: #fef9c3;
-  color: #854d0e;
-}
-
-/* ── Estados vacío / error / cargando ── */
-.fac-loading,
-.fac-empty-state,
-.fac-error-state {
+/* Botón de Enviar Recibo */
+.btn-generate-receipt {
+  background-color: #0066ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13.5px;
+  font-weight: 700;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.btn-generate-receipt:hover:not(:disabled) {
+  background-color: #0052cc;
+  transform: translateY(-1px);
+}
+
+.btn-generate-receipt.btn-disabled,
+.btn-generate-receipt:disabled {
+  background-color: #94a3b8;
+  color: #f8fafc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-receipt-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* ── TABLA DE RECIBOS EMITIDOS (COLUMNA DERECHA) ── */
+.table-column-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 480px;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.fac-table-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.fac-title-left {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  padding: 40px 20px;
-  color: #64748b;
-  font-size: 13px;
-  text-align: center;
 }
 
-.fac-empty-state p {
-  font-weight: 600;
-  color: #475569;
-  margin: 0;
+.table-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.fac-empty-state small {
-  color: #94a3b8;
+.field-search-img-table {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0.55;
 }
 
-.fac-error-state p {
-  color: #dc2626;
-  font-weight: 500;
-  margin: 0;
-}
-
-.fac-btn-retry {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: none;
+.fac-input-table-search {
+  padding: 7px 12px 7px 32px;
+  border: 1px solid #cbd5e1;
   border-radius: 6px;
-  padding: 7px 14px;
+  font-size: 12px;
+  color: #1e293b;
+  width: 160px;
+  outline: none;
+  background-color: #ffffff;
+  transition: border-color 0.2s, width 0.2s;
+}
+
+.fac-input-table-search:focus {
+  border-color: #0284c7;
+  width: 200px;
+}
+
+.receipts-table-container {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow-x: auto;
+  background-color: #ffffff;
+  width: 100%;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.receipts-table-container::-webkit-scrollbar {
+  height: 5px;
+}
+
+.receipts-table-container::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.receipts-table-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.receipts-table-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.receipts-table {
+  width: 100%;
+  min-width: 630px;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12.5px;
+  text-align: left;
+}
+
+.receipts-table thead tr {
+  background-color: #112338;
+}
+
+.receipts-table th {
+  color: #ffffff;
+  padding: 9px 8px;
+  font-weight: 700;
+  font-size: 11.5px;
+  border: none;
+  white-space: nowrap;
+}
+
+.receipts-table th:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  padding-left: 12px;
+}
+
+.receipts-table th:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  padding-right: 12px;
+}
+
+.receipts-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.receipts-table td:first-child {
+  padding-left: 12px;
+}
+
+.receipts-table td:last-child {
+  padding-right: 12px;
+}
+
+.account-number-td {
+  font-family: monospace;
   font-weight: 600;
+  color: #0284c7;
+}
+
+.user-name-td {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.total-cell {
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.table-empty-cell {
+  text-align: center;
+  padding: 45px 16px !important;
+  color: #64748b;
+  font-size: 12.5px;
+  font-style: italic;
+  white-space: normal !important;
+}
+
+/* ── BARRA DE DESPLAZAMIENTO HORIZONTAL IDÉNTICA A LA MAQUETA (< ───── >) ── */
+.table-horizontal-scroll-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 2px 4px;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.table-scroll-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 4px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.table-scroll-btn:hover {
+  color: #0284c7;
+  background-color: #f1f5f9;
+}
+
+.table-scroll-track {
+  flex: 1;
+  height: 5px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  position: relative;
   cursor: pointer;
 }
 
-/* ── Responsive ── */
-@media (max-width: 900px) {
-  .fac-stats-row {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.table-scroll-thumb {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-color: #94a3b8;
+  border-radius: 999px;
+  transition: left 0.1s ease-out;
+}
 
-  .fac-main-layout {
+.table-scroll-track:hover .table-scroll-thumb {
+  background-color: #64748b;
+}
+
+/* Pills de estado */
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pill.pill-pendiente {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.status-pill.pill-pagado {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+/* ============================================================== */
+/* MODAL DE ÉXITO EXACTO (CAPTURA 1)                               */
+/* ============================================================== */
+.fac-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  animation: fadeInModal 0.2s ease-out;
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fac-modal-card {
+  position: relative;
+  background-color: #ffffff;
+  width: 90%;
+  max-width: 480px;
+  border-radius: 18px;
+  padding: 32px 30px 28px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: popInModal 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popInModal {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fac-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.fac-modal-close:hover {
+  color: #334155;
+}
+
+.fac-modal-circle-check {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: #ecfdf5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.check-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.fac-modal-title {
+  margin: 0 0 8px 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: center;
+}
+
+.fac-modal-subtitle {
+  margin: 0 0 22px 0;
+  font-size: 13.5px;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.fac-modal-info-box {
+  width: 100%;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  font-size: 13px;
+  color: #334155;
+  margin-bottom: 22px;
+  box-sizing: border-box;
+}
+
+.fac-modal-info-col p {
+  margin: 4px 0;
+}
+
+.total-highlight {
+  color: #0284c7;
+}
+
+.total-highlight strong {
+  color: #0f172a;
+}
+
+.fac-modal-btn-accept {
+  width: 100%;
+  background-color: #0066ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.fac-modal-btn-accept:hover {
+  background-color: #0052cc;
+}
+
+/* Responsividad */
+@media (max-width: 950px) {
+  .facturacion-columns-grid {
     grid-template-columns: 1fr;
   }
 }

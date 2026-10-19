@@ -9,9 +9,11 @@ import { fileURLToPath } from 'url';
 import authRoutes from '../src/routes/auth.routes.js';
 import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
 import receiptRoutes from '../src/routes/receipt.routes.js';
+import incidentRoutes from '../src/routes/incident.routes.js';
 import { initAccountTable } from '../src/models/Account.js';
 import { initAlertTable } from '../src/models/Alert.js';
 import { initReceiptTable } from '../src/models/Receipt.js';
+import { initIncidentTable } from '../src/models/Incident.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
 import { authenticateJWT } from '../src/middlewares/auth.js';
@@ -73,6 +75,12 @@ initReceiptTable().then(() => {
   console.error('⚠️ No se pudo inicializar tablas de facturación:', err.message);
 });
 
+initIncidentTable().then(() => {
+  console.log('✅ Tabla "incidencias" e índices verificados/inicializados en la BD.');
+}).catch((err) => {
+  console.error('⚠️ No se pudo inicializar tabla de incidencias:', err.message);
+});
+
 // Middleware
 app.use(cors());
 app.use(express.json());
@@ -86,6 +94,9 @@ app.use('/api/public/alerts', publicAlertRoutes);
 
 // HU-003: Módulo de Recibos y Facturación
 app.use('/api/receipts', receiptRoutes);
+
+// HU-003: Módulo de Recepción y Priorización de Incidencias (T-001 a T-005)
+app.use('/api/incidents', incidentRoutes);
 
 // T-005: Última lectura por número de cuenta (JWT; validación de propiedad en controller)
 app.get('/api/accounts/:number/last-reading', authenticateJWT, getLastReading);

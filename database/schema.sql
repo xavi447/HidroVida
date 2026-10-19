@@ -77,8 +77,25 @@ CREATE TABLE IF NOT EXISTS alertas (
 
 -- Índices de consulta rápida para alertas
 CREATE INDEX IF NOT EXISTS idx_alertas_estado ON alertas(estado);
-CREATE INDEX IF NOT EXISTS idx_alertas_visible_publico ON alertas(visible_publico);
-CREATE INDEX IF NOT EXISTS idx_alertas_fecha_evento ON alertas(fecha_evento);
+-- 6. Tabla de Incidencias (HU-003: Recepción y priorización de incidencias T-001)
+CREATE TABLE IF NOT EXISTS incidencias (
+    id_incidencia SERIAL PRIMARY KEY,
+    tipo VARCHAR(100) NOT NULL,
+    descripcion TEXT NOT NULL,
+    zona_afectada VARCHAR(120) NOT NULL,
+    fecha_hora_reporte TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usuario_id INT NULL REFERENCES usuarios(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
+    prioridad VARCHAR(20) NOT NULL CHECK (prioridad IN ('Crítica', 'Alta', 'Media', 'Baja')),
+    prioridad_peso INT NOT NULL CHECK (prioridad_peso BETWEEN 1 AND 4),
+    estado VARCHAR(20) NOT NULL DEFAULT 'Nueva' CHECK (estado IN ('Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Cerrada')),
+    factores_priorizacion JSONB NULL
+);
+
+-- Índices de consulta rápida y ordenamiento para incidencias (T-001)
+CREATE INDEX IF NOT EXISTS idx_incidencias_prioridad ON incidencias(prioridad_peso, prioridad);
+CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
+CREATE INDEX IF NOT EXISTS idx_incidencias_usuario ON incidencias(usuario_id);
+CREATE INDEX IF NOT EXISTS idx_incidencias_zona_fecha ON incidencias(zona_afectada, fecha_hora_reporte);
 
 -- -----------------------------------------------------
 -- Registros Iniciales (Seed Data)
