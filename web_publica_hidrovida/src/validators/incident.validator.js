@@ -106,8 +106,69 @@ export const validateStatusTransition = (estadoActual, nuevoEstado) => {
   };
 };
 
+/**
+ * HU-006 (T-002): Valida los datos para resolver una incidencia (PATCH /api/incidents/:id/resolve)
+ */
+export const validateResolveIncidentInput = (data) => {
+  const errors = [];
+
+  if (!data || typeof data !== 'object') {
+    return {
+      isValid: false,
+      errors: ['El cuerpo de la petición es obligatorio y debe ser un objeto JSON.'],
+      cleanData: null
+    };
+  }
+
+  const rawSolucion = data.solucion ?? data.descripcion_solucion ?? data.descripcion;
+
+  if (rawSolucion === undefined || rawSolucion === null || typeof rawSolucion !== 'string' || rawSolucion.trim().length === 0) {
+    errors.push('La descripción de la "solucion" es obligatoria.');
+  } else if (rawSolucion.trim().length < 5) {
+    errors.push('La "solucion" debe contener al menos 5 caracteres explicando la intervención realizada.');
+  } else if (rawSolucion.trim().length > 2000) {
+    errors.push('La "solucion" no puede superar la longitud máxima permitida de 2000 caracteres.');
+  }
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+    cleanData: errors.length === 0 ? { solucion: rawSolucion.trim() } : null
+  };
+};
+
+/**
+ * HU-006 (T-002): Valida que el estado actual permita resolver la incidencia
+ * Rechaza con 409 si ya está Resuelta o Cerrada.
+ */
+export const canResolveIncident = (estadoActual) => {
+  if (estadoActual === INCIDENT_STATUSES.RESUELTA || estadoActual === 'Resuelta') {
+    return {
+      canResolve: false,
+      code: 'INCIDENT_ALREADY_RESOLVED',
+      error: 'La incidencia ya se encuentra en estado "Resuelta" y no puede resolverse nuevamente.'
+    };
+  }
+
+  if (estadoActual === INCIDENT_STATUSES.CERRADA || estadoActual === 'Cerrada') {
+    return {
+      canResolve: false,
+      code: 'INCIDENT_ALREADY_CLOSED',
+      error: 'La incidencia ya se encuentra en estado terminal "Cerrada" y no puede ser resuelta.'
+    };
+  }
+
+  return {
+    canResolve: true,
+    code: null,
+    error: null
+  };
+};
+
 export default {
   validateCreateIncidentInput,
   validatePriorityUpdateInput,
-  validateStatusTransition
+  validateStatusTransition,
+  validateResolveIncidentInput,
+  canResolveIncident
 };

@@ -21,6 +21,7 @@ import {
   updateIncidentPriority,
   updateIncidentStatus
 } from '../src/controllers/incident.controller.js';
+import { query } from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret_key_temporal_hidrovida';
 
@@ -97,7 +98,7 @@ async function runTests() {
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Alta'], 2);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Media'], 3);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Baja'], 4);
-    assert.deepEqual(Object.values(INCIDENT_STATUSES), ['Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Cerrada']);
+    assert.deepEqual(Object.values(INCIDENT_STATUSES), ['Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Resuelta', 'Cerrada']);
   });
 
   await test('T-001.2: Validador de DTO rechaza campos obligatorios faltantes o vacíos', () => {
@@ -228,6 +229,11 @@ async function runTests() {
 
   // Insertar un conjunto controlado de incidencias con diferentes prioridades
   resetInMemoryIncidents();
+  try {
+    await query('DELETE FROM resoluciones; DELETE FROM incidencias;');
+  } catch (e) {
+    // ignorar si no hay conexión a BD física
+  }
 
   const incBaja = await IncidentModel.create({
     tipo: 'Consulta administrativa',

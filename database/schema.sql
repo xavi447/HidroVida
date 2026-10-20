@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS incidencias (
     usuario_id INT NULL REFERENCES usuarios(id_usuario) ON DELETE SET NULL ON UPDATE CASCADE,
     prioridad VARCHAR(20) NOT NULL CHECK (prioridad IN ('Crítica', 'Alta', 'Media', 'Baja')),
     prioridad_peso INT NOT NULL CHECK (prioridad_peso BETWEEN 1 AND 4),
-    estado VARCHAR(20) NOT NULL DEFAULT 'Nueva' CHECK (estado IN ('Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Cerrada')),
+    estado VARCHAR(20) NOT NULL DEFAULT 'Nueva' CHECK (estado IN ('Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Resuelta', 'Cerrada')),
     factores_priorizacion JSONB NULL
 );
 
@@ -96,6 +96,31 @@ CREATE INDEX IF NOT EXISTS idx_incidencias_prioridad ON incidencias(prioridad_pe
 CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
 CREATE INDEX IF NOT EXISTS idx_incidencias_usuario ON incidencias(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_incidencias_zona_fecha ON incidencias(zona_afectada, fecha_hora_reporte);
+
+-- 7. Tabla de Resoluciones de Incidencias (HU-006: Backend para resolución de incidencias T-001)
+CREATE TABLE IF NOT EXISTS resoluciones (
+    id_resolucion SERIAL PRIMARY KEY,
+    incidencia_id INT NOT NULL UNIQUE,
+    solucion TEXT NOT NULL,
+    fecha_resolucion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resuelto_por INT NULL,
+
+    CONSTRAINT fk_resolucion_incidencia
+        FOREIGN KEY (incidencia_id)
+        REFERENCES incidencias(id_incidencia)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_resolucion_resuelto_por
+        FOREIGN KEY (resuelto_por)
+        REFERENCES usuarios(id_usuario)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_resoluciones_incidencia ON resoluciones(incidencia_id);
+CREATE INDEX IF NOT EXISTS idx_resoluciones_fecha ON resoluciones(fecha_resolucion DESC);
+CREATE INDEX IF NOT EXISTS idx_resoluciones_resuelto_por ON resoluciones(resuelto_por);
 
 -- -----------------------------------------------------
 -- Registros Iniciales (Seed Data)

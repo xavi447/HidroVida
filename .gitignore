@@ -1,0 +1,17 @@
+# Environment variables & secrets (OWASP & Best Practices)
+.env
+.env.*
+!.env.example
+*.log
+
+# Node dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+.cache/
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

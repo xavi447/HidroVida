@@ -1,0 +1,288 @@
+{
+  "info": {
+    "_postman_id": "hidrovida-backend-api-v1",
+    "name": "HidroVida Backend API - Suite de Defensa",
+    "description": "Colección oficial para demostración de endpoints válidos e inválidos, contratos y códigos HTTP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "userToken", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación y Control de Acceso",
+      "item": [
+        {
+          "name": "[200 OK] Login Administrador Válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', jsonData.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"0000-000001-000-0\",\n  \"password\": \"Admin123*\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api", "login"] }
+          }
+        },
+        {
+          "name": "[401 Unauthorized] Login Contraseña Incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"0000-000001-000-0\",\n  \"password\": \"ClaveErronea123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api", "login"] }
+          }
+        },
+        {
+          "name": "[404 Not Found] Login Cuenta Inexistente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"9999-999999-999-9\",\n  \"password\": \"CualquierClave\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/login", "host": ["{{baseUrl}}"], "path": ["api", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Gestión de Alertas",
+      "item": [
+        {
+          "name": "[201 Created] Crear Alerta Válida (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_alerta\": \"ALTA\",\n  \"zona_afectada\": \"Sector Norte\",\n  \"titulo\": \"Reparación urgente de tubería matriz\",\n  \"fecha_evento\": \"2026-10-25\",\n  \"hora_inicio\": \"09:00\",\n  \"motivo\": \"Rotura por presión en red primaria\",\n  \"descripcion\": \"Suspensión temporal del suministro hasta las 17:00.\",\n  \"visible_publico\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/alerts", "host": ["{{baseUrl}}"], "path": ["api", "alerts"] }
+          }
+        },
+        {
+          "name": "[400 Bad Request] Crear Alerta con Fecha/Hora Inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_alerta\": \"ALTA\",\n  \"zona_afectada\": \"Sector Norte\",\n  \"titulo\": \"Prueba inválida\",\n  \"fecha_evento\": \"2026-02-31\",\n  \"hora_inicio\": \"26:99\",\n  \"motivo\": \"Validación\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/alerts", "host": ["{{baseUrl}}"], "path": ["api", "alerts"] }
+          }
+        },
+        {
+          "name": "[401 Unauthorized] Crear Alerta Sin Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_alerta\": \"MEDIA\",\n  \"zona_afectada\": \"Centro\",\n  \"titulo\": \"Alerta\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/alerts", "host": ["{{baseUrl}}"], "path": ["api", "alerts"] }
+          }
+        },
+        {
+          "name": "[200 OK] Consultar Alertas Públicas (DTO Seguro)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/public/alerts", "host": ["{{baseUrl}}"], "path": ["api", "public", "alerts"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Incidencias y Priorización Automática",
+      "item": [
+        {
+          "name": "[201 Created] Reportar Incidencia Crítica (Ponderación Automática)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"Fuga Mayor Tubería Rota\",\n  \"zona_afectada\": \"Hospital Regional\",\n  \"descripcion\": \"Inundación en acceso principal de emergencias por rotura de tubería matriz.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents", "host": ["{{baseUrl}}"], "path": ["api", "incidents"] }
+          }
+        },
+        {
+          "name": "[400 Bad Request] Transición Inválida de Estado (Nueva -> Cerrada)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Cerrada\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents/1/status", "host": ["{{baseUrl}}"], "path": ["api", "incidents", "1", "status"] }
+          }
+        },
+        {
+          "name": "[200 OK] Resolver Incidencia (Transaccional, Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucion\": \"Se reemplazó la válvula de compuerta principal de 4 pulgadas y se purgó la tubería matriz con éxito.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents/1/resolve", "host": ["{{baseUrl}}"], "path": ["api", "incidents", "1", "resolve"] }
+          }
+        },
+        {
+          "name": "[400 Bad Request] Resolver con Solución Demasiado Corta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucion\": \"ok\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents/1/resolve", "host": ["{{baseUrl}}"], "path": ["api", "incidents", "1", "resolve"] }
+          }
+        },
+        {
+          "name": "[403 Forbidden] Usuario Regular Intenta Resolver Incidencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucion\": \"Intento no autorizado de resolución por cliente regular.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents/1/resolve", "host": ["{{baseUrl}}"], "path": ["api", "incidents", "1", "resolve"] }
+          }
+        },
+        {
+          "name": "[409 Conflict] Re-resolver Incidencia Ya Resuelta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucion\": \"Segundo intento de resolución sobre el mismo reporte.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/incidents/1/resolve", "host": ["{{baseUrl}}"], "path": ["api", "incidents", "1", "resolve"] }
+          }
+        },
+        {
+          "name": "[200 OK] Consultar Solo Pendientes (Excluye Resueltas y Cerradas)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/incidents?solo_pendientes=true", "host": ["{{baseUrl}}"], "path": ["api", "incidents"], "query": [{ "key": "solo_pendientes", "value": "true" }] }
+          }
+        },
+        {
+          "name": "[200 OK] Consultar Historial de Incidencias Resueltas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/incidents?status=Resuelta", "host": ["{{baseUrl}}"], "path": ["api", "incidents"], "query": [{ "key": "status", "value": "Resuelta" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Facturación y Recibos",
+      "item": [
+        {
+          "name": "[201 Created] Generar Recibo Válido (Cálculo Automático)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero_cuenta\": \"0000-000001-000-0\",\n  \"periodo\": \"2026-10\",\n  \"lectura_anterior\": 100.0,\n  \"lectura_actual\": 145.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/receipts", "host": ["{{baseUrl}}"], "path": ["api", "receipts"] }
+          }
+        },
+        {
+          "name": "[400 Bad Request] Recibo con Lectura Actual Menor que Anterior",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero_cuenta\": \"0000-000001-000-0\",\n  \"periodo\": \"2026-10\",\n  \"lectura_anterior\": 150.0,\n  \"lectura_actual\": 110.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/receipts", "host": ["{{baseUrl}}"], "path": ["api", "receipts"] }
+          }
+        },
+        {
+          "name": "[409 Conflict] Intentar Generar Recibo Duplicado Mismo Período",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero_cuenta\": \"0000-000001-000-0\",\n  \"periodo\": \"2026-10\",\n  \"lectura_anterior\": 100.0,\n  \"lectura_actual\": 145.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/receipts", "host": ["{{baseUrl}}"], "path": ["api", "receipts"] }
+          }
+        }
+      ]
+    }
+  ]
+}
