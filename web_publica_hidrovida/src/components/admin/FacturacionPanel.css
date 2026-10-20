@@ -1,3 +1,7 @@
+/* ============================================================== */
+/* ESTILOS DEL PANEL DE FACTURACIÓN Y RECIBOS EMITIDOS (CA-05 / UI) */
+/* ============================================================== */
+
 .facturacion-panel-layout {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -20,6 +24,7 @@
   box-sizing: border-box;
 }
 
+/* ── Tarjeta de Recibos Emitidos ── */
 .recibos-emitidos-card {
   background-color: #ffffff;
   border-radius: 12px;
@@ -33,6 +38,7 @@
   overflow: hidden;
 }
 
+/* ── Header de Recibos Emitidos ── */
 .recibos-emitidos-header {
   display: flex;
   justify-content: space-between;
@@ -62,6 +68,7 @@
   letter-spacing: -0.2px;
 }
 
+/* ── Buscador de la tabla ── */
 .recibos-search-wrap {
   display: flex;
   align-items: center;
@@ -99,6 +106,7 @@
   color: #94a3b8;
 }
 
+/* ── Contenedor deslizable (slide/scroll) de la tabla ── */
 .recibos-table-scroll-container {
   width: 100%;
   overflow-x: auto;
@@ -137,7 +145,7 @@
   text-align: left;
 }
 
-
+/* ── Encabezado Oscuro redondeado de la tabla (según diseño) ── */
 .recibos-table thead tr {
   background-color: #1e293b;
   color: #ffffff;
@@ -162,7 +170,7 @@
   text-align: center;
 }
 
-
+/* ── Filas de la tabla ── */
 .recibos-table tbody tr {
   transition: background-color 0.15s ease;
   border-bottom: 1px solid #f1f5f9;
@@ -187,6 +195,7 @@
   font-style: italic;
 }
 
+/* ── Celdas específicas ── */
 .cell-account-id {
   font-weight: 700;
   color: #1e293b;
@@ -223,6 +232,7 @@
   white-space: nowrap;
 }
 
+/* ── Badges de Estado (Pendiente / Pagado) ── */
 .estado-pill-badge {
   display: inline-block;
   padding: 3px 12px;
@@ -245,6 +255,7 @@
   border: 1px solid #bbf7d0;
 }
 
+/* ── Botones de Acciones Circulares (Imprimir / Eliminar) ── */
 .cell-actions-row {
   display: flex;
   align-items: center;

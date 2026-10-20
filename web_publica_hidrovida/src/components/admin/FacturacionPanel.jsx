@@ -10,6 +10,7 @@ export default function FacturacionPanel() {
   const [recibos, setRecibos] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // Cargar facturas/recibos desde la base de datos backend
   const loadRecibos = useCallback(async () => {
     setLoading(true);
     const token = getToken();
@@ -20,8 +21,8 @@ export default function FacturacionPanel() {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {
-          const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
+            // Normalizar formato DTO recibido
             const mapped = data.map(r => ({
               id: r.id_recibo || r.id,
               id_recibo: r.id_recibo,
@@ -52,6 +53,7 @@ export default function FacturacionPanel() {
     loadRecibos();
   }, [loadRecibos]);
 
+  // Al emitir un nuevo recibo en GenerateInvoiceForm, se inserta inmediatamente arriba (CA-05, T-003)
   const handleReceiptGenerated = (nuevoRecibo) => {
     setRecibos(prev => [nuevoRecibo, ...prev]);
   };
@@ -68,10 +70,12 @@ export default function FacturacionPanel() {
 
   return (
     <div className="facturacion-panel-layout">
+      {/* ── COLUMNA IZQUIERDA: FORMULARIO GENERAR RECIBO (T-001 / T-002) ── */}
       <div className="fac-column-left">
         <GenerateInvoiceForm onReceiptGenerated={handleReceiptGenerated} />
       </div>
 
+      {/* ── COLUMNA DERECHA: LISTADO DE RECIBOS EMITIDOS (T-003) ── */}
       <div className="fac-column-right">
         <IssuedInvoicesList
           invoices={recibos}

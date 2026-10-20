@@ -30,7 +30,7 @@ const IssuedInvoicesList = ({
       (inv.cuenta && inv.cuenta.toLowerCase().includes(q)) ||
       (inv.numero_cuenta && inv.numero_cuenta.toLowerCase().includes(q)) ||
       (inv.titular && inv.titular.toLowerCase().includes(q)) ||
-      (inv.nombre && inv.nombre.toLowerCase().includes(term => term)) ||
+      (inv.nombre && inv.nombre.toLowerCase().includes(q)) ||
       (inv.periodo && inv.periodo.toLowerCase().includes(q)) ||
       (inv.estado && inv.estado.toLowerCase().includes(q))
     );

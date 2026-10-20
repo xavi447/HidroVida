@@ -14,6 +14,7 @@ import { initAccountTable } from '../src/models/Account.js';
 import { initAlertTable } from '../src/models/Alert.js';
 import { initReceiptTable } from '../src/models/Receipt.js';
 import { initIncidentTable } from '../src/models/Incident.js';
+import { initResolutionTable } from '../src/models/Resolution.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
 import { authenticateJWT } from '../src/middlewares/auth.js';
@@ -77,8 +78,11 @@ initReceiptTable().then(() => {
 
 initIncidentTable().then(() => {
   console.log('✅ Tabla "incidencias" e índices verificados/inicializados en la BD.');
+  return initResolutionTable();
+}).then(() => {
+  console.log('✅ Tabla "resoluciones" e índices verificados/inicializados en la BD.');
 }).catch((err) => {
-  console.error('⚠️ No se pudo inicializar tabla de incidencias:', err.message);
+  console.error('⚠️ No se pudo inicializar tabla de incidencias o resoluciones:', err.message);
 });
 
 // Middleware

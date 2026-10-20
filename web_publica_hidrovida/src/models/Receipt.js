@@ -76,7 +76,8 @@ export const initReceiptTable = async (dbQuery = query) => {
 export const formatReceiptDTO = (row) => {
   if (!row) return null;
   return {
-    id_recibo:        row.id_recibo,
+    id:               row.id_recibo || row.id,
+    id_recibo:        row.id_recibo || row.id,
     cuenta_id:        row.cuenta_id,
     numero_cuenta:    row.numero_cuenta || null,
     periodo:          row.periodo,

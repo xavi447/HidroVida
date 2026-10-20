@@ -1,0 +1,377 @@
+openapi: 3.0.3
+info:
+  title: API HidroVida - Sistema de Gestión de Agua Potable
+  description: >
+    Documentación oficial de la API REST del backend de HidroVida.
+    Cubre autenticación, gestión de alertas públicas/privadas, recepción y priorización automática de incidencias, y facturación/recibos.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desarrollo local
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Ingrese el token JWT precedido o no por 'Bearer '
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        error:
+          type: string
+          example: Datos de entrada inválidos.
+        details:
+          type: array
+          items:
+            type: string
+
+    LoginRequest:
+      type: object
+      required:
+        - numeroCuenta
+        - password
+      properties:
+        numeroCuenta:
+          type: string
+          example: "0000-000001-000-0"
+        password:
+          type: string
+          example: "Admin123*"
+
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Inicio de sesión exitoso
+        token:
+          type: string
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            nombre:
+              type: string
+            cuenta:
+              type: string
+            rol:
+              type: string
+              example: Administrador
+
+    AlertInput:
+      type: object
+      required:
+        - tipo_alerta
+        - zona_afectada
+        - titulo
+        - fecha_evento
+        - hora_inicio
+        - motivo
+      properties:
+        tipo_alerta:
+          type: string
+          enum: [ALTA, MEDIA, BAJA, INFO, red, yellow, blue, green]
+          example: ALTA
+        zona_afectada:
+          type: string
+          example: Sector Norte
+        titulo:
+          type: string
+          example: Suspensión por mantenimiento de tubería principal
+        fecha_evento:
+          type: string
+          format: date
+          example: "2026-10-25"
+        hora_inicio:
+          type: string
+          example: "08:00"
+        motivo:
+          type: string
+          example: Reparación urgente de fuga en válvula de compuerta
+        descripcion:
+          type: string
+          example: Se suspenderá el servicio entre 08:00 y 16:00 horas.
+        visible_publico:
+          type: boolean
+          default: true
+
+    IncidentInput:
+      type: object
+      required:
+        - tipo
+        - descripcion
+        - zona_afectada
+      properties:
+        tipo:
+          type: string
+          example: Fuga de agua potable
+        descripcion:
+          type: string
+          example: Fuga mayor con pérdida de presión y agua corriendo por la calzada
+        zona_afectada:
+          type: string
+          example: Sector Norte
+
+    ReceiptInput:
+      type: object
+      required:
+        - numero_cuenta
+        - periodo
+        - lectura_anterior
+        - lectura_actual
+      properties:
+        numero_cuenta:
+          type: string
+          example: "1234-567890-123-4"
+        periodo:
+          type: string
+          example: "2026-10"
+        lectura_anterior:
+          type: number
+          example: 120.5
+        lectura_actual:
+          type: number
+          example: 155.0
+
+paths:
+  /api/health:
+    get:
+      summary: Health Check del API
+      responses:
+        '200':
+          description: API en ejecución normal
+
+  /api/login:
+    post:
+      summary: Inicio de sesión y emisión de JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Autenticación exitosa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Campos requeridos faltantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Contraseña incorrecta
+        '404':
+          description: Cuenta no registrada
+        '500':
+          description: Error interno del servidor
+
+  /api/register:
+    post:
+      summary: Registro de nuevo usuario (Protegido con Rate Limiting)
+      responses:
+        '201':
+          description: Usuario creado exitosamente
+        '400':
+          description: Error de validación en los datos
+        '409':
+          description: Cuenta ya utilizada
+        '429':
+          description: Límite de peticiones excedido (Anti-Bruteforce)
+
+  /api/public/alerts:
+    get:
+      summary: Consulta pública de alertas activas (Sin autenticación, DTO seguro)
+      responses:
+        '200':
+          description: Lista de alertas visibles al público
+
+  /api/alerts/active:
+    get:
+      summary: Consulta de alertas activas para usuarios autenticados
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Alertas vigentes ordenadas por criticidad
+        '401':
+          description: No autenticado
+
+  /api/alerts:
+    post:
+      summary: Crear y publicar una alerta (Solo Administrador)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertInput'
+      responses:
+        '201':
+          description: Alerta creada exitosamente
+        '400':
+          description: Error en formato ISO 8601 o HH:mm
+        '401':
+          description: Token no provisto o inválido
+        '403':
+          description: Rol insuficiente (No es Administrador)
+
+  /api/alerts/{id}/deactivate:
+    patch:
+      summary: Desactivación lógica de alerta (Soft Delete)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Alerta desactivada
+        '404':
+          description: Alerta no encontrada
+
+  /api/incidents:
+    get:
+      summary: Consultar incidencias ordenadas por prioridad (BOLA/IDOR protegido)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - name: solo_pendientes
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Listado ordenado por criticidad (Admin ve todas, Usuario solo las suyas)
+    post:
+      summary: Reportar nueva incidencia con priorización automática
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentInput'
+      responses:
+        '201':
+          description: Incidencia creada y priorizada automáticamente (Crítica, Alta, Media, Baja)
+        '400':
+          description: Campos obligatorios vacíos
+
+  /api/incidents/{id}/status:
+    patch:
+      summary: Cambiar estado de incidencia con máquina de estados finita
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado:
+                  type: string
+                  enum: [Nueva, Pendiente, En proceso, Atendida, Resuelta, Cerrada]
+      responses:
+        '200':
+          description: Estado actualizado
+        '400':
+          description: Transición de estado inválida
+
+  /api/incidents/{id}/resolve:
+    patch:
+      summary: Registrar resolución de la incidencia y marcar como Resuelta (Transaccional, Solo Admin)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [solucion]
+              properties:
+                solucion:
+                  type: string
+                  minLength: 5
+                  maxLength: 2000
+                  example: "Se reemplazó la válvula de compuerta principal de 4 pulgadas y se purgó la tubería."
+      responses:
+        '200':
+          description: Incidencia resuelta exitosamente con datos de resolución adjuntos
+        '400':
+          description: Descripción de la solución vacía o con longitud inválida
+        '401':
+          description: Token no provisto o inválido
+        '403':
+          description: Rol insuficiente (No es Administrador)
+        '404':
+          description: Incidencia no encontrada
+        '409':
+          description: Conflicto, la incidencia ya se encuentra Resuelta o Cerrada
+
+  /api/receipts:
+    post:
+      summary: Generar recibo de agua potable (Transacción ACID, Solo Admin)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptInput'
+      responses:
+        '201':
+          description: Recibo generado y consumo calculado
+        '400':
+          description: Validación fallida (ej. lectura actual menor a la anterior)
+        '404':
+          description: Cuenta no existe
+        '409':
+          description: Conflicto, recibo ya generado para este período
+
+  /api/receipts/me:
+    get:
+      summary: Consultar historial de recibos del usuario autenticado
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Recibos asociados a la cuenta en sesión

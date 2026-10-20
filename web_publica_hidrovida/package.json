@@ -11,8 +11,11 @@
     "preview": "vite preview",
     "seed": "node server/seed.js",
     "seed:cuentas": "node server/seed-cuentas.js",
+    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js",
     "test:alerts": "node server/test_alerts.js",
-    "test:incidents": "node server/test_incidents.js"
+    "test:incidents": "node server/test_incidents.js",
+    "test:receipts": "node server/test_receipts.js",
+    "test:resolution": "node server/test_resolution.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

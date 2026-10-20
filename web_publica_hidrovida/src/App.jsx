@@ -14,7 +14,7 @@ import Recibos from './pages/Recibos';
 import Perfil from './pages/Perfil';
 import AdminLayout from './components/admin/AdminLayout';
 import AdminDashboard from './pages/AdminDashboard';
-import { alertas as initialAlertas } from './pages/Alertas';
+import { alertas as initialAlertas, getAlertIcon, getAlertColor } from './pages/Alertas';
 import './App.css';
 
 export const DataContext = createContext();
@@ -55,7 +55,14 @@ function App() {
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) {
-            setAlertsData(data);
+            const mapped = data.map((item) => ({
+              ...item,
+              id: item.id || item.id_alerta,
+              tipo: getAlertColor(item),
+              zona: item.zona || item.zona_afectada || 'General',
+              icono: getAlertIcon(item)
+            }));
+            setAlertsData(mapped);
           }
         }
       } catch (err) {
