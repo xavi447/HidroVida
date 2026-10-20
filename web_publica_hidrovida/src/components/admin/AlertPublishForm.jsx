@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import iconNotificacion from '../../assets/icon-notificacion.svg';
-import iconEnviar from '../../assets/Vector (1).svg'; // Usamos este como send
+import iconEnviar from '../../assets/Vector (1).svg';
 import './AlertPublishForm.css';
 
 const AlertPublishForm = ({ onPublish }) => {
@@ -23,7 +23,6 @@ const AlertPublishForm = ({ onPublish }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Limpiar error al cambiar
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: false }));
     }
@@ -55,17 +54,14 @@ const AlertPublishForm = ({ onPublish }) => {
     setSubmitMessage(null);
 
     try {
-      // Simular llamada al backend o pasarlo al padre
       if (onPublish) {
         await onPublish(formData);
       } else {
-        // Fallback simulation
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
       
       setSubmitMessage({ type: 'success', text: 'Alerta publicada exitosamente.' });
       
-      // Limpiar formulario excepto campos no sensibles si se desea, pero usualmente se limpia todo
       setFormData({
         tipoAlerta: '',
         zonaAfectada: '',

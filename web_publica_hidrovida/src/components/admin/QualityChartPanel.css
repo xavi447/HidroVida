@@ -48,7 +48,6 @@
   margin: 0;
 }
 
-/* Selector de rango estilo píldora/caja del mockup */
 .quality-panel-filter-wrapper {
   position: relative;
   display: inline-block;
@@ -90,7 +89,6 @@
   min-width: 0;
 }
 
-/* Custom Tooltip */
 .quality-chart-tooltip {
   background-color: #0f172a;
   color: #ffffff;

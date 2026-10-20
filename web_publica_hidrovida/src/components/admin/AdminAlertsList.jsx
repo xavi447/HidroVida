@@ -14,9 +14,24 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
     setAlertToDelete(alert);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (alertToDelete) {
-      const updatedAlerts = alertsData.filter(a => a.id !== alertToDelete.id);
+      const token = localStorage.getItem('token');
+      try {
+        const idToDeactivate = alertToDelete.id_alerta || alertToDelete.id;
+        if (token && idToDeactivate) {
+          await fetch(`/api/alerts/${idToDeactivate}/deactivate`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Error al desactivar alerta:', err.message);
+      }
+
+      const updatedAlerts = (alertsData || []).filter(a => a.id !== alertToDelete.id && a.id_alerta !== alertToDelete.id);
       setAlertsData(updatedAlerts);
       setAlertToDelete(null);
       if (onAlertDeleted) {
@@ -98,7 +113,6 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
       {alertToDelete && (
         <div className="delete-modal-overlay">
           <div className="delete-modal-content">

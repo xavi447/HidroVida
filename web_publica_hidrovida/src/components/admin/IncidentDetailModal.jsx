@@ -3,7 +3,6 @@ import iconUbicacion from '../../assets/Vector.svg';
 import iconContacto from '../../assets/icon-perfil.svg';
 
 const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
-  // Cierre mediante tecla Escape
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') onClose();
@@ -14,7 +13,6 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
 
   if (!incident) return null;
 
-  // Cierre al hacer clic en el backdrop
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -25,7 +23,6 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
     return 'inc-badge-blue';
   };
 
-  // Normalizar clase de estado
   const getStatusClass = (estado) => {
     if (!estado) return 'pendiente';
     return estado.toLowerCase().replace(' ', '-').replace('ó', 'o');

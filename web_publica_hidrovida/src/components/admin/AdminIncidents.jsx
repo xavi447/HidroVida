@@ -16,9 +16,7 @@ const AdminIncidents = () => {
   const fetchIncidents = () => {
     setIsLoading(true);
     setError(false);
-    // Simulando una llamada a API
     setTimeout(() => {
-      // Simular éxito (puedes cambiar esto para ver el error)
       setIncidents(mockIncidents);
       setIsLoading(false);
     }, 800);
@@ -28,7 +26,6 @@ const AdminIncidents = () => {
     fetchIncidents();
   }, []);
 
-  // Ordenar y filtrar incidencias (lógica de T-001)
   const sortedIncidents = useMemo(() => {
     let filtered = incidents;
     if (filterText) {
@@ -61,8 +58,6 @@ const AdminIncidents = () => {
     return `${day}/${month}/${year} ${strHours}:${minutes} ${ampm}`;
   };
 
-  // Asignamos colores según prioridad para cumplir CA-02 (visualmente más destacadas)
-  // Aunque en el mockup todas salen azules, aplicamos diferenciador jerárquico.
   const getPriorityClass = (prioridad) => {
     if (prioridad === 'ALTA') return 'inc-badge-red';
     if (prioridad === 'MEDIA') return 'inc-badge-yellow';

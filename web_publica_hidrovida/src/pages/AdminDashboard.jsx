@@ -45,7 +45,6 @@ const AdminDashboard = () => {
         <SystemActivityLog />
       </div>
 
-      {/* ── CONSOLA DE CONTROL DE ADMINISTRACIÓN ── */}
       <div style={{ width: '100%', maxWidth: '1040px', padding: '0 20px', boxSizing: 'border-box', marginTop: '30px' }}>
         <AdminControlConsole key={currentTab} initialTab={currentTab} />
       </div>
