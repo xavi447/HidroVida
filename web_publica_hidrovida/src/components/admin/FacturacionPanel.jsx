@@ -21,6 +21,7 @@ export default function FacturacionPanel() {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {
+          const data = await res.json();
           if (Array.isArray(data) && data.length > 0) {
             // Normalizar formato DTO recibido
             const mapped = data.map(r => ({
