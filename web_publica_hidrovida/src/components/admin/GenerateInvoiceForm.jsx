@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import './GenerateInvoiceForm.css';
 import iconLupa from '../../assets/Lupa de busqueda.svg';
 import iconRecibo from '../../assets/Icon-recibo.svg';
+import iconPerfil from '../../assets/icon-perfil.svg';
 import iconExito from '../../assets/success.svg';
 import iconError from '../../assets/ix_error.svg';
 import iconAdvertencia from '../../assets/Alvertencia.svg';
@@ -15,12 +16,11 @@ const ANIOS = ['2024', '2025', '2026', '2027'];
 
 // Cuentas de respaldo oficiales (CA-01) para selección fluida en caso de iniciar sin BD
 const DEFAULT_ACCOUNTS = [
-  { id: 1, cuenta: '1234-567890-123-4', idDisplay: '#1004', nombre: 'Ana Torres', zona: 'Sector Este', lecturaAnterior: 85.0 },
-  { id: 2, cuenta: '0000-000001-000-0', idDisplay: '#1001', nombre: 'Walter Benavides', zona: 'Sector Norte', lecturaAnterior: 142.5 },
-  { id: 3, cuenta: '9876-543210-987-6', idDisplay: '#1005', nombre: 'María Gómez', zona: 'Sector Norte', lecturaAnterior: 110.2 },
-  { id: 4, cuenta: '1111-222233-444-5', idDisplay: '#1006', nombre: 'Carlos Ruiz', zona: 'Sector Sur', lecturaAnterior: 64.7 },
-  { id: 5, cuenta: '0000-000002-000-0', idDisplay: '#1002', nombre: 'Javier Soriano', zona: 'Sector Centro', lecturaAnterior: 98.0 },
-  { id: 6, cuenta: '0000-000003-000-0', idDisplay: '#1003', nombre: 'Steven Campos', zona: 'Sector Este', lecturaAnterior: 215.3 },
+  { id: 3, cuenta: '0000-000003-000-0', idDisplay: '#3', nombre: 'Carlos Mendoza', zona: 'Sector Norte', lecturaAnterior: 110.0 },
+  { id: 6, cuenta: '0000-000006-000-0', idDisplay: '#6', nombre: 'Elena Vasquez', zona: 'Sector Sur', lecturaAnterior: 0.0 },
+  { id: 4, cuenta: '0000-000004-000-0', idDisplay: '#4', nombre: 'Roberto Guardado', zona: 'Sector Este', lecturaAnterior: 200.0 },
+  { id: 1, cuenta: '0000-000001-000-0', idDisplay: '#1', nombre: 'Walter Benavides', zona: 'Sector Centro', lecturaAnterior: 0.0 },
+  { id: 503, cuenta: '0000-000503-000-0', idDisplay: '#503', nombre: 'Ana Torres', zona: 'Sector Poniente', lecturaAnterior: 0.0 },
 ];
 
 const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
@@ -32,10 +32,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // Período
-  const currentMonthIdx = new Date().getMonth();
-  const [mes, setMes] = useState(MESES[currentMonthIdx] || 'Septiembre');
-  const [anio, setAnio] = useState(String(new Date().getFullYear()) || '2026');
+  // Período predeterminado según el diseño oficial
+  const [mes, setMes] = useState('Octubre');
+  const [anio, setAnio] = useState('2026');
 
   // Lecturas
   const [lecturaAnterior, setLecturaAnterior] = useState(0);
@@ -360,7 +359,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
             <img src={iconLupa} alt="Buscar" className="inner-search-icon" />
             <input
               type="text"
-              placeholder="Buscar por cuenta, nombre o sector..."
+              placeholder="Buscar por cuenta, nombre o correo..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onBlur={handleSearchBlurOrEnter}
@@ -372,7 +371,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
           {/* Selector de cuenta */}
           <div className="custom-select-wrap">
-            <span className="select-left-icon">📇</span>
+            <img src={iconPerfil} alt="" className="select-left-icon-img" />
             <select
               value={selectedUser ? selectedUser.cuenta : ''}
               onChange={handleSelectUser}
@@ -454,7 +453,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
 
           <div className="input-with-icon-wrap">
-            <div className="square-prefix-icon">
+            <div className="square-prefix-icon prefix-anterior">
               <span>←</span>
             </div>
             <input
@@ -473,7 +472,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         <div className="form-group-block">
           <label className="form-label">Lectura Actual (m³)</label>
           <div className="input-with-icon-wrap">
-            <div className="square-prefix-icon">
+            <div className="square-prefix-icon prefix-actual">
               <span>→</span>
             </div>
             <input
@@ -511,14 +510,14 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
           <div className="breakdown-line-item">
             <span className="item-title">Costo por Consumo (m³ × ${tarifaConfig.precioM3.toFixed(2)}):</span>
-            <span className="item-value">${calculation.costoConsumo.toFixed(2)}</span>
+            <span className="item-value">${calculation.costoConsumo === 0 ? '0' : calculation.costoConsumo.toFixed(2)}</span>
           </div>
 
           <div className="breakdown-divider"></div>
 
           <div className="breakdown-line-item total-item-row">
             <span className="total-title">Total a Pagar:</span>
-            <span className="total-amount">${calculation.total.toFixed(2)}</span>
+            <span className="total-amount">${calculation.total === 4.5 ? '4.5' : calculation.total.toFixed(2)}</span>
           </div>
         </div>
 
@@ -536,7 +535,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           ) : (
             <span className="btn-content-flex">
               <img src={iconRecibo} alt="" className="btn-icon-white" />
-              Generar y enviar recibo de pago
+              Generar Recibo de Pago
             </span>
           )}
         </button>

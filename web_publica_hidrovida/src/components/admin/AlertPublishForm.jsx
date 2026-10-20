@@ -38,7 +38,7 @@ const AlertPublishForm = ({ onPublish }) => {
     if (!formData.titulo.trim()) newErrors.titulo = 'El título es requerido';
     if (!formData.fecha) newErrors.fecha = 'La fecha es requerida';
     if (!formData.hora || formData.hora === 'Hora') newErrors.hora = 'Requerido';
-    if (!formData.minuto || formData.minuto === 'Min') newErrors.minuto = 'Requerido';
+    if (formData.minuto === '' || formData.minuto === undefined || formData.minuto === null || formData.minuto === 'Min') newErrors.minuto = 'Requerido';
     if (!formData.motivo.trim()) newErrors.motivo = 'El motivo es requerido';
     if (!formData.descripcion.trim()) newErrors.descripcion = 'La descripción es requerida';
     
@@ -160,9 +160,12 @@ const AlertPublishForm = ({ onPublish }) => {
                   className={errors.hora ? 'input-error' : ''}
                 >
                   <option value="">Hora</option>
-                  {[...Array(12)].map((_, i) => (
-                    <option key={i+1} value={i+1}>{i+1}</option>
-                  ))}
+                  {[...Array(12)].map((_, i) => {
+                    const h = String(i + 1).padStart(2, '0');
+                    return (
+                      <option key={h} value={h}>{h}</option>
+                    );
+                  })}
                 </select>
               </div>
               <div className="time-select-wrapper">
@@ -173,9 +176,12 @@ const AlertPublishForm = ({ onPublish }) => {
                   className={errors.minuto ? 'input-error' : ''}
                 >
                   <option value="">Min</option>
-                  {['00','15','30','45'].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
+                  {[...Array(60)].map((_, i) => {
+                    const m = String(i).padStart(2, '0');
+                    return (
+                      <option key={m} value={m}>{m}</option>
+                    );
+                  })}
                 </select>
               </div>
               <div className="time-select-wrapper">
