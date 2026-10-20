@@ -8,7 +8,6 @@ import iconAlertas from '../../assets/Alertas_Activas_Admindash.svg';
 import iconPerfil from '../../assets/icon-perfil.svg';
 import './Card.css';
 
-// Sub-componente ProgressBar
 export const ProgressBar = ({ percentage = 68, label = 'Nivel promedio de tanque' }) => {
   const safePercentage = Math.min(Math.max(percentage, 0), 100);
 
@@ -28,7 +27,6 @@ export const ProgressBar = ({ percentage = 68, label = 'Nivel promedio de tanque
   );
 };
 
-// Datos base para la silueta del mini-gráfico Sparkline
 const defaultSparklineData = [
   { fecha: '1', ph: 4.8 },
   { fecha: '2', ph: 6.4 },
@@ -42,7 +40,6 @@ const defaultSparklineData = [
   { fecha: '10', ph: 6.4 },
 ];
 
-// Sub-componente Sparkline
 export const Sparkline = ({ 
   data = defaultSparklineData,
   strokeColor = '#29BDB5' 
@@ -67,7 +64,6 @@ export const Sparkline = ({
   );
 };
 
-// Componente Genérico Card
 export const Card = ({
   title,
   value,
@@ -91,7 +87,6 @@ export const Card = ({
     }
   };
 
-  // Lógica condicional de CSS para pintar la tendencia (trend)
   const renderTrend = () => {
     if (!trend) return null;
 
@@ -165,7 +160,6 @@ export const Card = ({
   );
 };
 
-// Tarjeta 1: Estado General del Agua (Dinámica con DataContext phData)
 export const EstadoAguaCard = ({ ph, status }) => {
   const { phData } = useContext(DataContext) || {};
   const effectivePh = ph !== undefined 
@@ -173,7 +167,6 @@ export const EstadoAguaCard = ({ ph, status }) => {
     : (phData !== null && phData !== undefined ? Number(phData) : 7.50);
   const currentPhFormatted = effectivePh.toFixed(2);
 
-  // Determinar dinámicamente estado y color según el valor de pH
   let statusText = status;
   let statusColor = '#29BDB5';
 
@@ -190,7 +183,6 @@ export const EstadoAguaCard = ({ ph, status }) => {
     }
   }
 
-  // Sparkline dinámico que actualiza el último punto con el pH actual
   const sparklineData = useMemo(() => {
     const data = [...defaultSparklineData];
     data[data.length - 1] = { fecha: '10', ph: effectivePh };
@@ -211,11 +203,9 @@ export const EstadoAguaCard = ({ ph, status }) => {
   );
 };
 
-// Tarjeta 2: Estaciones Activas (Dinámica sincronizada con tankLevel de App.jsx)
 export const EstacionesActivasCard = ({ stationsActive = 24, totalStations = 28, percentage }) => {
   const { tankLevel } = useContext(DataContext) || {};
 
-  // Nivel dinámico sincronizado con DataContext / App.jsx (fallback a 68 si no está definido)
   const currentTankLevel = percentage !== undefined 
     ? percentage 
     : (tankLevel !== null && tankLevel !== undefined ? tankLevel : 68);
@@ -233,12 +223,10 @@ export const EstacionesActivasCard = ({ stationsActive = 24, totalStations = 28,
   );
 };
 
-// Tarjeta 3: Alertas Activas (Dinámica sincronizada con DataContext / Alertas.jsx)
 export const AlertasActivasCard = ({ count, alerts }) => {
   const { alertsData } = useContext(DataContext) || {};
   const currentList = alerts || alertsData || [];
 
-  // Contar dinámicamente las alertas que requieren atención (rojas y amarillas)
   const activeCount = count !== undefined 
     ? count 
     : currentList.filter(a => a.severity === 'ALTA' || a.tipo === 'red' || a.severity === 'MEDIA' || a.tipo === 'yellow').length;
@@ -258,7 +246,6 @@ export const AlertasActivasCard = ({ count, alerts }) => {
   );
 };
 
-// Tarjeta 4: Usuarios Registrados (Demostración de lógica condicional trend)
 export const UsuariosRegistradosCard = ({ trend = '+12%', isPositive = true, value = '1,248' }) => {
   return (
     <Card

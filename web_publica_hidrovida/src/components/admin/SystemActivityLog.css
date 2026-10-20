@@ -14,7 +14,6 @@
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
 }
 
-/* Header */
 .activity-card-header {
   display: flex;
   justify-content: space-between;
@@ -44,7 +43,6 @@
   font-weight: 500;
 }
 
-/* Botón Actualizar */
 .btn-activity-refresh {
   background-color: #ffffff;
   border: 1.5px solid #cbd5e1;
@@ -92,7 +90,6 @@
   }
 }
 
-/* Contenedor con altura fija y scroll vertical encapsulado */
 .activity-scroll-container {
   height: 380px;
   max-height: 400px;
@@ -102,7 +99,6 @@
   box-sizing: border-box;
 }
 
-/* Scrollbar estilizada */
 .activity-scroll-container::-webkit-scrollbar {
   width: 9px;
 }
@@ -122,7 +118,6 @@
   background: #94a3b8;
 }
 
-/* Estructura semántica de lista (ul / li) */
 .activity-timeline-list {
   list-style: none;
   margin: 0;
@@ -143,7 +138,6 @@
   padding-bottom: 8px;
 }
 
-/* Columna del nodo conector */
 .activity-timeline-node-col {
   display: flex;
   flex-direction: column;
@@ -211,7 +205,6 @@
   height: 20px;
 }
 
-/* Hilo conector neutral continuo entre nodos */
 .activity-connector-line {
   position: absolute;
   top: 21px;
@@ -227,7 +220,6 @@
   display: none;
 }
 
-/* Columna de Contenido */
 .activity-timeline-content-col {
   flex: 1;
   display: flex;
@@ -255,7 +247,6 @@
   white-space: normal;
 }
 
-/* Columna de Tiempo */
 .activity-timeline-time-col {
   flex-shrink: 0;
   padding-top: 8px;
@@ -270,7 +261,6 @@
   white-space: nowrap;
 }
 
-/* Adaptabilidad para pantallas más pequeñas */
 @media (max-width: 640px) {
   .system-activity-card {
     padding: 20px 16px;

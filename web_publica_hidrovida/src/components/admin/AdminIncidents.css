@@ -27,7 +27,7 @@
 .inc-title-icon {
   width: 22px;
   height: 22px;
-  filter: brightness(0) saturate(100%) invert(34%) sepia(85%) saturate(1542%) hue-rotate(195deg) brightness(98%) contrast(92%); /* Approximating the blue color from mockup */
+  filter: brightness(0) saturate(100%) invert(34%) sepia(85%) saturate(1542%) hue-rotate(195deg) brightness(98%) contrast(92%);
 }
 
 .admin-inc-search {
@@ -185,10 +185,9 @@
 .resolve-icon {
   width: 14px;
   height: 14px;
-  filter: invert(41%) sepia(93%) saturate(1450%) hue-rotate(330deg) brightness(98%) contrast(106%); /* Red filter */
+  filter: invert(41%) sepia(93%) saturate(1450%) hue-rotate(330deg) brightness(98%) contrast(106%);
 }
 
-/* Modal Styles */
 .inc-modal-backdrop {
   position: fixed;
   top: 0;

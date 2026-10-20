@@ -15,9 +15,7 @@ const IssuedInvoicesList = ({
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Filtrado cronológico y reactivo de recibos emitidos (CA-05, T-003)
   const filteredInvoices = useMemo(() => {
-    // Asegurar orden cronológico descendente (los más recientes primero)
     const sorted = [...invoices].sort((a, b) => {
       const dateA = a.fecha_emision ? new Date(a.fecha_emision).getTime() : (b.id || 0);
       const dateB = b.fecha_emision ? new Date(b.fecha_emision).getTime() : (a.id || 0);
@@ -38,7 +36,6 @@ const IssuedInvoicesList = ({
     );
   }, [invoices, searchTerm]);
 
-  // Manejador del estado visual del badge ("Emitido", "Pendiente de pago", "Pagado", etc.)
   const getStatusBadge = (estado) => {
     const raw = String(estado || 'Emitido').toLowerCase();
     if (raw.includes('pagado')) {
@@ -109,44 +106,36 @@ const IssuedInvoicesList = ({
 
                   return (
                     <tr key={inv.id || inv.id_recibo || index}>
-                      {/* Número de cuenta */}
                       <td className="td-account-id font-bold">
                         {accountDisplay}
                       </td>
 
-                      {/* Nombre del usuario */}
                       <td className="td-user-name" title={userName}>
                         {userName}
                       </td>
 
-                      {/* Período facturado */}
                       <td>
                         <span className="td-period-pill">
                           {inv.periodo}
                         </span>
                       </td>
 
-                      {/* Lecturas */}
                       <td className="td-readings">
                         {readings}
                       </td>
 
-                      {/* Consumo en m³ */}
                       <td className="td-consumption">
                         {fmt(inv.consumo)} m³
                       </td>
 
-                      {/* Monto total */}
                       <td className="td-total-price">
                         ${fmt(inv.total)}
                       </td>
 
-                      {/* Distintivo visual de estado */}
                       <td>
                         {getStatusBadge(inv.estado)}
                       </td>
 
-                      {/* Acciones */}
                       <td>
                         <div className="td-actions-wrap">
                           <button

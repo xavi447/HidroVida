@@ -144,7 +144,6 @@
   transform: scale(1.05);
 }
 
-/* Modal Styles */
 .delete-modal-overlay {
   position: fixed;
   top: 0;

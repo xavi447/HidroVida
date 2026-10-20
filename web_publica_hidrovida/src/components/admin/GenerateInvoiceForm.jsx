@@ -67,7 +67,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
             });
           }
         }
-      } catch (_) {}
+      } catch (_) { }
     };
     fetchTarifa();
   }, []);
@@ -76,7 +76,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   const filteredUsers = useMemo(() => {
     if (!searchTerm.trim()) return availableAccounts;
     const term = searchTerm.toLowerCase();
-    return availableAccounts.filter(u => 
+    return availableAccounts.filter(u =>
       u.cuenta.toLowerCase().includes(term) ||
       (u.nombre && u.nombre.toLowerCase().includes(term))
     );
@@ -354,7 +354,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         {/* 1. SELECCIONAR USUARIO (CA-01) */}
         <div className="form-group-block">
           <label className="form-label">Seleccionar Usuario (Número de Cuenta)</label>
-          
+
           {/* Barra de búsqueda para filtrar la lista o ingresar cuenta directamente */}
           <div className="search-filter-input-wrap">
             <img src={iconLupa} alt="Buscar" className="inner-search-icon" />
@@ -498,7 +498,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         {/* 5. DESGLOSE DEL RECIBO (CA-02) */}
         <div className="breakdown-card-box">
           <h4 className="breakdown-heading">DESGLOSE DEL RECIBO</h4>
-          
+
           <div className="breakdown-line-item">
             <span className="item-title">Consumo del Mes:</span>
             <span className="item-value font-bold">{calculation.consumo} m³</span>
@@ -542,12 +542,11 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         </button>
       </form>
 
-      {/* ── MODAL / PANTALLA DE CONFIRMACIÓN EXITOSA (CA-04, CA-07) ── */}
       {showSuccessModal && (
         <div className="gen-inv-modal-backdrop" onClick={closeSuccessModal}>
           <div className="gen-inv-modal-box" onClick={(e) => e.stopPropagation()}>
             <button className="gen-inv-modal-close" onClick={closeSuccessModal}>&times;</button>
-            
+
             <div className="modal-success-icon-wrap">
               <img src={iconExito} alt="Éxito" className="modal-success-svg" />
             </div>

@@ -18,15 +18,57 @@ const AdminAlertas = () => {
   };
 
   const handlePublish = async (formData) => {
-    // Simulando el guardado asíncrono hacia el backend
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Convertir la fecha al formato que usa la lista de visualización
+    let hourNum = parseInt(formData.hora, 10);
+    if (formData.ampm === 'PM' && hourNum < 12) hourNum += 12;
+    if (formData.ampm === 'AM' && hourNum === 12) hourNum = 0;
+    const horaHHmm = `${String(hourNum).padStart(2, '0')}:${formData.minuto}`;
+    const fechaISO = formData.fecha || new Date().toISOString().split('T')[0];
+
+    const tipoMap = {
+      'ROJO': 'red',
+      'AMARILLO': 'yellow',
+      'AZUL': 'blue',
+      'VERDE': 'green'
+    };
+    const tipoCode = tipoMap[formData.tipoAlerta] || formData.tipoAlerta?.toLowerCase() || 'blue';
+
+    const payload = {
+      tipo_alerta: tipoCode,
+      zona_afectada: formData.zonaAfectada,
+      titulo: formData.titulo,
+      fecha_evento: fechaISO,
+      hora_inicio: horaHHmm,
+      motivo: formData.motivo,
+      descripcion: formData.descripcion,
+      visible_publico: true
+    };
+
+    const token = localStorage.getItem('token');
+    let publishedAlert = null;
+    try {
+      if (token) {
+        const resp = await fetch('/api/alerts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (resp.ok) {
+          const resData = await resp.json();
+          publishedAlert = resData.alert;
+        }
+      }
+    } catch (err) {
+      console.warn('API /api/alerts:', err.message);
+    }
+
     const fechaFormat = `${formData.fecha} | ${formData.hora}:${formData.minuto} ${formData.ampm}`;
-    
-    const newAlert = {
+    const newAlert = publishedAlert || {
       id: Date.now(),
-      tipo: formData.tipoAlerta.toLowerCase(),
+      id_alerta: Date.now(),
+      tipo: tipoCode,
       severity: formData.tipoAlerta,
       titulo: formData.titulo,
       zona: formData.zonaAfectada,
@@ -34,8 +76,7 @@ const AdminAlertas = () => {
       motivo: formData.motivo,
       descripcion: formData.descripcion
     };
-    
-    // Insertamos la nueva alerta al principio de la lista global
+
     setAlertsData([newAlert, ...(alertsData || [])]);
     showToast('Alerta publicada con éxito');
   };

@@ -23,7 +23,6 @@ const AdminNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  // En un entorno real, leeríamos esto del contexto de autenticación
   const adminName = "Usuario/A"; 
   const adminRole = "Administrador";
 
@@ -47,7 +46,6 @@ const AdminNavbar = () => {
   }, [mobileMenuOpen]);
 
   const handleLogout = () => {
-    // T-002: limpiar el almacenamiento local y redirigir a /login
     localStorage.clear();
     setMobileMenuOpen(false);
     navigate('/Login');
