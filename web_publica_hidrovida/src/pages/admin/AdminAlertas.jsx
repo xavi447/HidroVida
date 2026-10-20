@@ -3,6 +3,7 @@ import AlertPublishForm from '../../components/admin/AlertPublishForm';
 import AdminAlertsList from '../../components/admin/AdminAlertsList';
 import '../../components/admin/AdminAlerts.css';
 import { DataContext } from '../../App';
+import { getAlertIcon } from '../Alertas';
 import iconExito from '../../assets/success.svg';
 import iconEliminar from '../../assets/ix_error.svg';
 
@@ -65,16 +66,21 @@ const AdminAlertas = () => {
     }
 
     const fechaFormat = `${formData.fecha} | ${formData.hora}:${formData.minuto} ${formData.ampm}`;
-    const newAlert = publishedAlert || {
+    const rawAlertObj = publishedAlert || {
       id: Date.now(),
       id_alerta: Date.now(),
       tipo: tipoCode,
       severity: formData.tipoAlerta,
       titulo: formData.titulo,
       zona: formData.zonaAfectada,
+      zona_afectada: formData.zonaAfectada,
       fecha: fechaFormat,
       motivo: formData.motivo,
       descripcion: formData.descripcion
+    };
+    const newAlert = {
+      ...rawAlertObj,
+      icono: rawAlertObj.icono || getAlertIcon(rawAlertObj)
     };
 
     setAlertsData([newAlert, ...(alertsData || [])]);
