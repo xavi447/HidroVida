@@ -91,6 +91,20 @@
   margin-top: 2px;
 }
 
+.required-asterisk {
+  color: #111827;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-left: 3px;
+  display: inline-block;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.required-asterisk.error {
+  color: #ef4444;
+}
+
 .time-picker {
   display: flex;
   gap: 0.4rem;
