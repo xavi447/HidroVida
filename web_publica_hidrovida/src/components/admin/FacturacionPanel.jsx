@@ -22,12 +22,12 @@ export default function FacturacionPanel() {
         });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data)) {
+          if (Array.isArray(data) && data.length > 0) {
             // Normalizar formato DTO recibido
             const mapped = data.map(r => ({
               id: r.id_recibo || r.id,
               id_recibo: r.id_recibo,
-              cuenta: r.numero_cuenta,
+              cuenta: r.cuenta_id ? `#${r.cuenta_id}` : (r.numero_cuenta ? `#${r.numero_cuenta.slice(-4)}` : `#${r.id}`),
               numero_cuenta: r.numero_cuenta,
               idDisplay: r.cuenta_id ? `#${r.cuenta_id}` : (r.numero_cuenta ? `#${r.numero_cuenta.slice(-4)}` : `#${r.id}`),
               titular: r.titular || r.nombre || 'Usuario Registrado',
