@@ -10,7 +10,7 @@ import {
 import { pool } from '../../server/db.js';
 
 /**
- * T-001 / T-002: Registrar una nueva incidencia
+ * Registrar una nueva incidencia
  * POST /api/incidents
  */
 export const createIncident = async (req, res) => {
@@ -24,7 +24,7 @@ export const createIncident = async (req, res) => {
       });
     }
 
-    // T-002: Priorización automática ejecutada al registrar
+    // Priorización automática ejecutada al registrar
     const priorityResult = await calculatePriority(cleanData);
 
     const usuario_id = req.user?.id || null;
@@ -53,7 +53,7 @@ export const createIncident = async (req, res) => {
 };
 
 /**
- * T-003 / T-004 / T-005: Listar incidencias con ordenamiento por prioridad y filtros
+ * Listar incidencias con ordenamiento por prioridad y filtros
  * GET /api/incidents
  */
 export const getIncidents = async (req, res) => {
@@ -61,10 +61,10 @@ export const getIncidents = async (req, res) => {
     const isAdmin = String(req.user?.rol || '').toLowerCase() === 'administrador';
     const { estado, status, solo_pendientes, pendientes_atencion } = req.query;
 
-    // T-005: El usuario regular solo puede consultar sus propias incidencias
+    // El usuario regular solo puede consultar sus propias incidencias
     const filterUserId = isAdmin ? null : req.user?.id;
 
-    // T-004: Excluir Resuelta, Atendida y Cerrada si se solicita solo pendientes
+    // Excluir Resuelta, Atendida y Cerrada si se solicita solo pendientes
     const soloPendientesFlag = solo_pendientes === 'true' || pendientes_atencion === 'true';
 
     const estadoParam = estado || status;
@@ -89,7 +89,7 @@ export const getIncidents = async (req, res) => {
 };
 
 /**
- * T-003 / T-005: Detalle de incidencia por ID manteniendo inmutabilidad de datos
+ * Detalle de incidencia por ID manteniendo inmutabilidad de datos
  * GET /api/incidents/:id
  */
 export const getIncidentById = async (req, res) => {
@@ -106,7 +106,7 @@ export const getIncidentById = async (req, res) => {
 
     const isAdmin = String(req.user?.rol || '').toLowerCase() === 'administrador';
     
-    // T-005: Verificación de propietario
+    // Verificación de propietario
     if (!isAdmin && incident.usuario_id && incident.usuario_id !== req.user?.id) {
       return res.status(403).json({
         code: 'FORBIDDEN',
@@ -125,7 +125,7 @@ export const getIncidentById = async (req, res) => {
 };
 
 /**
- * T-003: Reasignar prioridad de la incidencia (solo admin)
+ * Reasignar prioridad de la incidencia (solo admin)
  * PATCH /api/incidents/:id/priority
  */
 export const updateIncidentPriority = async (req, res) => {
@@ -165,7 +165,7 @@ export const updateIncidentPriority = async (req, res) => {
 };
 
 /**
- * T-004: Gestión de estados de la incidencia con validación de transiciones (solo admin)
+ * Gestión de estados de la incidencia con validación de transiciones (solo admin)
  * PATCH /api/incidents/:id/status
  */
 export const updateIncidentStatus = async (req, res) => {
@@ -181,7 +181,7 @@ export const updateIncidentStatus = async (req, res) => {
       });
     }
 
-    // T-004: Validar transición de estado
+    // Validar transición de estado
     const transitionValidation = validateStatusTransition(existing.estado, nuevoEstado);
     if (!transitionValidation.isValid) {
       return res.status(400).json({
@@ -208,14 +208,14 @@ export const updateIncidentStatus = async (req, res) => {
 };
 
 /**
- * HU-006 (T-002 / T-003 / T-005): Registrar solución y actualizar estado a 'Resuelta' transaccionalmente
+ * Registrar solución y actualizar estado a 'Resuelta' transaccionalmente
  * PATCH /api/incidents/:id/resolve
  */
 export const resolveIncident = async (req, res) => {
   const { id } = req.params;
 
   try {
-    // 1. T-002: Validar descripción de la solución obligatoria y longitud máxima
+    // 1. Validar descripción de la solución obligatoria y longitud máxima
     const { isValid, errors, cleanData } = validateResolveIncidentInput(req.body);
     if (!isValid) {
       return res.status(400).json({
@@ -225,7 +225,7 @@ export const resolveIncident = async (req, res) => {
       });
     }
 
-    // 2. T-002: Validar existencia de la incidencia (404)
+    // 2. Validar existencia de la incidencia (404)
     const existing = await IncidentModel.findById(id);
     if (!existing) {
       return res.status(404).json({
@@ -234,7 +234,7 @@ export const resolveIncident = async (req, res) => {
       });
     }
 
-    // 3. T-002: Validar que el estado permita resolverla y rechazar con 409 si ya está Resuelta o Cerrada
+    // 3. Validar que el estado permita resolverla y rechazar con 409 si ya está Resuelta o Cerrada
     const resolveValidation = canResolveIncident(existing.estado);
     if (!resolveValidation.canResolve) {
       return res.status(409).json({
@@ -244,7 +244,7 @@ export const resolveIncident = async (req, res) => {
       });
     }
 
-    // 4. T-003: Registrar la solución y actualizar el estado de forma transaccional
+    // 4. Registrar la solución y actualizar el estado de forma transaccional
     const resuelto_por = req.user?.id || null;
     let client = null;
 
@@ -261,7 +261,7 @@ export const resolveIncident = async (req, res) => {
         await client.query('BEGIN');
         const txExecutor = (sql, params) => client.query(sql, params);
 
-        // Guardar solución sin alterar los datos originales del reporte (T-003)
+        // Guardar solución sin alterar los datos originales del reporte
         const updated = await IncidentModel.resolve(
           id,
           {

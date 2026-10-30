@@ -1,7 +1,7 @@
 import { query } from '../../server/db.js';
 
 /**
- * Catálogos oficiales para HU-003: Recepción y priorización de incidencias
+ * Catálogos oficiales para recepción y priorización de incidencias
  */
 export const INCIDENT_PRIORITIES = Object.freeze({
   CRITICA: 'Crítica',
@@ -26,7 +26,7 @@ export const INCIDENT_STATUSES = Object.freeze({
   CERRADA: 'Cerrada'
 });
 
-// Transiciones válidas del ciclo de vida (T-004 y HU-006)
+// Transiciones válidas del ciclo de vida
 export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
   'Nueva': ['Pendiente', 'Resuelta'],
   'Pendiente': ['En proceso', 'Resuelta'],
@@ -75,7 +75,7 @@ export const formatIncidentDTO = (row) => ({
 });
 
 /**
- * T-001: Inicialización y migración de la tabla 'incidencias' en PostgreSQL
+ * Inicialización y migración de la tabla 'incidencias' en PostgreSQL
  */
 export const initIncidentTable = async (dbQuery = query) => {
   const sql = `
@@ -92,7 +92,7 @@ export const initIncidentTable = async (dbQuery = query) => {
       factores_priorizacion JSONB NULL
     );
 
-    -- Índices requeridos por T-001 para acelerar búsquedas y ordenamientos
+    -- Índices para acelerar búsquedas y ordenamientos
     CREATE INDEX IF NOT EXISTS idx_incidencias_prioridad ON incidencias(prioridad_peso, prioridad);
     CREATE INDEX IF NOT EXISTS idx_incidencias_estado ON incidencias(estado);
     CREATE INDEX IF NOT EXISTS idx_incidencias_usuario ON incidencias(usuario_id);
@@ -111,7 +111,7 @@ export const initIncidentTable = async (dbQuery = query) => {
  */
 export const IncidentModel = {
   /**
-   * T-001: Crear una nueva incidencia con estado inicial 'Nueva'
+   * Crear una nueva incidencia con estado inicial 'Nueva'
    */
   async create({ tipo, descripcion, zona_afectada, usuario_id, prioridad, prioridad_peso, factores_priorizacion }, dbQuery = query) {
     const estado = INCIDENT_STATUSES.NUEVA;
@@ -153,7 +153,7 @@ export const IncidentModel = {
   },
 
   /**
-   * T-003 / T-004: Obtener lista de incidencias ordenada por prioridad_peso ASC y fecha_hora_reporte DESC
+   * Obtener lista de incidencias ordenada por prioridad_peso ASC y fecha_hora_reporte DESC
    */
   async findAll({ estado, status, solo_pendientes, usuario_id } = {}, dbQuery = query) {
     const estadoFiltro = estado || status;
@@ -171,7 +171,7 @@ export const IncidentModel = {
         conditions.push(`i.estado = $${idx++}`);
         params.push(estadoFiltro);
       } else if (solo_pendientes) {
-        // T-004: Excluir Resuelta, Atendida y Cerrada del listado de pendientes
+        // Excluir Resuelta, Atendida y Cerrada del listado de pendientes
         conditions.push(`i.estado NOT IN ('Resuelta', 'Atendida', 'Cerrada')`);
       }
 
@@ -221,7 +221,7 @@ export const IncidentModel = {
   },
 
   /**
-   * T-003: Obtener detalle de una incidencia por ID manteniendo inmutables los datos
+   * Obtener detalle de una incidencia por ID manteniendo inmutables los datos
    */
   async findById(id_incidencia, dbQuery = query) {
     try {
@@ -248,7 +248,7 @@ export const IncidentModel = {
   },
 
   /**
-   * T-003: Reasignar prioridad de la incidencia
+   * Reasignar prioridad de la incidencia
    */
   async updatePriority(id_incidencia, nuevaPrioridad, dbQuery = query) {
     const peso = INCIDENT_PRIORITY_WEIGHTS[nuevaPrioridad];
@@ -280,7 +280,7 @@ export const IncidentModel = {
   },
 
   /**
-   * T-004: Actualizar el estado de la incidencia validando transición
+   * Actualizar el estado de la incidencia validando transición
    */
   async updateStatus(id_incidencia, nuevoEstado, dbQuery = query) {
     try {
@@ -306,7 +306,7 @@ export const IncidentModel = {
   },
 
   /**
-   * HU-006 (T-003): Registrar la solución y actualizar el estado a 'Resuelta' de forma transaccional
+   * Registrar la solución y actualizar el estado a 'Resuelta' de forma transaccional
    */
   async resolve(id_incidencia, { solucion, resuelto_por }, dbExecutor = query) {
     try {
@@ -363,7 +363,7 @@ export const IncidentModel = {
   },
 
   /**
-   * T-002: Contar reportes similares en la misma zona en las últimas 24 horas
+   * Contar reportes similares en la misma zona en las últimas 24 horas
    */
   async countSimilarReports({ tipo, zona_afectada }, dbQuery = query) {
     try {

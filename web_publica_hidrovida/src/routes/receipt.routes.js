@@ -1,36 +1,33 @@
 /**
- * T-004 / T-005 / T-006: Rutas de recibos (receipt.routes.js)
- * Aplica JWT y requireRole según cada endpoint.
+ * Rutas de recibos (receipt.routes.js)
+ * Aplica autenticación JWT y control de roles según cada endpoint.
  */
 import express from 'express';
 import {
   generateReceipt,
   getMyReceipts,
   getAllReceipts,
-  getTarifas
+  getTarifas,
+  getBillableUsers
 } from '../controllers/receipt.controller.js';
 import { authenticateJWT, requireRole } from '../middlewares/auth.js';
 import { validateReceipt } from '../validators/receipt.validator.js';
 
 const router = express.Router();
 
-/**
- * ─────────────────────────────────────────────
- * T-006: Seguridad aplicada en cada ruta
- * ─────────────────────────────────────────────
- */
-
-// T-005: GET /api/receipts/me — Recibos del usuario autenticado (propiedad validada en controller)
+// GET /api/receipts/me — Recibos del usuario autenticado
 router.get('/me', authenticateJWT, getMyReceipts);
 
-// T-005: GET /api/receipts/tarifas — Listado de tarifas (solo admin)
+// GET /api/receipts/tarifas — Listado de tarifas (solo admin)
 router.get('/tarifas', authenticateJWT, requireRole('admin'), getTarifas);
 
-// T-005: GET /api/receipts — Todos los recibos (solo admin)
+// GET /api/receipts/users — Listado de usuarios para facturación (solo rol Usuario, excluye administradores)
+router.get('/users', authenticateJWT, requireRole('admin'), getBillableUsers);
+
+// GET /api/receipts — Todos los recibos (solo admin)
 router.get('/', authenticateJWT, requireRole('admin'), getAllReceipts);
 
-// T-004: POST /api/receipts — Generar recibo (solo admin)
-//        validateReceipt también verifica la existencia de la cuenta (T-002)
+// POST /api/receipts — Generar recibo de consumo (solo admin)
 router.post(
   '/',
   authenticateJWT,

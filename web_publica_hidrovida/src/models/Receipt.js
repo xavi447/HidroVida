@@ -10,7 +10,7 @@ export const RECEIPT_STATES = Object.freeze({
 
 /**
  * Inicializa la tabla de tarifas (configurable, no hardcoded) y la tabla de recibos.
- * T-001: modelo + migración con todas las columnas requeridas,
+ * Crea el modelo y migración con todas las columnas requeridas,
  * UNIQUE(cuenta_id, periodo) y FK a cuentas.
  */
 export const initReceiptTable = async (dbQuery = query) => {
@@ -45,7 +45,7 @@ export const initReceiptTable = async (dbQuery = query) => {
       fecha_emision    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       id_tarifa        INT REFERENCES tarifas(id_tarifa) ON DELETE RESTRICT,
 
-      -- T-001: sin recibos duplicados por cuenta y periodo
+      -- Evitar recibos duplicados por cuenta y periodo
       CONSTRAINT uq_recibo_cuenta_periodo UNIQUE (cuenta_id, periodo)
     );
 
@@ -94,7 +94,7 @@ export const formatReceiptDTO = (row) => {
 
 export const ReceiptModel = {
   /**
-   * T-001 / T-004: Crea un recibo dentro de una transacción.
+   * Crea un recibo dentro de una transacción.
    * Devuelve el recibo creado o lanza error si ya existe (UNIQUE).
    */
   async create(
@@ -118,7 +118,7 @@ export const ReceiptModel = {
   },
 
   /**
-   * T-005: Recibos de una cuenta específica (usuario autenticado)
+   * Recibos de una cuenta específica (usuario autenticado)
    */
   async findByAccount(cuenta_id, executor = query) {
     const sql = `
@@ -133,7 +133,7 @@ export const ReceiptModel = {
   },
 
   /**
-   * T-005: Todos los recibos (panel administrador)
+   * Todos los recibos (panel administrador)
    */
   async findAll(executor = query) {
     const sql = `
@@ -175,7 +175,7 @@ export const ReceiptModel = {
   },
 
   /**
-   * T-005: Última lectura registrada de una cuenta (para prellenar lectura_anterior)
+   * Última lectura registrada de una cuenta (para prellenar lectura_anterior)
    */
   async getLastReading(numero_cuenta, executor = query) {
     const sql = `
@@ -208,7 +208,7 @@ export const ReceiptModel = {
 
 export const TarifaModel = {
   /**
-   * T-003: Obtiene la tarifa activa más reciente (configurable)
+   * Obtiene la tarifa activa más reciente (configurable)
    */
   async getActive(executor = query) {
     const sql = `

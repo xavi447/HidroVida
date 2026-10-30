@@ -15,7 +15,7 @@ const invalidateAlertsCache = () => {
 };
 
 /**
- * T-002: Endpoint de publicación de alertas
+ * Endpoint de publicación de alertas
  * POST /api/alerts
  * Requiere autenticación y rol de administrador.
  */
@@ -67,7 +67,7 @@ export const createAlert = async (req, res) => {
 };
 
 /**
- * T-004: Endpoint de consulta para pantalla de usuario autenticado
+ * Endpoint de consulta para pantalla de usuario autenticado
  * GET /api/alerts/active
  * Filtra por estado 'activa', ordena por nivel/fecha y devuelve tipo, título, zona, fecha, hora y motivo.
  * Si no existen alertas vigentes, devuelve una lista vacía [].
@@ -101,7 +101,7 @@ export const getActiveAlerts = async (req, res) => {
 };
 
 /**
- * T-004: Endpoint de consulta para pantalla pública (sin autenticación)
+ * Endpoint de consulta para pantalla pública (sin autenticación)
  * GET /api/public/alerts
  * Filtra por visible_publico = true y estado 'activa', usando un DTO reducido sin campos administrativos.
  */
@@ -178,7 +178,7 @@ export const getAlertById = async (req, res) => {
 };
 
 /**
- * T-005: Desactivación de alertas (Soft delete)
+ * Desactivación de alertas (Soft delete)
  * PATCH /api/alerts/:id/deactivate
  * Cambia el estado a 'inactiva' y garantiza que no aparezca en consultas activas ni públicas.
  */

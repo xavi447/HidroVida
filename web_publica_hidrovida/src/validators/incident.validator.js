@@ -107,7 +107,7 @@ export const validateStatusTransition = (estadoActual, nuevoEstado) => {
 };
 
 /**
- * HU-006 (T-002): Valida los datos para resolver una incidencia (PATCH /api/incidents/:id/resolve)
+ * Valida los datos para resolver una incidencia (PATCH /api/incidents/:id/resolve)
  */
 export const validateResolveIncidentInput = (data) => {
   const errors = [];
@@ -138,7 +138,7 @@ export const validateResolveIncidentInput = (data) => {
 };
 
 /**
- * HU-006 (T-002): Valida que el estado actual permita resolver la incidencia
+ * Valida que el estado actual permita resolver la incidencia
  * Rechaza con 409 si ya está Resuelta o Cerrada.
  */
 export const canResolveIncident = (estadoActual) => {

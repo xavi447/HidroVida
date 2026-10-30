@@ -25,8 +25,8 @@ const userToken = jwt.sign(
 
 async function runTests() {
   console.log('🧪 ========================================================');
-  console.log('🧪 HU-004: MÓDULO DE FACTURACIÓN Y RECIBOS');
-  console.log('🧪 BATERÍA DE PRUEBAS UNITARIAS Y REGLAS DE NEGOCIO');
+  console.log('🧪 PRUEBAS: MÓDULO DE FACTURACIÓN Y RECIBOS');
+  console.log('🧪 PRUEBAS UNITARIAS Y REGLAS DE NEGOCIO');
   console.log('🧪 ========================================================\n');
 
   let passed = 0;

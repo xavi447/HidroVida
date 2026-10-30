@@ -1,5 +1,5 @@
 /**
- * T-002 / T-003: Servicio de cálculo de recibos (billing.service.js)
+ * Servicio de cálculo de recibos (billing.service.js)
  * Usa NUMERIC como string para evitar errores de redondeo con float.
  * Obtiene la tarifa activa de la BD (no está hardcoded).
  */
@@ -14,7 +14,7 @@ export const toDecimal = (value) =>
   (Math.round(Number(value) * 100) / 100).toFixed(2);
 
 /**
- * T-003: Calcula los valores del recibo a partir de las lecturas y la tarifa vigente.
+ * Calcula los valores del recibo a partir de las lecturas y la tarifa vigente.
  *
  * @param {object} params
  * @param {number|string} params.lectura_anterior  Lectura anterior del medidor

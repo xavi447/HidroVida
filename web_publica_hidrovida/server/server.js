@@ -92,17 +92,17 @@ app.use(express.json());
 // Montar rutas del módulo de Autenticación y Validación de Cuentas
 app.use('/api/auth', authRoutes);
 
-// Montar rutas del módulo de Alertas (T-001 a T-005)
+// Montar rutas del módulo de Alertas
 app.use('/api/alerts', alertRoutes);
 app.use('/api/public/alerts', publicAlertRoutes);
 
-// HU-003: Módulo de Recibos y Facturación
+// Módulo de Recibos y Facturación
 app.use('/api/receipts', receiptRoutes);
 
-// HU-003: Módulo de Recepción y Priorización de Incidencias (T-001 a T-005)
+// Módulo de Recepción y Priorización de Incidencias
 app.use('/api/incidents', incidentRoutes);
 
-// T-005: Última lectura por número de cuenta (JWT; validación de propiedad en controller)
+// Última lectura por número de cuenta (JWT; validación de propiedad en controller)
 app.get('/api/accounts/:number/last-reading', authenticateJWT, getLastReading);
 
 // Ruta de prueba
@@ -110,7 +110,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API is running' });
 });
 
-// Configuración de Rate Limiting para mitigar registros masivos automatizados (CA)
+// Configuración de Rate Limiting para mitigar registros masivos automatizados
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
   max: 5, // Límite de 5 peticiones por IP en la ventana
@@ -127,10 +127,10 @@ app.post('/api/register', registerLimiter, registerUser);
 
 
 // Ruta de login (Inicio de sesión)
-// T-001: Endpoint de inicio de sesión — recibe numeroCuenta y password
+// Endpoint de inicio de sesión — recibe numeroCuenta y password
 app.post('/api/login', async (req, res) => {
   try {
-    // T-002: Validar que ambos campos estén presentes
+    // Validar que ambos campos estén presentes
     const { numeroCuenta, password } = req.body;
 
     if (!numeroCuenta && !password) {
@@ -152,7 +152,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // T-003: Consultar la base de datos con el número de cuenta
+    // Consultar la base de datos con el número de cuenta
     // Solo se seleccionan los campos necesarios (sin exponer información innecesaria)
     const userResult = await query(
       `SELECT u.id_usuario, u.nombre_completo, u.numero_cuenta, u.password_hash, r.nombre_rol 
@@ -162,7 +162,7 @@ app.post('/api/login', async (req, res) => {
       [numeroCuenta]
     );
 
-    // T-004: Si la cuenta no existe, devolver 404 Not Found
+    // Si la cuenta no existe, devolver 404 Not Found
     if (userResult.rows.length === 0) {
       return res.status(404).json({
         code: 'ACCOUNT_NOT_FOUND',
@@ -172,7 +172,7 @@ app.post('/api/login', async (req, res) => {
 
     const user = userResult.rows[0];
 
-    // T-005: Verificar la contraseña de forma segura con bcrypt
+    // Verificar la contraseña de forma segura con bcrypt
     // bcrypt.compare compara el texto plano contra el hash sin exponer el hash
     const isValidPassword = await bcrypt.compare(password, user.password_hash);
 
@@ -183,7 +183,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // T-007: Validar rol permitido
+    // Validar rol permitido
     if (user.nombre_rol !== 'Usuario' && user.nombre_rol !== 'Administrador') {
       return res.status(403).json({
         code: 'ROLE_NOT_ALLOWED',
@@ -191,7 +191,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // T-008: Generar token de acceso JWT (sin incluir el password_hash)
+    // Generar token de acceso JWT (sin incluir el password_hash)
     const token = jwt.sign(
       { 
         id: user.id_usuario, 
@@ -202,7 +202,7 @@ app.post('/api/login', async (req, res) => {
       { expiresIn: '8h' }
     );
 
-    // T-009: Respuesta exitosa — solo se devuelven datos necesarios, nunca la contraseña
+    // Respuesta exitosa — solo se devuelven datos necesarios, nunca la contraseña
     res.status(200).json({
       message: 'Inicio de sesión exitoso',
       token,
@@ -215,7 +215,7 @@ app.post('/api/login', async (req, res) => {
     });
 
   } catch (err) {
-    // T-010 y T-011: Capturar errores internos sin exponer detalles técnicos
+    // Capturar errores internos sin exponer detalles técnicos
     console.error('Error en el login:', err);
     res.status(500).json({
       code: 'INTERNAL_ERROR',

@@ -1,6 +1,5 @@
 /**
- * T-002: Validador de datos para generación de recibos (receipt.validator.js)
- * Sigue el mismo patrón que alert.validator.js.
+ * Validador de datos para generación de recibos (receipt.validator.js)
  */
 import { AccountModel } from '../models/Account.js';
 
@@ -25,7 +24,7 @@ export const isNonNegativeNumber = (value) => {
 // ── Validador principal ──────────────────────────────────────────────────────
 
 /**
- * T-002: Valida los datos de entrada para la generación de un recibo.
+ * Valida los datos de entrada para la generación de un recibo.
  *
  * @param {object} input - Body del request
  * @returns {{ isValid: boolean, errors: string[], cleanData: object }}
@@ -90,7 +89,7 @@ export const validateReceiptInput = (input = {}) => {
 // ── Middleware Express ────────────────────────────────────────────────────────
 
 /**
- * T-002: Middleware de validación de datos del recibo.
+ * Middleware de validación de datos del recibo.
  * Inyecta cleanData en req.body y verifica que la cuenta exista en BD (404).
  */
 export const validateReceipt = async (req, res, next) => {
@@ -104,7 +103,7 @@ export const validateReceipt = async (req, res, next) => {
     });
   }
 
-  // T-002: Verificar existencia de la cuenta en BD
+  // Verificar existencia de la cuenta en BD
   try {
     const account = await AccountModel.findByNumber(cleanData.numero_cuenta);
     if (!account) {

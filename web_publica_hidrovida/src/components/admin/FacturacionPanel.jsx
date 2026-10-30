@@ -54,7 +54,7 @@ export default function FacturacionPanel() {
     loadRecibos();
   }, [loadRecibos]);
 
-  // Al emitir un nuevo recibo en GenerateInvoiceForm, se inserta inmediatamente arriba (CA-05, T-003)
+  // Al emitir un nuevo recibo en GenerateInvoiceForm, se inserta inmediatamente arriba
   const handleReceiptGenerated = (nuevoRecibo) => {
     setRecibos(prev => [nuevoRecibo, ...prev]);
   };
@@ -71,12 +71,12 @@ export default function FacturacionPanel() {
 
   return (
     <div className="facturacion-panel-layout">
-      {/* ── COLUMNA IZQUIERDA: FORMULARIO GENERAR RECIBO (T-001 / T-002) ── */}
+      {/* ── COLUMNA IZQUIERDA: FORMULARIO GENERAR RECIBO ── */}
       <div className="fac-column-left">
         <GenerateInvoiceForm onReceiptGenerated={handleReceiptGenerated} />
       </div>
 
-      {/* ── COLUMNA DERECHA: LISTADO DE RECIBOS EMITIDOS (T-003) ── */}
+      {/* ── COLUMNA DERECHA: LISTADO DE RECIBOS EMITIDOS ── */}
       <div className="fac-column-right">
         <IssuedInvoicesList
           invoices={recibos}

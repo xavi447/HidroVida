@@ -13,19 +13,12 @@ const MESES = [
 
 const ANIOS = ['2024', '2025', '2026', '2027'];
 
-// Cuentas de respaldo oficiales (CA-01) para selección fluida en caso de iniciar sin BD
-const DEFAULT_ACCOUNTS = [
-  { id: 1, cuenta: '1234-567890-123-4', idDisplay: '#1004', nombre: 'Ana Torres', zona: 'Sector Este', lecturaAnterior: 85.0 },
-  { id: 2, cuenta: '0000-000001-000-0', idDisplay: '#1001', nombre: 'Walter Benavides', zona: 'Sector Norte', lecturaAnterior: 142.5 },
-  { id: 3, cuenta: '9876-543210-987-6', idDisplay: '#1005', nombre: 'María Gómez', zona: 'Sector Norte', lecturaAnterior: 110.2 },
-  { id: 4, cuenta: '1111-222233-444-5', idDisplay: '#1006', nombre: 'Carlos Ruiz', zona: 'Sector Sur', lecturaAnterior: 64.7 },
-  { id: 5, cuenta: '0000-000002-000-0', idDisplay: '#1002', nombre: 'Javier Soriano', zona: 'Sector Centro', lecturaAnterior: 98.0 },
-  { id: 6, cuenta: '0000-000003-000-0', idDisplay: '#1003', nombre: 'Steven Campos', zona: 'Sector Este', lecturaAnterior: 215.3 },
-];
+
 
 const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
-  // Lista de cuentas disponibles (CA-01)
-  const [availableAccounts, setAvailableAccounts] = useState(DEFAULT_ACCOUNTS);
+  // Lista de cuentas disponibles (exclusivamente usuarios, no administradores)
+  const [availableAccounts, setAvailableAccounts] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [tarifaConfig, setTarifaConfig] = useState({ cuotaBase: 4.50, precioM3: 1.50 });
 
   // Estado de selección y búsqueda
@@ -42,34 +35,117 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   const [allowManualLecturaAnt, setAllowManualLecturaAnt] = useState(false);
   const [lecturaActual, setLecturaActual] = useState('');
 
-  // Estados de proceso y feedback de alertas (CA-04, CA-06, CA-07)
+  // Estados de proceso y alertas de validación
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [warningMessage, setWarningMessage] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [generatedReceiptData, setGeneratedReceiptData] = useState(null);
 
-  // Cargar tarifa activa desde el backend
+  // Cargar tarifa activa y usuarios (solo rol Usuario, excluyendo administradores)
   useEffect(() => {
-    const fetchTarifa = async () => {
+    let isMounted = true;
+
+    const fetchInitialData = async () => {
+      const token = localStorage.getItem('token');
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      // 1. Cargar tarifa activa
       try {
-        const token = localStorage.getItem('token');
-        const res = await fetch('/api/receipts/tarifas', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-          const data = await res.json();
+        const resTarifa = await fetch('/api/receipts/tarifas', { headers });
+        if (resTarifa.ok) {
+          const data = await resTarifa.json();
           if (Array.isArray(data) && data.length > 0) {
             const active = data.find(t => t.activa) || data[0];
-            setTarifaConfig({
-              cuotaBase: Number(active.cuota_base) || 4.50,
-              precioM3: Number(active.precio_m3) || 1.50
-            });
+            if (isMounted) {
+              setTarifaConfig({
+                cuotaBase: Number(active.cuota_base) || 4.50,
+                precioM3: Number(active.precio_m3) || 1.50
+              });
+            }
           }
         }
-      } catch (_) { }
+      } catch (_) {}
+
+      // 2. Cargar usuarios facturables (estrictamente no administradores)
+      let accountsList = [];
+      try {
+        const resUsers = await fetch('/api/receipts/users', { headers });
+        if (resUsers.ok) {
+          const usersData = await resUsers.json();
+          if (Array.isArray(usersData) && usersData.length > 0) {
+            // Filtrar estrictamente: solo rol Usuario, descartar Administradores
+            const nonAdminUsers = usersData
+              .filter(u => {
+                const rol = (u.rol || u.nombre_rol || '').toLowerCase();
+                return rol !== 'administrador' && !rol.includes('admin');
+              })
+              .map((u, idx) => ({
+                id: u.id || idx + 1,
+                cuenta: u.cuenta || u.numero_cuenta,
+                idDisplay: u.idDisplay || `#${(u.cuenta || u.numero_cuenta || '').slice(-4)}`,
+                nombre: u.nombre || u.nombre_completo || 'Usuario',
+                zona: u.zona || 'Sector Residencial',
+                lecturaAnterior: Number(u.lectura_anterior || u.lecturaAnterior) || 0
+              }));
+
+            accountsList = nonAdminUsers;
+            if (isMounted) {
+              setAvailableAccounts(nonAdminUsers);
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (isMounted) {
+        setLoadingUsers(false);
+      }
+
+      // 3. Autocompletar: solo preseleccionar si hay usuarios reales de la BD.
+      // Nunca usar cuentas ficticias que podrían no existir en el sistema.
+      if (isMounted && accountsList.length > 0) {
+        let initialUser = null;
+        try {
+          const storedUser = localStorage.getItem('user');
+          if (storedUser) {
+            const parsed = JSON.parse(storedUser);
+            const userRol = (parsed?.rol || parsed?.nombre_rol || '').toLowerCase();
+            // Solo preseleccionar si el usuario en sesión es un usuario regular
+            if (userRol === 'usuario' && parsed.numero_cuenta) {
+              initialUser = accountsList.find(u => u.cuenta === parsed.numero_cuenta) || null;
+            }
+          }
+        } catch (_) {}
+
+        // Si no hay usuario en sesión que coincida, usar el primero de la lista real
+        if (!initialUser) {
+          initialUser = accountsList[0];
+        }
+
+        if (initialUser) {
+          setSelectedUser(initialUser);
+          setLecturaAnterior(initialUser.lecturaAnterior || 0);
+
+          // Consultar última lectura real en el backend
+          try {
+            const resReading = await fetch(`/api/accounts/${encodeURIComponent(initialUser.cuenta)}/last-reading`, { headers });
+            if (resReading.ok) {
+              const readingData = await resReading.json();
+              if (readingData && readingData.ultima_lectura !== undefined) {
+                const freshValue = Number(readingData.ultima_lectura) || 0;
+                if (isMounted) {
+                  setLecturaAnterior(freshValue);
+                  setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: freshValue } : initialUser);
+                }
+              }
+            }
+          } catch (_) {}
+        }
+      }
     };
-    fetchTarifa();
+
+    fetchInitialData();
+    return () => { isMounted = false; };
   }, []);
 
   // Filtrado de cuentas disponibles
@@ -132,7 +208,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   };
 
-  // Manejador al seleccionar un usuario en el dropdown (CA-01)
+  // Manejador al seleccionar un usuario en el dropdown
   const handleSelectUser = async (e) => {
     const cuentaVal = e.target.value;
     setErrorMessage(null);
@@ -150,6 +226,21 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       setSelectedUser(found);
       setLecturaAnterior(found.lecturaAnterior || 0);
       setLecturaActual('');
+
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`/api/accounts/${encodeURIComponent(cuentaVal)}/last-reading`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ultima_lectura !== undefined) {
+            const latest = Number(data.ultima_lectura) || 0;
+            setLecturaAnterior(latest);
+            setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: latest } : found);
+          }
+        }
+      } catch (_) {}
       return;
     }
 
@@ -163,7 +254,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   };
 
-  // Cálculo reactivo en tiempo real con tarifa dinámica (CA-02)
+  // Cálculo reactivo en tiempo real con tarifa dinámica
   const calculation = useMemo(() => {
     const ant = Number(lecturaAnterior) || 0;
     const act = lecturaActual !== '' ? Number(lecturaActual) : null;
@@ -215,7 +306,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   }, [calculation]);
 
-  // Envío asíncrono y manejo de estados conectados al backend (CA-03, CA-04, CA-06, CA-07)
+  // Envío asíncrono y manejo de estados conectados al backend
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setErrorMessage(null);
@@ -328,7 +419,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         <h3 className="gen-inv-title">Generación de Recibo por Consumo</h3>
       </div>
 
-      {/* ── ALERTAS DE INTERFAZ (CA-06 / CA-07) ── */}
+      {/* ── ALERTAS DE INTERFAZ ── */}
       {errorMessage && (
         <div className="gen-inv-alert gen-inv-alert-error" role="alert">
           <img src={iconError} alt="Error" className="alert-mini-icon" />
@@ -351,7 +442,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
       {/* ── FORMULARIO PRINCIPAL ── */}
       <form onSubmit={handleSubmit} className="gen-inv-form">
-        {/* 1. SELECCIONAR USUARIO (CA-01) */}
+        {/* 1. SELECCIONAR USUARIO */}
         <div className="form-group-block">
           <label className="form-label">Seleccionar Usuario (Número de Cuenta)</label>
 
@@ -377,18 +468,25 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               value={selectedUser ? selectedUser.cuenta : ''}
               onChange={handleSelectUser}
               className="user-account-select"
-              disabled={isSubmitting}
+              disabled={isSubmitting || loadingUsers}
             >
-              <option value="">-- Seleccione un usuario / cuenta --</option>
-              {filteredUsers.map((user, idx) => (
-                <option key={user.id || user.cuenta || idx} value={user.cuenta}>
-                  {user.idDisplay ? `${user.idDisplay} - ` : ''}{user.nombre || user.cuenta} ({user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
-                </option>
-              ))}
+              {loadingUsers
+                ? <option value="">Cargando usuarios...</option>
+                : availableAccounts.length === 0
+                  ? <option value="">No hay usuarios registrados en el sistema</option>
+                  : <>
+                      <option value="">-- Seleccione un usuario / cuenta --</option>
+                      {filteredUsers.map((user, idx) => (
+                        <option key={user.id || user.cuenta || idx} value={user.cuenta}>
+                          {user.idDisplay ? `${user.idDisplay} - ` : ''}{user.nombre || user.cuenta} ({user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
+                        </option>
+                      ))}
+                    </>
+              }
             </select>
           </div>
 
-          {/* Tarjeta reactiva con datos del titular seleccionado (CA-01) */}
+          {/* Tarjeta con datos del titular seleccionado */}
           {selectedUser && (
             <div className="user-details-pill-card">
               <div className="user-pill-row">
@@ -403,7 +501,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           )}
         </div>
 
-        {/* 2. MES FACTURADO Y AÑO (CA-01) */}
+        {/* 2. MES FACTURADO Y AÑO */}
         <div className="form-row-two-col">
           <div className="form-group-block col-item">
             <label className="form-label">Mes Facturado</label>
@@ -438,7 +536,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
         </div>
 
-        {/* 3. LECTURA ANTERIOR (CA-01) */}
+        {/* 3. LECTURA ANTERIOR */}
         <div className="form-group-block">
           <div className="label-with-toggle-row">
             <label className="form-label">Lectura Anterior (m³)</label>
@@ -469,7 +567,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
         </div>
 
-        {/* 4. LECTURA ACTUAL (CA-01) */}
+        {/* 4. LECTURA ACTUAL */}
         <div className="form-group-block">
           <label className="form-label">Lectura Actual (m³)</label>
           <div className="input-with-icon-wrap">
@@ -495,7 +593,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           )}
         </div>
 
-        {/* 5. DESGLOSE DEL RECIBO (CA-02) */}
+        {/* 5. DESGLOSE DEL RECIBO */}
         <div className="breakdown-card-box">
           <h4 className="breakdown-heading">DESGLOSE DEL RECIBO</h4>
 
@@ -522,7 +620,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
         </div>
 
-        {/* 6. BOTÓN DE ACCIÓN PRINCIPAL (CA-03, CA-07) */}
+        {/* 6. BOTÓN DE ACCIÓN PRINCIPAL */}
         <button
           type="submit"
           className="btn-submit-invoice"

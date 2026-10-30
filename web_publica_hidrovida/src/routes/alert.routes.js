@@ -19,7 +19,7 @@ export const publicAlertRoutes = express.Router();
  * RUTAS PÚBLICAS (Sin autenticación)
  * ==========================================
  */
-// T-004: GET /api/public/alerts
+// GET /api/public/alerts
 publicAlertRoutes.get('/', getPublicAlerts);
 
 /**
@@ -28,7 +28,7 @@ publicAlertRoutes.get('/', getPublicAlerts);
  * ==========================================
  */
 
-// T-004: Consulta de alertas activas para pantalla de usuario autenticado
+// Consulta de alertas activas para pantalla de usuario autenticado
 // GET /api/alerts/active
 router.get('/active', authenticateJWT, getActiveAlerts);
 
@@ -43,7 +43,7 @@ router.get('/', authenticateJWT, requireRole('admin'), getAllAlerts);
 // GET /api/alerts/:id
 router.get('/:id', authenticateJWT, getAlertById);
 
-// T-002 y T-003: Publicación de alertas con rol de administración y validaciones
+// Publicación de alertas con rol de administración y validaciones
 // POST /api/alerts
 router.post(
   '/',
@@ -53,7 +53,7 @@ router.post(
   createAlert
 );
 
-// T-005 y T-003: Desactivación de alerta (soft delete) con validación de rol de admin
+// Desactivación de alerta (soft delete) con validación de rol de admin
 // PATCH /api/alerts/:id/deactivate
 router.patch(
   '/:id/deactivate',
@@ -62,7 +62,7 @@ router.patch(
   deactivateAlert
 );
 
-// T-003: Eliminación de alerta con validación de rol de administración
+// Eliminación de alerta con validación de rol de administración
 // DELETE /api/alerts/:id
 router.delete(
   '/:id',

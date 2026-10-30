@@ -26,7 +26,7 @@ export const resetInMemoryResolutions = () => {
 export const getInMemoryResolutions = () => [...inMemoryResolutions];
 
 /**
- * T-001: Inicialización y migración de la tabla 'resoluciones' en PostgreSQL
+ * Inicialización y migración de la tabla 'resoluciones' en PostgreSQL
  */
 export const initResolutionTable = async (dbQuery = query) => {
   const sql = `
@@ -55,7 +55,7 @@ export const initResolutionTable = async (dbQuery = query) => {
         NULL;
     END $$;
 
-    -- 2. Crear tabla de resoluciones si no existe (T-001)
+    -- 2. Crear tabla de resoluciones si no existe
     CREATE TABLE IF NOT EXISTS resoluciones (
       id_resolucion SERIAL PRIMARY KEY,
       incidencia_id INT NOT NULL UNIQUE,
@@ -94,7 +94,7 @@ export const initResolutionTable = async (dbQuery = query) => {
  */
 export const ResolutionModel = {
   /**
-   * T-001 / T-003: Crear una nueva resolución para una incidencia
+   * Crear una nueva resolución para una incidencia
    */
   async create({ incidencia_id, solucion, resuelto_por, fecha_resolucion }, dbExecutor = query) {
     const fecha = fecha_resolucion || new Date().toISOString();
