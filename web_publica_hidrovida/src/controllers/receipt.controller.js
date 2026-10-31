@@ -69,10 +69,33 @@ export const generateReceipt = async (req, res) => {
     // Verificar duplicado antes de insertar (sin registros incompletos)
     const alreadyExists = await ReceiptModel.existsForPeriod(cuenta_id, periodo, txExecutor);
     if (alreadyExists) {
+      if (req.body.actualizar || req.body.sobrescribir) {
+        const billing = await calculateReceipt({ lectura_anterior, lectura_actual });
+        const updatedReceipt = await ReceiptModel.updateForPeriod(
+          {
+            cuenta_id,
+            periodo,
+            lectura_anterior,
+            lectura_actual,
+            consumo:       billing.consumo,
+            cuota_base:    billing.cuota_base,
+            costo_consumo: billing.costo_consumo,
+            total:         billing.total,
+            id_tarifa:     billing.id_tarifa
+          },
+          txExecutor
+        );
+        await client.query('COMMIT');
+        return res.status(200).json({
+          message: 'Recibo actualizado exitosamente.',
+          recibo:  formatReceiptDTO({ ...updatedReceipt, numero_cuenta })
+        });
+      }
+
       await client.query('ROLLBACK');
       return res.status(409).json({
         code:  'DUPLICATE_RECEIPT',
-        error: `Ya existe un recibo para la cuenta "${numero_cuenta}" en el período "${periodo}".`
+        error: `Ya existe un recibo generado para la cuenta "${numero_cuenta}" en el período "${periodo}".`
       });
     }
 
@@ -280,11 +303,43 @@ export const getBillableUsers = async (req, res) => {
   }
 };
 
+/**
+ * PATCH /api/receipts/:id/pay
+ * Marca un recibo como 'Pagado' en la base de datos
+ */
+export const payReceipt = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await pool.query(
+      `UPDATE recibos SET estado = 'Pagado' WHERE id_recibo = $1 RETURNING *`,
+      [parseInt(id, 10)]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({
+        code: 'NOT_FOUND',
+        error: 'Recibo no encontrado.'
+      });
+    }
+    return res.status(200).json({
+      message: 'Recibo pagado exitosamente.',
+      recibo: formatReceiptDTO(result.rows[0])
+    });
+  } catch (err) {
+    console.error('Error al pagar recibo:', err.message);
+    return res.status(500).json({
+      code: 'INTERNAL_ERROR',
+      error: 'Error interno al procesar el pago del recibo.'
+    });
+  }
+};
+
 export default {
   generateReceipt,
   getMyReceipts,
   getAllReceipts,
   getLastReading,
   getTarifas,
-  getBillableUsers
+  getBillableUsers,
+  payReceipt
 };
+

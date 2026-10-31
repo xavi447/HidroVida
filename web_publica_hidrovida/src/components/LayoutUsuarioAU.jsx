@@ -17,14 +17,21 @@ import iconAlertaSelected from '../assets/icon-notificacion_seleccionado.svg';
 
 import iconPerfil from '../assets/icon-perfil.svg';
 import iconRecibos from '../assets/Icon-recibo.svg';
+import iconSalir from '../assets/Salir.svg';
 import facebookIcon from '../assets/facebook.svg';
 import instaIcon from '../assets/insta.svg';
-
-
 
 const LayoutUsuarioAU = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user')) || null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const handleResize = () => {
@@ -45,6 +52,25 @@ const LayoutUsuarioAU = () => {
     return () => { document.body.style.overflow = ''; };
   }, [mobileMenuOpen]);
 
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setMobileMenuOpen(false);
+    navigate('/Login');
+  };
+
+  const getDisplayName = () => {
+    const raw = currentUser?.nombre || currentUser?.nombre_completo;
+    if (!raw) return 'Juan Perez';
+    return raw
+      .trim()
+      .split(/\s+/)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  };
+
+  const displayName = getDisplayName();
+
   const renderNavItems = () => (
     <>
       <NavLink
@@ -61,39 +87,55 @@ const LayoutUsuarioAU = () => {
       </NavLink>
 
       <NavLink
-        to="#"
-        className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        to="/usuario/calidad"
+        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
       >
-        <img src={iconMonitoreo} className="stroke-icon custom-icon" alt="Calidad" />
-        <span style={{ color: '#ffffff' }}>Calidad</span>
+        {({ isActive }) => (
+          <>
+            <img src={isActive ? iconMonitoreoSelected : iconMonitoreo} className="stroke-icon custom-icon" alt="Calidad" />
+            <span>Calidad</span>
+          </>
+        )}
       </NavLink>
 
       <NavLink
-        to="#"
-        className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        to="/usuario/reportes"
+        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
       >
-        <img src={iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
-        <span style={{ color: '#ffffff' }}>Reportes</span>
+        {({ isActive }) => (
+          <>
+            <img src={isActive ? iconReporteSelected : iconReporte} className="stroke-icon custom-icon" alt="Reportes" />
+            <span>Reportes</span>
+          </>
+        )}
       </NavLink>
 
       <NavLink
-        to="#"
-        className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        to="/usuario/alertas"
+        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
       >
-        <img src={iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
-        <span style={{ color: '#ffffff' }}>Alertas</span>
+        {({ isActive }) => (
+          <>
+            <img src={isActive ? iconAlertaSelected : iconAlerta} className="stroke-icon custom-icon" alt="Alertas" />
+            <span>Alertas</span>
+          </>
+        )}
       </NavLink>
 
       <NavLink
-        to="#"
-        className="nav-item"
-        onClick={(e) => { e.preventDefault(); setMobileMenuOpen(false); }}
+        to="/usuario/recibos"
+        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
       >
-        <img src={iconRecibos} className="stroke-icon custom-icon" alt="Recibos" />
-        <span style={{ color: '#ffffff' }}>Recibos</span>
+        {({ isActive }) => (
+          <>
+            <img src={iconRecibos} className="stroke-icon custom-icon" alt="Recibos" style={{ filter: isActive ? 'brightness(0) saturate(100%) invert(67%) sepia(31%) saturate(996%) hue-rotate(167deg) brightness(97%) contrast(92%)' : 'none' }} />
+            <span>Recibos</span>
+          </>
+        )}
       </NavLink>
     </>
   );
@@ -115,12 +157,9 @@ const LayoutUsuarioAU = () => {
           </div>
 
           <div className="nav-block nav-right auth-nav-right">
-            <div className="auth-profile">
-              <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" />
-              <div className="auth-profile-text">
-                <span className="welcome-text">Bienvenido</span>
-                <span className="user-name">Usuario/A</span>
-              </div>
+            <div className="auth-profile auth-profile-user">
+              <img src={iconPerfil} className="auth-profile-avatar" alt="Perfil" />
+              <span className="auth-user-name" title={displayName}>{displayName}</span>
             </div>
           </div>
 
@@ -150,9 +189,9 @@ const LayoutUsuarioAU = () => {
           </svg>
         </button>
         
-        <div className="mobile-profile-section">
-          <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" />
-          <span>Bienvenido, Usuario/A</span>
+        <div className="mobile-profile-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '100%', padding: '14px 0', gap: '6px' }}>
+          <img src={iconPerfil} className="auth-profile-avatar" alt="Perfil" style={{ width: '32px', height: '32px' }} />
+          <span style={{ color: '#ffffff', fontSize: '15px', fontWeight: '500' }}>{displayName}</span>
         </div>
 
         {renderNavItems()}
@@ -164,6 +203,6 @@ const LayoutUsuarioAU = () => {
 
     </div>
   );
-}
+};
 
 export default LayoutUsuarioAU;

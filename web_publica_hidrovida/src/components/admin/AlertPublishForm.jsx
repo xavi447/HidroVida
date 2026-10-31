@@ -78,7 +78,7 @@ const AlertPublishForm = ({ onPublish }) => {
         descripcion: ''
       });
     } catch (error) {
-      setSubmitMessage({ type: 'error', text: 'Error de conexión. No fue posible completar la operación. Intenta nuevamente.' });
+      setSubmitMessage({ type: 'error', text: error.message || 'Error al publicar la alerta. Intenta nuevamente.' });
     } finally {
       setIsSubmitting(false);
     }

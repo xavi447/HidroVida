@@ -7,7 +7,7 @@ import iconCampana from '../../assets/icon-notificacion.svg';
 import './AdminAlertsList.css';
 
 const AdminAlertsList = ({ onAlertDeleted }) => {
-  const { alertsData, setAlertsData } = useContext(DataContext);
+  const { alertsData, setAlertsData, refreshAlerts } = useContext(DataContext);
   const [alertToDelete, setAlertToDelete] = useState(null);
 
   const handleDeleteClick = (alert) => {
@@ -31,8 +31,13 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
         console.warn('Error al desactivar alerta:', err.message);
       }
 
-      const updatedAlerts = (alertsData || []).filter(a => a.id !== alertToDelete.id && a.id_alerta !== alertToDelete.id);
-      setAlertsData(updatedAlerts);
+      if (refreshAlerts) {
+        refreshAlerts();
+      } else {
+        const updatedAlerts = (alertsData || []).filter(a => a.id !== alertToDelete.id && a.id_alerta !== alertToDelete.id);
+        setAlertsData(updatedAlerts);
+      }
+
       setAlertToDelete(null);
       if (onAlertDeleted) {
         onAlertDeleted();

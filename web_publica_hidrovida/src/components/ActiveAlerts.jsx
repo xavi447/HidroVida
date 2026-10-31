@@ -154,7 +154,7 @@ const ActiveAlerts = ({ alertas }) => {
           <button 
             type="button" 
             className="btn-ver-detalles" 
-            onClick={() => navigate('/Alertas')}
+            onClick={() => navigate(window.location.pathname.startsWith('/usuario') ? '/usuario/alertas' : '/Alertas')}
           >
             Ver detalles &rarr;
           </button>

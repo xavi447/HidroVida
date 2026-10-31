@@ -1536,72 +1536,81 @@
 .auth-nav-right {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  min-width: auto;
 }
 
-.auth-profile {
+/* User Profile - Vertical Stacked (Photo 2) */
+.auth-profile-user {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  user-select: none;
+  cursor: default;
+  margin: 0;
+  padding: 2px 10px;
+}
+
+.auth-profile-user .auth-profile-avatar {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.auth-profile-user .auth-user-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+}
+
+/* Administrator Profile - Horizontal Side-by-Side (Photo 1) */
+.auth-profile-admin {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  padding: 6px 0 6px 10px;
   background: transparent;
-  cursor: default;
   user-select: none;
-  margin-bottom: 21px;
-  /* Compensa la falta de texto debajo para alinear con nav-items */
+  cursor: default;
+  margin: 0;
+  padding: 4px 10px;
 }
 
-.navbar-au .auth-profile {
-  margin-right: -78px;
-  /* <--- AQUÍ SE MUEVE EL PERFIL Y TEXTO (SOLO EN USUARIO AU) */
-}
-
-.auth-profile img {
-  width: 30px;
-  height: 30px;
+.auth-profile-admin .auth-profile-avatar {
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
-.auth-profile-text {
+.auth-admin-text {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
+  justify-content: center;
   line-height: 1.25;
 }
 
-.auth-profile-text .welcome-text {
-  font-size: 13px;
-  color: var(--color-white);
-  font-weight: 400;
-}
-
-.auth-profile-text .user-name {
+.auth-admin-role {
   font-size: 15px;
-  font-weight: 600;
-  color: var(--color-white);
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
 }
 
-.btn-logout {
-  background: none;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  transition: all var(--transition-fast);
-}
-
-.btn-logout:hover {
-  transform: translateY(-2px);
-  opacity: 0.85;
-}
-
-.btn-logout span {
+.auth-admin-name {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
 }
 
 .mobile-profile-section {

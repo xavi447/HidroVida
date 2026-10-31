@@ -1,4 +1,4 @@
-import React, { useState, useEffect, createContext } from 'react';
+import React, { useState, useEffect, useCallback, createContext } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import AuthLayout from './components/AuthLayout';
@@ -28,6 +28,41 @@ function App() {
 
   const currentAlerts = alertsData !== null ? alertsData : initialAlertas;
 
+  // Cargar alertas desde la API manejando tokens vencidos o no válidos (401)
+  const fetchAlerts = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    const endpoint = token ? '/api/alerts/active' : '/api/public/alerts';
+    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+    try {
+      let res = await fetch(endpoint, { headers });
+
+      // Si el token expiró o no es válido (401), limpiamos y usamos la ruta pública
+      if (res.status === 401 && token) {
+        localStorage.removeItem('token');
+        res = await fetch('/api/public/alerts');
+      }
+
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          const mapped = data.map((item) => ({
+            ...item,
+            id: item.id || item.id_alerta,
+            id_alerta: item.id || item.id_alerta,
+            tipo: getAlertColor(item),
+            zona: item.zona || item.zona_afectada || 'General',
+            zona_afectada: item.zona || item.zona_afectada || 'General',
+            icono: getAlertIcon(item)
+          }));
+          setAlertsData(mapped);
+        }
+      }
+    } catch (err) {
+      console.warn('Uso de alertas locales por contingencia de red:', err.message);
+    }
+  }, []);
+
   useEffect(() => {
     // Control de monitoreo de agua y tanque
     const timer = setTimeout(() => {
@@ -37,43 +72,10 @@ function App() {
       setLoading(false);
     }, 1500);
 
-    // Cargar alertas desde la API manejando tokens vencidos o no válidos (401)
-    const fetchAlerts = async () => {
-      const token = localStorage.getItem('token');
-      const endpoint = token ? '/api/alerts/active' : '/api/public/alerts';
-      const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-
-      try {
-        let res = await fetch(endpoint, { headers });
-
-        // Si el token expiró o no es válido (401), limpiamos y usamos la ruta pública
-        if (res.status === 401 && token) {
-          localStorage.removeItem('token');
-          res = await fetch('/api/public/alerts');
-        }
-
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            const mapped = data.map((item) => ({
-              ...item,
-              id: item.id || item.id_alerta,
-              tipo: getAlertColor(item),
-              zona: item.zona || item.zona_afectada || 'General',
-              icono: getAlertIcon(item)
-            }));
-            setAlertsData(mapped);
-          }
-        }
-      } catch (err) {
-        console.warn('Uso de alertas locales por contingencia de red:', err.message);
-      }
-    };
-
     fetchAlerts();
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [fetchAlerts]);
 
   return (
     <DataContext.Provider value={{
@@ -83,6 +85,7 @@ function App() {
       setTankLevel,
       alertsData: currentAlerts,
       setAlertsData,
+      refreshAlerts: fetchAlerts,
       lastUpdate,
       setLastUpdate,
       loading
@@ -95,6 +98,8 @@ function App() {
           <Route path="Monitoreo" element={<Monitoreo />} />
           <Route path="Reportes" element={<Reportes />} />
           <Route path="Alertas" element={<Alertas />} />
+          <Route path="Recibos" element={<Recibos />} />
+          <Route path="recibos" element={<Recibos />} />
         </Route>
         <Route element={<AuthLayout />}>
           <Route path="Login" element={<Login />} />

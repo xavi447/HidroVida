@@ -1,5 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { DataContext } from '../App';
 import alvertenciaIcon from '../assets/Alvertencia.svg';
 import notificacionIcon from '../assets/notificacion.svg';
@@ -71,8 +70,12 @@ export const getAlertIcon = (alerta) => {
 };
 
 export default function Alertas() {
-  const { alertsData } = useContext(DataContext) || {};
+  const { alertsData, refreshAlerts } = useContext(DataContext) || {};
   const currentAlerts = alertsData || alertas;
+
+  useEffect(() => {
+    if (refreshAlerts) refreshAlerts();
+  }, [refreshAlerts]);
 
   return (
     <div className="alertas-page">

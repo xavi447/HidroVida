@@ -14,15 +14,7 @@ const MESES = [
 
 const ANIOS = ['2024', '2025', '2026', '2027'];
 
-// Cuentas de respaldo oficiales (CA-01) para selección fluida en caso de iniciar sin BD
-const DEFAULT_ACCOUNTS = [
-  { id: 1, cuenta: '1234-567890-123-4', idDisplay: '#1004', nombre: 'Ana Torres', zona: 'Sector Este', lecturaAnterior: 85.0 },
-  { id: 2, cuenta: '0000-000001-000-0', idDisplay: '#1001', nombre: 'Walter Benavides', zona: 'Sector Norte', lecturaAnterior: 142.5 },
-  { id: 3, cuenta: '9876-543210-987-6', idDisplay: '#1005', nombre: 'María Gómez', zona: 'Sector Norte', lecturaAnterior: 110.2 },
-  { id: 4, cuenta: '1111-222233-444-5', idDisplay: '#1006', nombre: 'Carlos Ruiz', zona: 'Sector Sur', lecturaAnterior: 64.7 },
-  { id: 5, cuenta: '0000-000002-000-0', idDisplay: '#1002', nombre: 'Javier Soriano', zona: 'Sector Centro', lecturaAnterior: 98.0 },
-  { id: 6, cuenta: '0000-000003-000-0', idDisplay: '#1003', nombre: 'Steven Campos', zona: 'Sector Este', lecturaAnterior: 215.3 },
-];
+
 
 const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   // Lista de cuentas disponibles (exclusivamente usuarios, no administradores)
@@ -46,9 +38,31 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   // Estados de proceso y alertas de validación
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [duplicateConflict, setDuplicateConflict] = useState(false);
   const [warningMessage, setWarningMessage] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [generatedReceiptData, setGeneratedReceiptData] = useState(null);
+
+  // Calcula automáticamente el período siguiente a partir del último período registrado
+  const applyNextBillingPeriod = (ultimoPeriodo) => {
+    if (!ultimoPeriodo || typeof ultimoPeriodo !== 'string') return;
+    const parts = ultimoPeriodo.split('-');
+    if (parts.length === 2) {
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      let nextMonth = month + 1;
+      let nextYear = year;
+      if (nextMonth > 12) {
+        nextMonth = 1;
+        nextYear += 1;
+      }
+      const nextMonthName = MESES[nextMonth - 1];
+      if (nextMonthName) {
+        setMes(nextMonthName);
+        setAnio(String(nextYear));
+      }
+    }
+  };
 
   // Cargar tarifa activa y usuarios (solo rol Usuario, excluyendo administradores)
   useEffect(() => {
@@ -144,6 +158,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
                 if (isMounted) {
                   setLecturaAnterior(freshValue);
                   setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: freshValue } : initialUser);
+                  if (readingData.ultimo_periodo) {
+                    applyNextBillingPeriod(readingData.ultimo_periodo);
+                  }
                 }
               }
             }
@@ -196,6 +213,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           zona: 'Sector Registrado',
           lecturaAnterior: prev
         });
+        if (data && data.ultimo_periodo) {
+          applyNextBillingPeriod(data.ultimo_periodo);
+        }
         setErrorMessage(null);
       } else {
         setSelectedUser({
@@ -246,6 +266,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
             const latest = Number(data.ultima_lectura) || 0;
             setLecturaAnterior(latest);
             setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: latest } : found);
+          }
+          if (data && data.ultimo_periodo) {
+            applyNextBillingPeriod(data.ultimo_periodo);
           }
         }
       } catch (_) { }
@@ -315,9 +338,10 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
   }, [calculation]);
 
   // Envío asíncrono y manejo de estados conectados al backend
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e, options = {}) => {
     if (e && e.preventDefault) e.preventDefault();
     setErrorMessage(null);
+    setDuplicateConflict(false);
 
     if (!selectedUser) {
       setErrorMessage('Por favor, seleccione un usuario o número de cuenta.');
@@ -347,7 +371,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       lectura_anterior: Number(lecturaAnterior),
       lectura_actual: Number(lecturaActual),
       consumo: calculation.consumo,
-      total: calculation.total
+      total: calculation.total,
+      actualizar: !!options.forceUpdate
     };
 
     try {
@@ -368,7 +393,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           const resData = await res.json();
           createdReceipt = resData.recibo;
           responseOk = true;
+          setDuplicateConflict(false);
         } else if (res.status === 409) {
+          setDuplicateConflict(true);
           throw new Error(`Ya existe un recibo generado para la cuenta "${selectedUser.cuenta}" en el período ${periodoDisplay}.`);
         } else {
           const errData = await res.json().catch(() => ({}));
@@ -433,8 +460,60 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           <img src={iconError} alt="Error" className="alert-mini-icon" />
           <div className="alert-text-block">
             <strong>Error de emisión:</strong> {errorMessage}
+            {duplicateConflict && (
+              <div style={{ marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  style={{
+                    backgroundColor: '#0284c7',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '6px 12px',
+                    borderRadius: '5px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => {
+                    const currentIdx = MESES.indexOf(mes);
+                    if (currentIdx !== -1) {
+                      let nextIdx = currentIdx + 1;
+                      let nextY = Number(anio);
+                      if (nextIdx >= MESES.length) {
+                        nextIdx = 0;
+                        nextY += 1;
+                      }
+                      setMes(MESES[nextIdx]);
+                      setAnio(String(nextY));
+                      setErrorMessage(null);
+                      setDuplicateConflict(false);
+                    }
+                  }}
+                >
+                  Facturar siguiente mes
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    backgroundColor: '#e11d48',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '6px 12px',
+                    borderRadius: '5px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => {
+                    handleSubmit(null, { forceUpdate: true });
+                  }}
+                >
+                  Actualizar recibo existente
+                </button>
+              </div>
+            )}
           </div>
-          <button type="button" className="alert-close-btn" onClick={() => setErrorMessage(null)}>&times;</button>
+          <button type="button" className="alert-close-btn" onClick={() => { setErrorMessage(null); setDuplicateConflict(false); }}>&times;</button>
         </div>
       )}
 

@@ -12,6 +12,8 @@ const Reportes = () => {
   const [ubicacion, setUbicacion] = useState('');
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   const categorias = [
     { id: 'agua_sucia', label: 'Agua sucia', icon: aguaSuciaIcon },
@@ -20,11 +22,81 @@ const Reportes = () => {
     { id: 'tuberia_rota', label: 'Tubería rota', icon: tuberiaRotaIcon },
   ];
 
+  const handleSend = async () => {
+    setFeedback(null);
+
+    if (!detalles.trim() || detalles.trim().length < 5) {
+      setFeedback({ type: 'error', message: 'Por favor describa los detalles del problema (mínimo 5 caracteres).' });
+      return;
+    }
+
+    if (!ubicacion.trim() || ubicacion.trim().length < 3) {
+      setFeedback({ type: 'error', message: 'Por favor indique la ubicación del problema (mínimo 3 caracteres).' });
+      return;
+    }
+
+    const catObj = categorias.find(c => c.id === categoria);
+    const catLabel = catObj ? catObj.label : 'Incidencia de agua';
+
+    let descFinal = detalles.trim();
+    if (nombre.trim() || telefono.trim()) {
+      descFinal += ` [Contacto: ${nombre.trim()} - ${telefono.trim()}]`;
+    }
+
+    const payload = {
+      tipo: catLabel,
+      descripcion: descFinal,
+      zona_afectada: ubicacion.trim()
+    };
+
+    setIsSubmitting(true);
+    try {
+      const token = localStorage.getItem('token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const res = await fetch('/api/incidents', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        setFeedback({ type: 'success', message: '¡Tu reporte ha sido enviado y registrado exitosamente en el sistema!' });
+        setDetalles('');
+        setUbicacion('');
+        setNombre('');
+        setTelefono('');
+      } else {
+        const data = await res.json().catch(() => ({}));
+        setFeedback({ type: 'error', message: data.error || 'No fue posible registrar el reporte. Intente nuevamente.' });
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', message: 'Error de conexión con el servidor. Intente nuevamente.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="reportes-container">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', width: '100%' }}>
 
-
+        {feedback && (
+          <div style={{
+            padding: '14px 18px',
+            borderRadius: '10px',
+            fontWeight: 500,
+            fontSize: '15px',
+            backgroundColor: feedback.type === 'success' ? '#f0fdf4' : '#fef2f2',
+            color: feedback.type === 'success' ? '#166534' : '#991b1b',
+            border: feedback.type === 'success' ? '1px solid #86efac' : '1px solid #fecaca'
+          }}>
+            {feedback.message}
+          </div>
+        )}
 
         <div className="reportes-section">
           <div className="reportes-title-container">
@@ -48,8 +120,6 @@ const Reportes = () => {
           </div>
         </div>
 
-
-
         <div className="reportes-section">
           <div className="reportes-title-container">
             <h3 className="reportes-title">
@@ -64,8 +134,6 @@ const Reportes = () => {
             onChange={(e) => setDetalles(e.target.value)}
           />
         </div>
-
-
 
         <div className="reportes-section">
           <div className="reportes-title-container">
@@ -82,7 +150,20 @@ const Reportes = () => {
               value={ubicacion}
               onChange={(e) => setUbicacion(e.target.value)}
             />
-            <button type="button" className="reportes-location-btn">
+            <button 
+              type="button" 
+              className="reportes-location-btn"
+              onClick={() => {
+                if (navigator.geolocation) {
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => setUbicacion(`Sector GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`),
+                    () => setUbicacion('Sector Centro Residencial')
+                  );
+                } else {
+                  setUbicacion('Sector Centro Residencial');
+                }
+              }}
+            >
               <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10" />
                 <circle cx="12" cy="12" r="3" />
@@ -95,7 +176,6 @@ const Reportes = () => {
             </button>
           </div>
         </div>
-
 
         <div className="reportes-section">
           <div className="reportes-title-container">
@@ -122,16 +202,29 @@ const Reportes = () => {
           </div>
         </div>
 
-
         <div className="reportes-actions-row">
-          <button type="button" className="reportes-cancel-btn">
+          <button 
+            type="button" 
+            className="reportes-cancel-btn"
+            onClick={() => {
+              setDetalles('');
+              setUbicacion('');
+              setNombre('');
+              setTelefono('');
+              setFeedback(null);
+            }}
+          >
             CANCELAR
           </button>
-          <button type="button" className="reportes-send-btn" onClick={() => navigate('/Login')}>
-            ENVIAR
+          <button 
+            type="button" 
+            className="reportes-send-btn" 
+            disabled={isSubmitting}
+            onClick={handleSend}
+          >
+            {isSubmitting ? 'ENVIANDO...' : 'ENVIAR'}
           </button>
         </div>
-
 
         <div className="reportes-banner">
           <div className="reportes-banner-icon-wrap">

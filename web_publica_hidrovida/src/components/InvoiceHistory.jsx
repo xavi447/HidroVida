@@ -1,25 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './InvoiceHistory.css';
 import clockIcon from '../assets/Reloj.svg';
 
-const mockHistoryData = [
-  {
-    id: 1,
-    periodo: 'Septiembre 2026',
-    lecturaAnt: '12 m³',
-    lecturaAct: '0 m³',
-    consumo: '12 m³',
-    total: '$0.00',
-    estado: 'Pendiente',
-  }
-];
-
 const InvoiceHistory = () => {
+  const [historyData, setHistoryData] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedState, setSelectedState] = useState('Todos los estados');
   const [searchTerm, setSearchTerm] = useState('');
 
   const states = ['Todos los estados', 'Pagado', 'Pendiente', 'Vencido'];
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    fetch('/api/receipts/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => res.ok ? res.json() : [])
+      .then(data => {
+        if (Array.isArray(data)) {
+          const mapped = data.map(r => ({
+            id: r.id || r.id_recibo,
+            periodo: r.periodo,
+            lecturaAnt: `${r.lectura_anterior} m³`,
+            lecturaAct: `${r.lectura_actual} m³`,
+            consumo: `${r.consumo} m³`,
+            total: `$${Number(r.total).toFixed(2)}`,
+            estado: r.estado || 'Pendiente'
+          }));
+          setHistoryData(mapped);
+        }
+      })
+      .catch(err => console.warn('Error al cargar historial de recibos:', err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   const toggleDropdown = () => setIsDropdownOpen(!isDropdownOpen);
   
@@ -28,9 +46,9 @@ const InvoiceHistory = () => {
     setIsDropdownOpen(false);
   };
 
-  const filteredHistory = mockHistoryData.filter((item) => {
-    const matchesState = selectedState === 'Todos los estados' || item.estado.toLowerCase() === selectedState.toLowerCase();
-    const matchesSearch = item.periodo.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredHistory = historyData.filter((item) => {
+    const matchesState = selectedState === 'Todos los estados' || (item.estado || '').toLowerCase() === selectedState.toLowerCase();
+    const matchesSearch = (item.periodo || '').toLowerCase().includes(searchTerm.toLowerCase());
     return matchesState && matchesSearch;
   });
 

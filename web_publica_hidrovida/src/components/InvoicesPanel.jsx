@@ -4,37 +4,25 @@ import invoiceIcon from '../assets/Pago.svg';
 import payIcon from '../assets/pagar recibos.svg';
 import printIcon from '../assets/cil_print.svg';
 
-// Mock data
-const mockInvoices = [
-  {
-    id: 1,
-    date: new Date(),
-    status: 'Pendiente',
-    medicionAnterior: 12,
-    medicionActual: 0,
-    consumoNeto: 12,
-    totalFacturado: 0.00,
-  }
-];
-
 const getMonthName = (date) => {
   const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   return months[date.getMonth()];
 };
 
 const InvoiceStatusBadge = ({ status }) => {
-  const isPaid = status.toLowerCase() === 'pagado';
+  const isPaid = (status || '').toLowerCase() === 'pagado';
   const badgeClass = isPaid ? 'badge-paid' : 'badge-pending';
 
   return (
     <span className={`invoice-badge ${badgeClass}`}>
-      {status}
+      {status || 'Pendiente'}
     </span>
   );
 };
 
 const InvoicesPanel = () => {
-  const [invoices, setInvoices] = React.useState(mockInvoices);
+  const [invoices, setInvoices] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
   const [payingId, setPayingId] = React.useState(null);
   const [paidSuccess, setPaidSuccess] = React.useState(false);
 
@@ -42,18 +30,61 @@ const InvoicesPanel = () => {
   const currentMonth = currentDate.getMonth();
   const currentYear = currentDate.getFullYear();
 
-  const handlePay = (id) => {
+  const fetchReceipts = React.useCallback(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    fetch('/api/receipts/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => res.ok ? res.json() : [])
+      .then(data => {
+        if (Array.isArray(data)) {
+          const mapped = data.map(r => ({
+            id: r.id || r.id_recibo,
+            date: r.fecha_emision ? new Date(r.fecha_emision) : new Date(),
+            periodo: r.periodo,
+            status: r.estado || 'Pendiente',
+            medicionAnterior: r.lectura_anterior,
+            medicionActual: r.lectura_actual,
+            consumoNeto: r.consumo,
+            totalFacturado: r.total
+          }));
+          setInvoices(mapped);
+        }
+      })
+      .catch(err => console.warn('Error al obtener mis recibos:', err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  React.useEffect(() => {
+    fetchReceipts();
+  }, [fetchReceipts]);
+
+  const handlePay = async (id) => {
     setPayingId(id);
-    setTimeout(() => {
+    const token = localStorage.getItem('token');
+    try {
+      if (token) {
+        await fetch(`/api/receipts/${id}/pay`, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      }
       setInvoices(prev => prev.map(inv => inv.id === id ? { ...inv, status: 'Pagado' } : inv));
-      setPayingId(null);
       setPaidSuccess(true);
       setTimeout(() => setPaidSuccess(false), 3000);
-    }, 1200);
+    } catch (err) {
+      console.warn('Error al pagar recibo:', err);
+    } finally {
+      setPayingId(null);
+    }
   };
 
   const handlePrint = () => {
-    // Infuncional por solicitud
+    window.print();
   };
 
   if (!invoices || invoices.length === 0) {

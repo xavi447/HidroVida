@@ -23,8 +23,22 @@ const AdminNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
-  const adminName = "Usuario/A"; 
-  const adminRole = "Administrador";
+  const [currentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user')) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const getAdminDisplayName = () => {
+    const raw = currentUser?.nombre || currentUser?.nombre_completo;
+    if (!raw) return 'Steven';
+    const first = raw.trim().split(/\s+/)[0];
+    return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+  };
+
+  const adminName = getAdminDisplayName();
 
   useEffect(() => {
     const handleResize = () => {
@@ -121,11 +135,11 @@ const AdminNavbar = () => {
           </div>
 
           <div className="nav-block nav-right auth-nav-right">
-            <div className="auth-profile">
-              <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" />
-              <div className="auth-profile-text">
-                <span className="welcome-text">{adminRole}</span>
-                <span className="user-name" style={{ fontSize: '12px' }}>({adminName})</span>
+            <div className="auth-profile auth-profile-admin">
+              <img src={iconPerfil} className="auth-profile-avatar" alt="Perfil Administrador" />
+              <div className="auth-admin-text">
+                <span className="auth-admin-role">Administrador</span>
+                <span className="auth-admin-name">{adminName}</span>
               </div>
             </div>
           </div>
@@ -156,20 +170,15 @@ const AdminNavbar = () => {
           </svg>
         </button>
         
-        <div className="mobile-profile-section">
-          <img src={iconPerfil} className="stroke-icon custom-icon" alt="Perfil" />
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span>{adminRole}</span>
-            <span style={{ fontSize: '14px', fontWeight: '400' }}>({adminName})</span>
+        <div className="mobile-profile-section" style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 15px' }}>
+          <img src={iconPerfil} className="auth-profile-avatar" alt="Perfil" style={{ width: '34px', height: '34px' }} />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: '1.25' }}>
+            <span style={{ fontSize: '15px', color: '#ffffff', fontWeight: '500' }}>Administrador</span>
+            <span style={{ fontSize: '15px', color: '#ffffff', fontWeight: '500' }}>{adminName}</span>
           </div>
         </div>
 
         {renderNavItems()}
-
-        <button onClick={handleLogout} className="nav-item btn-logout-mobile">
-          <img src={iconSalir} className="stroke-icon custom-icon" alt="Salir" style={{ width: '26px', height: '26px' }} />
-          <span style={{ color: '#e74c3c' }}>Salir</span>
-        </button>
       </div>
     </>
   );

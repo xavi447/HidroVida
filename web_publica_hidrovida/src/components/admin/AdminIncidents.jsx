@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { sortIncidents, mockIncidents } from '../../utils/incidentPriority';
+import { sortIncidents } from '../../utils/incidentPriority';
 import IncidentsList from './IncidentsList';
 import IncidentDetailModal from './IncidentDetailModal';
 import iconReporte from '../../assets/icon-reporte.svg';
@@ -13,13 +13,41 @@ const AdminIncidents = () => {
   const [error, setError] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState(null);
 
-  const fetchIncidents = () => {
+  const fetchIncidents = async () => {
     setIsLoading(true);
     setError(false);
-    setTimeout(() => {
-      setIncidents(mockIncidents);
+    const token = localStorage.getItem('token');
+    try {
+      const res = await fetch('/api/incidents?solo_pendientes=true', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.incidents || []);
+        const mapped = list.map((inc) => ({
+          id: inc.id_incidencia || inc.id,
+          id_incidencia: inc.id_incidencia || inc.id,
+          categoria: inc.tipo || 'Incidencia de agua',
+          descripcion: inc.descripcion || '',
+          zona: inc.zona_afectada || 'Zona General',
+          usuario: {
+            nombre: inc.usuario_nombre || 'Usuario Comunitario',
+            telefono: 'Reporte registrado'
+          },
+          fecha: inc.fecha_hora_reporte || new Date().toISOString(),
+          prioridad: (inc.prioridad || 'MEDIA').toUpperCase(),
+          estado: inc.estado || 'Nueva'
+        }));
+        setIncidents(mapped);
+      } else {
+        setError(true);
+      }
+    } catch (err) {
+      console.warn('Error al cargar incidencias:', err.message);
+      setError(true);
+    } finally {
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   useEffect(() => {
@@ -39,8 +67,23 @@ const AdminIncidents = () => {
     return sortIncidents(filtered);
   }, [incidents, filterText]);
 
-  const handleResolve = (id) => {
-    setIncidents(prev => prev.filter(inc => inc.id !== id));
+  const handleResolve = async (id) => {
+    const token = localStorage.getItem('token');
+    try {
+      if (token && id) {
+        await fetch(`/api/incidents/${id}/resolve`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ solucion: 'Incidencia atendida y resuelta por la administración de HidroVida.' })
+        });
+      }
+    } catch (err) {
+      console.warn('Error resolviendo incidencia:', err.message);
+    }
+    setIncidents(prev => prev.filter(inc => inc.id !== id && inc.id_incidencia !== id));
   };
 
   const formatDate = (isoString) => {

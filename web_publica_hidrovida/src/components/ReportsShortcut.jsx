@@ -1,8 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ReportsShortcut.css';
 import alertIcon from '../assets/Vector (2).svg';
 
 const ReportsShortcut = () => {
+  const navigate = useNavigate();
 
   return (
     <div className="reports-shortcut-container">
@@ -16,7 +18,10 @@ const ReportsShortcut = () => {
           <p>Reporta incidencias y ayuda a tu comunidad</p>
         </div>
         
-        <button className="reports-action-btn">
+        <button 
+          className="reports-action-btn"
+          onClick={() => navigate('/usuario/reportes')}
+        >
           Reportar incidencia &rarr;
         </button>
       </div>

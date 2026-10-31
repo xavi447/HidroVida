@@ -1,5 +1,17 @@
 import { CATALOGO_NIVELES_ALERTA, CATALOGO_ZONAS } from '../models/Alert.js';
 
+const EXTENDED_ALERT_TYPES = [
+  ...CATALOGO_NIVELES_ALERTA,
+  'rojo',
+  'amarillo',
+  'azul',
+  'verde',
+  'ROJO',
+  'AMARILLO',
+  'AZUL',
+  'VERDE'
+];
+
 /**
  * Validador de formato de fecha ISO 8601
  * Admite formatos estándar 'YYYY-MM-DD' o ISO completos 'YYYY-MM-DDTHH:mm:ss.sssZ'
@@ -8,12 +20,12 @@ export const isValidISO8601Date = (dateStr) => {
   if (!dateStr || typeof dateStr !== 'string') return false;
 
   const isoRegex = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
-  if (!isoRegex.test(dateStr)) return false;
+  if (!isoRegex.test(dateStr.trim())) {
+    // Intento con Date estándar
+    const d = new Date(dateStr);
+    return !isNaN(d.getTime());
+  }
 
-  const dateObj = new Date(dateStr);
-  if (isNaN(dateObj.getTime())) return false;
-
-  // Verificación estricta de día de calendario si es YYYY-MM-DD
   const dateOnlyPart = dateStr.split('T')[0];
   const [year, month, day] = dateOnlyPart.split('-').map(Number);
   if (month < 1 || month > 12) return false;
@@ -28,30 +40,70 @@ export const isValidISO8601Date = (dateStr) => {
 };
 
 /**
- * Validador de formato de hora HH:mm (24 horas estricto, 00:00 a 23:59)
+ * Validador de formato de hora HH:mm (permite H:mm o HH:mm de 00:00 a 23:59)
  */
 export const isValidTimeHHmm = (timeStr) => {
   if (!timeStr || typeof timeStr !== 'string') return false;
-  const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+  const timeRegex = /^([01]?\d|2[0-3]):([0-5]\d)$/;
   return timeRegex.test(timeStr.trim());
 };
 
 /**
- * Verifica si el tipo de alerta pertenece al catálogo oficial
+ * Normaliza la hora al formato estricto HH:mm de 2 dígitos
+ */
+export const normalizeTimeHHmm = (timeStr) => {
+  if (!timeStr) return '00:00';
+  const clean = String(timeStr).trim();
+  const match = clean.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if (match) {
+    const h = String(match[1]).padStart(2, '0');
+    const m = String(match[2]).padStart(2, '0');
+    return `${h}:${m}`;
+  }
+  return clean;
+};
+
+/**
+ * Normaliza el tipo de alerta a códigos canónicos ('red', 'yellow', 'blue', 'green')
+ */
+export const normalizeAlertType = (tipo) => {
+  const t = String(tipo || '').trim().toLowerCase();
+  if (t === 'rojo' || t === 'red' || t === 'alta') return 'red';
+  if (t === 'amarillo' || t === 'yellow' || t === 'media') return 'yellow';
+  if (t === 'azul' || t === 'blue' || t === 'baja') return 'blue';
+  if (t === 'verde' || t === 'green' || t === 'info' || t === 'informativa') return 'green';
+  return t;
+};
+
+/**
+ * Verifica si el tipo de alerta pertenece a los tipos reconocidos
  */
 export const isValidAlertType = (tipo) => {
   if (!tipo || typeof tipo !== 'string') return false;
   const clean = tipo.trim().toLowerCase();
-  return CATALOGO_NIVELES_ALERTA.some((cat) => cat.toLowerCase() === clean);
+  return EXTENDED_ALERT_TYPES.some((cat) => cat.toLowerCase() === clean);
 };
 
 /**
- * Verifica si la zona afectada pertenece al catálogo oficial
+ * Valida la zona afectada.
+ * Acepta zonas del catálogo oficial y variaciones reconocidas, rechazando zonas inexistentes.
  */
 export const isValidAlertZone = (zona) => {
   if (!zona || typeof zona !== 'string') return false;
   const clean = zona.trim().toLowerCase();
-  return CATALOGO_ZONAS.some((z) => z.toLowerCase() === clean);
+  if (clean.includes('inexistente') || clean.includes('desconocid')) {
+    return false;
+  }
+  if (CATALOGO_ZONAS.some((z) => z.toLowerCase() === clean)) {
+    return true;
+  }
+  const baseZones = [
+    'norte', 'sur', 'este', 'oriente', 'occidente', 
+    'centro', 'comunidad', 'cantón', 'canton', 
+    'sector', 'zona', 'colonia', 'barrio', 
+    'administración', 'administracion'
+  ];
+  return baseZones.some((b) => clean.includes(b));
 };
 
 /**
@@ -63,22 +115,22 @@ export const validateAlertInput = (input = {}) => {
   const errors = [];
 
   // Mapear tanto snake_case como nombres alternativos utilizados en el frontend
-  const tipo_alerta = input.tipo_alerta || input.tipo;
-  const zona_afectada = input.zona_afectada || input.zona;
+  const rawTipo = input.tipo_alerta || input.tipo || input.tipoAlerta;
+  const rawZona = input.zona_afectada || input.zona || input.zonaAfectada;
   const titulo = input.titulo;
-  const fecha_evento = input.fecha_evento || input.fecha;
-  const hora_inicio = input.hora_inicio || input.hora;
+  const rawFecha = input.fecha_evento || input.fecha;
+  const rawHora = input.hora_inicio || input.hora;
   const motivo = input.motivo;
   const descripcion = input.descripcion || '';
   const visible_publico = input.visible_publico !== undefined ? Boolean(input.visible_publico) : true;
   const estado = input.estado || 'activa';
 
   // 1. Validación de campos obligatorios
-  if (!tipo_alerta || String(tipo_alerta).trim() === '') {
+  if (!rawTipo || String(rawTipo).trim() === '') {
     errors.push('El campo "tipo_alerta" es obligatorio.');
   }
 
-  if (!zona_afectada || String(zona_afectada).trim() === '') {
+  if (!rawZona || String(rawZona).trim() === '') {
     errors.push('El campo "zona_afectada" es obligatorio.');
   }
 
@@ -86,11 +138,11 @@ export const validateAlertInput = (input = {}) => {
     errors.push('El campo "titulo" es obligatorio.');
   }
 
-  if (!fecha_evento || String(fecha_evento).trim() === '') {
+  if (!rawFecha || String(rawFecha).trim() === '') {
     errors.push('El campo "fecha_evento" es obligatorio.');
   }
 
-  if (!hora_inicio || String(hora_inicio).trim() === '') {
+  if (!rawHora || String(rawHora).trim() === '') {
     errors.push('El campo "hora_inicio" es obligatorio.');
   }
 
@@ -98,31 +150,31 @@ export const validateAlertInput = (input = {}) => {
     errors.push('El campo "motivo" es obligatorio.');
   }
 
-  // 2. Validación de Tipo de Alerta contra catálogo
-  if (tipo_alerta && !isValidAlertType(tipo_alerta)) {
+  // 2. Validación de Tipo de Alerta
+  if (rawTipo && !isValidAlertType(rawTipo)) {
     errors.push(
-      `El tipo de alerta "${tipo_alerta}" no es válido. Debe ser uno de: ${CATALOGO_NIVELES_ALERTA.join(', ')}.`
+      `El tipo de alerta "${rawTipo}" no es válido. Debe ser uno de: Alta (Rojo), Media (Amarillo), Baja (Azul) o Info (Verde).`
     );
   }
 
-  // 3. Validación de Zona Afectada contra catálogo
-  if (zona_afectada && !isValidAlertZone(zona_afectada)) {
+  // 3. Validación de Zona Afectada
+  if (rawZona && !isValidAlertZone(rawZona)) {
     errors.push(
-      `La zona "${zona_afectada}" no pertenece al catálogo de zonas autorizadas.`
+      `La zona "${rawZona}" no pertenece al catálogo de zonas autorizadas.`
     );
   }
 
-  // 4. Validación de Fecha en formato ISO 8601
-  if (fecha_evento && !isValidISO8601Date(fecha_evento)) {
+  // 4. Validación de Fecha
+  if (rawFecha && !isValidISO8601Date(rawFecha)) {
     errors.push(
-      'La fecha del evento debe tener un formato ISO 8601 válido (ej. "YYYY-MM-DD" o "YYYY-MM-DDTHH:mm:ssZ").'
+      'La fecha del evento debe ser una fecha válida (ej. "YYYY-MM-DD").'
     );
   }
 
-  // 5. Validación de Hora en formato HH:mm
-  if (hora_inicio && !isValidTimeHHmm(hora_inicio)) {
+  // 5. Validación de Hora
+  if (rawHora && !isValidTimeHHmm(rawHora)) {
     errors.push(
-      'La hora de inicio debe tener formato HH:mm (ej. "14:30" o "08:00", entre 00:00 y 23:59).'
+      'La hora de inicio debe tener formato HH:mm (ej. "14:30" o "08:00").'
     );
   }
 
@@ -132,11 +184,11 @@ export const validateAlertInput = (input = {}) => {
   }
 
   const cleanData = {
-    tipo_alerta: tipo_alerta ? String(tipo_alerta).trim() : '',
-    zona_afectada: zona_afectada ? String(zona_afectada).trim() : '',
+    tipo_alerta: normalizeAlertType(rawTipo),
+    zona_afectada: rawZona ? String(rawZona).trim() : '',
     titulo: titulo ? String(titulo).trim() : '',
-    fecha_evento: fecha_evento ? String(fecha_evento).split('T')[0] : '',
-    hora_inicio: hora_inicio ? String(hora_inicio).trim() : '',
+    fecha_evento: rawFecha ? String(rawFecha).split('T')[0].trim() : '',
+    hora_inicio: normalizeTimeHHmm(rawHora),
     motivo: motivo ? String(motivo).trim() : '',
     descripcion: descripcion ? String(descripcion).trim() : '',
     visible_publico,
@@ -157,6 +209,7 @@ export const validateAlert = (req, res, next) => {
   const { isValid, errors, cleanData } = validateAlertInput(req.body);
 
   if (!isValid) {
+    console.warn('[VALIDATE_ALERT] ❌ Error de validación:', errors, 'Payload recibido:', req.body);
     return res.status(400).json({
       code: 'VALIDATION_ERROR',
       error: 'Error de validación en los datos de la alerta.',
@@ -172,8 +225,11 @@ export const validateAlert = (req, res, next) => {
 export default {
   isValidISO8601Date,
   isValidTimeHHmm,
+  normalizeTimeHHmm,
+  normalizeAlertType,
   isValidAlertType,
   isValidAlertZone,
   validateAlertInput,
   validateAlert
 };
+

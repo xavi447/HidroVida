@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import ActiveAlerts from '../components/ActiveAlerts';
 import PhPanel from '../components/PhPanel';
 import InfoCards from '../components/InfoCards';
@@ -11,7 +11,11 @@ import { alertas as fallbackAlertas } from './Alertas';
 import { DataContext } from '../App';
 
 const HomeUsuarioAU = () => {
-  const { phData, tankLevel, lastUpdate, alertsData } = useContext(DataContext);
+  const { phData, tankLevel, lastUpdate, alertsData, refreshAlerts } = useContext(DataContext);
+
+  useEffect(() => {
+    if (refreshAlerts) refreshAlerts();
+  }, [refreshAlerts]);
 
   const displayPh = phData !== null ? phData : 7.2;
   const displayTank = tankLevel !== null ? tankLevel : 78;

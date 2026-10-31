@@ -175,6 +175,35 @@ export const ReceiptModel = {
   },
 
   /**
+   * Actualiza un recibo existente para una cuenta y periodo
+   */
+  async updateForPeriod(
+    { cuenta_id, periodo, lectura_anterior, lectura_actual, consumo, cuota_base, costo_consumo, total, id_tarifa = null },
+    executor = query
+  ) {
+    const sql = `
+      UPDATE recibos
+      SET lectura_anterior = $1::NUMERIC,
+          lectura_actual   = $2::NUMERIC,
+          consumo          = $3::NUMERIC,
+          cuota_base       = $4::NUMERIC,
+          costo_consumo    = $5::NUMERIC,
+          total            = $6::NUMERIC,
+          id_tarifa        = $7,
+          fecha_emision    = CURRENT_TIMESTAMP
+      WHERE cuenta_id = $8 AND periodo = $9
+      RETURNING *
+    `;
+    const result = await executor(sql, [
+      lectura_anterior, lectura_actual,
+      consumo, cuota_base, costo_consumo, total,
+      id_tarifa,
+      cuenta_id, periodo
+    ]);
+    return result.rows[0];
+  },
+
+  /**
    * Última lectura registrada de una cuenta (para prellenar lectura_anterior)
    */
   async getLastReading(numero_cuenta, executor = query) {

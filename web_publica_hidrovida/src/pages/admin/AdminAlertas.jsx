@@ -8,8 +8,12 @@ import iconExito from '../../assets/success.svg';
 import iconEliminar from '../../assets/ix_error.svg';
 
 const AdminAlertas = () => {
-  const { alertsData, setAlertsData } = useContext(DataContext);
+  const { alertsData, setAlertsData, refreshAlerts } = useContext(DataContext);
   const [toastMessage, setToastMessage] = useState(null);
+
+  React.useEffect(() => {
+    if (refreshAlerts) refreshAlerts();
+  }, [refreshAlerts]);
 
   const showToast = (message, type = 'success') => {
     setToastMessage({ message, type });
@@ -22,7 +26,7 @@ const AdminAlertas = () => {
     let hourNum = parseInt(formData.hora, 10);
     if (formData.ampm === 'PM' && hourNum < 12) hourNum += 12;
     if (formData.ampm === 'AM' && hourNum === 12) hourNum = 0;
-    const horaHHmm = `${String(hourNum).padStart(2, '0')}:${formData.minuto}`;
+    const horaHHmm = `${String(hourNum).padStart(2, '0')}:${formData.minuto || '00'}`;
     const fechaISO = formData.fecha || new Date().toISOString().split('T')[0];
 
     const tipoMap = {
@@ -45,49 +49,52 @@ const AdminAlertas = () => {
     };
 
     const token = localStorage.getItem('token');
-    let publishedAlert = null;
-    try {
-      if (token) {
-        const resp = await fetch('/api/alerts', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(payload)
-        });
-        if (resp.ok) {
-          const resData = await resp.json();
-          publishedAlert = resData.alert;
-        }
-      }
-    } catch (err) {
-      console.warn('API /api/alerts:', err.message);
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const resp = await fetch('/api/alerts', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      const errorMsg = Array.isArray(errData.details) 
+        ? errData.details.join(' ') 
+        : (errData.error || 'Error al guardar la alerta en la base de datos.');
+      showToast(errorMsg, 'error');
+      throw new Error(errorMsg);
     }
 
+    const resData = await resp.json();
+    const publishedAlert = resData.alert;
+
     const fechaFormat = `${formData.fecha} | ${formData.hora}:${formData.minuto} ${formData.ampm}`;
-    const rawAlertObj = publishedAlert || {
-      id: Date.now(),
-      id_alerta: Date.now(),
-      tipo: tipoCode,
+    const newAlert = {
+      ...publishedAlert,
+      id: publishedAlert.id || publishedAlert.id_alerta,
+      id_alerta: publishedAlert.id || publishedAlert.id_alerta,
+      tipo: publishedAlert.tipo || tipoCode,
       severity: formData.tipoAlerta,
       titulo: formData.titulo,
       zona: formData.zonaAfectada,
       zona_afectada: formData.zonaAfectada,
       fecha: fechaFormat,
       motivo: formData.motivo,
-      descripcion: formData.descripcion
-    };
-    const newAlert = {
-      ...rawAlertObj,
-      icono: rawAlertObj.icono || getAlertIcon(rawAlertObj)
+      descripcion: formData.descripcion,
+      icono: getAlertIcon(publishedAlert)
     };
 
-    setAlertsData([newAlert, ...(alertsData || [])]);
+    setAlertsData((prev) => [newAlert, ...(prev || []).filter(a => (a.id || a.id_alerta) !== newAlert.id)]);
+    if (refreshAlerts) {
+      setTimeout(() => refreshAlerts(), 600);
+    }
     showToast('Alerta publicada con éxito');
   };
 
   const handleAlertDeleted = () => {
+    if (refreshAlerts) refreshAlerts();
     showToast('Alerta eliminada correctamente', 'error');
   };
 

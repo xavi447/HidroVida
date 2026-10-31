@@ -7,7 +7,7 @@ import {
   updateIncidentStatus,
   resolveIncident
 } from '../controllers/incident.controller.js';
-import { authenticateJWT, requireRole } from '../middlewares/auth.js';
+import { authenticateJWT, optionalAuthenticateJWT, requireRole } from '../middlewares/auth.js';
 
 const router = express.Router();
 
@@ -17,8 +17,8 @@ const router = express.Router();
  * ─────────────────────────────────────────────────────────────
  */
 
-// POST /api/incidents — Reportar una nueva incidencia (Cualquier usuario autenticado)
-router.post('/', authenticateJWT, createIncident);
+// POST /api/incidents — Reportar una nueva incidencia (Público o Autenticado)
+router.post('/', optionalAuthenticateJWT, createIncident);
 
 // GET /api/incidents — Consultar incidencias ordenadas por prioridad
 // (Admin ve todas, Usuario regular solo ve las propias; soporte de ?estado y ?solo_pendientes)

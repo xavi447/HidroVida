@@ -50,6 +50,40 @@ export const authenticateJWT = (req, res, next) => {
 };
 
 /**
+ * Middleware de autenticación JWT opcional
+ * Si viene token válido, inyecta req.user. Si no, permite continuar con req.user = null.
+ */
+export const optionalAuthenticateJWT = (req, res, next) => {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  let token = null;
+
+  if (authHeader && typeof authHeader === 'string') {
+    if (authHeader.startsWith('Bearer ')) {
+      token = authHeader.substring(7).trim();
+    } else {
+      token = authHeader.trim();
+    }
+  } else if (req.headers['x-access-token']) {
+    token = String(req.headers['x-access-token']).trim();
+  }
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    req.user = null;
+    next();
+  }
+};
+
+
+/**
  * Middleware para autorización y control de acceso basado en roles
  * Responde 401 si no hay usuario en sesión y 403 si no tiene permisos suficientes.
  * 
