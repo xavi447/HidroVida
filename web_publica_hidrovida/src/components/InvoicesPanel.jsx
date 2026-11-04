@@ -3,6 +3,7 @@ import './InvoicesPanel.css';
 import invoiceIcon from '../assets/Pago.svg';
 import payIcon from '../assets/pagar recibos.svg';
 import printIcon from '../assets/cil_print.svg';
+import { printReceipt } from '../utils/receiptPrinter';
 
 const getMonthName = (date) => {
   const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -83,8 +84,8 @@ const InvoicesPanel = () => {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = (inv) => {
+    printReceipt(inv);
   };
 
   if (!invoices || invoices.length === 0) {
@@ -167,7 +168,7 @@ const InvoicesPanel = () => {
                 <img src={payIcon} alt="Pagar" width="20" height="20" />
                 Pagar Recibo
               </button>
-              <button className="btn-print" onClick={handlePrint}>
+              <button className="btn-print" onClick={() => handlePrint(invoice)}>
                 <img src={printIcon} alt="Imprimir" width="20" height="20" />
                 Imprimir Recibo
               </button>

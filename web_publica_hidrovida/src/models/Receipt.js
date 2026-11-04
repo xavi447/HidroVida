@@ -80,6 +80,7 @@ export const formatReceiptDTO = (row) => {
     id_recibo:        row.id_recibo || row.id,
     cuenta_id:        row.cuenta_id,
     numero_cuenta:    row.numero_cuenta || null,
+    titular:          row.titular || row.nombre_completo || row.nombre || null,
     periodo:          row.periodo,
     lectura_anterior: parseFloat(row.lectura_anterior),
     lectura_actual:   parseFloat(row.lectura_actual),
@@ -122,9 +123,10 @@ export const ReceiptModel = {
    */
   async findByAccount(cuenta_id, executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       WHERE  r.cuenta_id = $1
       ORDER  BY r.periodo DESC, r.fecha_emision DESC
     `;
@@ -137,9 +139,10 @@ export const ReceiptModel = {
    */
   async findAll(executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       ORDER  BY r.fecha_emision DESC
     `;
     const result = await executor(sql);
@@ -151,9 +154,10 @@ export const ReceiptModel = {
    */
   async findById(id_recibo, executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       WHERE  r.id_recibo = $1
       LIMIT  1
     `;

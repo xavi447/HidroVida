@@ -2,9 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { sortIncidents } from '../../utils/incidentPriority';
 import IncidentsList from './IncidentsList';
 import IncidentDetailModal from './IncidentDetailModal';
+import IncidentResolveModal from './IncidentResolveModal';
 import iconReporte from '../../assets/icon-reporte.svg';
 import iconLupa from '../../assets/Lupa de busqueda.svg';
 import './AdminIncidents.css';
+
 
 const AdminIncidents = () => {
   const [incidents, setIncidents] = useState([]);
@@ -12,6 +14,7 @@ const AdminIncidents = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
   const [selectedIncident, setSelectedIncident] = useState(null);
+  const [resolvingIncident, setResolvingIncident] = useState(null);
 
   const fetchIncidents = async () => {
     setIsLoading(true);
@@ -32,7 +35,7 @@ const AdminIncidents = () => {
           zona: inc.zona_afectada || 'Zona General',
           usuario: {
             nombre: inc.usuario_nombre || 'Usuario Comunitario',
-            telefono: 'Reporte registrado'
+            telefono: inc.usuario_telefono || inc.telefono || inc.usuario?.telefono || '0000-0000'
           },
           fecha: inc.fecha_hora_reporte || new Date().toISOString(),
           prioridad: (inc.prioridad || 'MEDIA').toUpperCase(),
@@ -67,10 +70,36 @@ const AdminIncidents = () => {
     return sortIncidents(filtered);
   }, [incidents, filterText]);
 
-  const handleResolve = async (id) => {
+  const handleConfirmResolve = async (id, resolutionData) => {
     const token = localStorage.getItem('token');
     try {
       if (token && id) {
+        await fetch(`/api/incidents/${id}/resolve`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            solucion: resolutionData?.solucion || 'Incidencia atendida y resuelta por la administración de HidroVida.',
+            fecha_resolucion: resolutionData?.fecha_resolucion
+          })
+        });
+      }
+    } catch (err) {
+      console.warn('Error resolviendo incidencia:', err.message);
+    }
+    setIncidents(prev => prev.filter(inc => inc.id !== id && inc.id_incidencia !== id));
+    setResolvingIncident(null);
+    if (selectedIncident && (selectedIncident.id === id || selectedIncident.id_incidencia === id)) {
+      setSelectedIncident(null);
+    }
+  };
+
+  const handleResolve = async (id) => {
+    const token = localStorage.getItem('token');
+    try {
+      if (token && id && id !== 9999) {
         await fetch(`/api/incidents/${id}/resolve`, {
           method: 'PATCH',
           headers: {
@@ -126,6 +155,7 @@ const AdminIncidents = () => {
 
       <IncidentsList 
         incidents={sortedIncidents}
+        onOpenResolve={setResolvingIncident}
         onResolve={handleResolve}
         isLoading={isLoading}
         error={error}
@@ -137,7 +167,16 @@ const AdminIncidents = () => {
         <IncidentDetailModal 
           incident={selectedIncident} 
           onClose={() => setSelectedIncident(null)}
-          onResolve={handleResolve}
+          onOpenResolve={setResolvingIncident}
+        onResolve={handleResolve}
+        />
+      )}
+
+      {resolvingIncident && (
+        <IncidentResolveModal
+          incident={resolvingIncident}
+          onClose={() => setResolvingIncident(null)}
+          onConfirmResolve={handleConfirmResolve}
         />
       )}
     </div>

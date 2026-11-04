@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import iconUbicacion from '../../assets/Vector.svg';
 import iconContacto from '../../assets/icon-perfil.svg';
 
-const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
+const IncidentDetailModal = ({ incident, onClose, onResolve, onOpenResolve }) => {
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') onClose();
@@ -66,8 +66,18 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
         
         <div className="inc-modal-footer">
           <button className="btn-modal-cancel" onClick={onClose}>Cerrar</button>
-          <button className="btn-modal-resolve" onClick={() => { onResolve(incident.id); onClose(); }}>
-            Resolver / Eliminar
+          <button 
+            className="btn-modal-resolve" 
+            onClick={() => { 
+              if (onOpenResolve) {
+                onOpenResolve(incident);
+              } else if (onResolve) {
+                onResolve(incident.id);
+              }
+              onClose(); 
+            }}
+          >
+            Resolver
           </button>
         </div>
       </div>

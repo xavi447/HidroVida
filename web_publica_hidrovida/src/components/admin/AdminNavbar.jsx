@@ -32,7 +32,7 @@ const AdminNavbar = () => {
 
   const getAdminDisplayName = () => {
     const raw = currentUser?.nombre || currentUser?.nombre_completo;
-    if (!raw) return 'Steven';
+    if (!raw) return 'Usuario';
     const first = raw.trim().split(/\s+/)[0];
     return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
   };

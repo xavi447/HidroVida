@@ -1,7 +1,7 @@
 import React from 'react';
 import IncidentCard from './IncidentCard';
 
-const IncidentsList = ({ incidents, onResolve, isLoading, error, onRetry, onCardClick }) => {
+const IncidentsList = ({ incidents, onOpenResolve, onResolve, isLoading, error, onRetry, onCardClick }) => {
   if (isLoading) {
     return (
       <div className="inc-empty-state">
@@ -35,6 +35,7 @@ const IncidentsList = ({ incidents, onResolve, isLoading, error, onRetry, onCard
         <IncidentCard 
           key={inc.id} 
           incident={inc} 
+          onOpenResolve={onOpenResolve}
           onResolve={onResolve} 
           onClick={() => onCardClick(inc)}
         />

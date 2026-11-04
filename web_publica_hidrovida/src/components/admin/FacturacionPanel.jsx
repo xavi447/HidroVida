@@ -3,6 +3,7 @@ import './FacturacionPanel.css';
 import './GenerateInvoice.css';
 import GenerateInvoiceForm from './GenerateInvoiceForm';
 import IssuedInvoicesList from './IssuedInvoicesList';
+import { printReceipt } from '../../utils/receiptPrinter';
 
 const getToken = () => localStorage.getItem('token');
 
@@ -65,8 +66,8 @@ export default function FacturacionPanel() {
     }
   };
 
-  const handlePrintRecibo = () => {
-    window.print();
+  const handlePrintRecibo = (inv) => {
+    printReceipt(inv);
   };
 
   return (
