@@ -27,7 +27,19 @@ const AdminAlertas = () => {
     if (formData.ampm === 'PM' && hourNum < 12) hourNum += 12;
     if (formData.ampm === 'AM' && hourNum === 12) hourNum = 0;
     const horaHHmm = `${String(hourNum).padStart(2, '0')}:${formData.minuto || '00'}`;
-    const fechaISO = formData.fecha || new Date().toISOString().split('T')[0];
+    
+    let fechaISO = '';
+    if (formData.fecha) {
+      const parts = String(formData.fecha).trim().split(/[-/]/);
+      if (parts.length === 3 && parts[0].length === 4) {
+        fechaISO = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+      } else {
+        const d = new Date(formData.fecha);
+        fechaISO = !isNaN(d.getTime()) ? d.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+      }
+    } else {
+      fechaISO = new Date().toISOString().split('T')[0];
+    }
 
     const tipoMap = {
       'ROJO': 'red',
@@ -83,6 +95,7 @@ const AdminAlertas = () => {
       fecha: fechaFormat,
       motivo: formData.motivo,
       descripcion: formData.descripcion,
+      estado: 'activa',
       icono: getAlertIcon(publishedAlert)
     };
 

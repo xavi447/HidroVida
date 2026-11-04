@@ -225,13 +225,20 @@ export const EstacionesActivasCard = ({ stationsActive = 24, totalStations = 28,
 
 export const AlertasActivasCard = ({ count, alerts }) => {
   const { alertsData } = useContext(DataContext) || {};
-  const currentList = alerts || alertsData || [];
+  const currentList = alerts !== undefined && alerts !== null ? alerts : (alertsData || []);
 
   const activeCount = count !== undefined 
     ? count 
-    : currentList.filter(a => a.severity === 'ALTA' || a.tipo === 'red' || a.severity === 'MEDIA' || a.tipo === 'yellow').length;
+    : currentList.filter(a => a.estado ? a.estado === 'activa' : true).length;
 
   const subtitle = activeCount === 1 ? 'Requiere atención' : 'Requieren atención';
+
+  const handleScrollToConsole = () => {
+    const el = document.getElementById('admin-control-console');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <Card
@@ -240,7 +247,7 @@ export const AlertasActivasCard = ({ count, alerts }) => {
       subtitle={subtitle}
       icon={iconAlertas}
       actionText="Ver todas las alertas →"
-      onActionClick={(e) => e?.preventDefault?.()}
+      onActionClick={handleScrollToConsole}
       className="card-alertas-activas"
     />
   );

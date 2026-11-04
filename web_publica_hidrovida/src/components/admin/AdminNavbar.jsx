@@ -17,7 +17,6 @@ import iconAlertaSelected from '../../assets/icon-notificacion_seleccionado.svg'
 import iconPanel from '../../assets/Vector admin sin seleccionar (4).svg';
 import iconPanelSelected from '../../assets/ion_speedometer.svg';
 import iconPerfil from '../../assets/icon-perfil.svg';
-import iconSalir from '../../assets/Salir.svg';
 
 const AdminNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

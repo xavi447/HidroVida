@@ -17,8 +17,13 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
   const confirmDelete = async () => {
     if (alertToDelete) {
       const token = localStorage.getItem('token');
+      const idToDeactivate = alertToDelete.id_alerta || alertToDelete.id;
+
+      // Actualización reactiva inmediata en el estado compartido
+      const updatedAlerts = (alertsData || []).filter(a => a.id !== idToDeactivate && a.id_alerta !== idToDeactivate);
+      setAlertsData(updatedAlerts);
+
       try {
-        const idToDeactivate = alertToDelete.id_alerta || alertToDelete.id;
         if (token && idToDeactivate) {
           await fetch(`/api/alerts/${idToDeactivate}/deactivate`, {
             method: 'PATCH',
@@ -32,10 +37,7 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
       }
 
       if (refreshAlerts) {
-        refreshAlerts();
-      } else {
-        const updatedAlerts = (alertsData || []).filter(a => a.id !== alertToDelete.id && a.id_alerta !== alertToDelete.id);
-        setAlertsData(updatedAlerts);
+        setTimeout(() => refreshAlerts(), 400);
       }
 
       setAlertToDelete(null);

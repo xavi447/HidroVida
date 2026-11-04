@@ -17,7 +17,6 @@ import iconAlertaSelected from '../assets/icon-notificacion_seleccionado.svg';
 
 import iconPerfil from '../assets/icon-perfil.svg';
 import iconRecibos from '../assets/Icon-recibo.svg';
-import iconSalir from '../assets/Salir.svg';
 import facebookIcon from '../assets/facebook.svg';
 import instaIcon from '../assets/insta.svg';
 
@@ -51,13 +50,6 @@ const LayoutUsuarioAU = () => {
     }
     return () => { document.body.style.overflow = ''; };
   }, [mobileMenuOpen]);
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setMobileMenuOpen(false);
-    navigate('/Login');
-  };
 
   const getDisplayName = () => {
     const raw = currentUser?.nombre || currentUser?.nombre_completo;

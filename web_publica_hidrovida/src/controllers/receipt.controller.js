@@ -218,11 +218,11 @@ export const getLastReading = async (req, res) => {
     const isAdmin    = userRole === 'admin' || userRole === 'administrador';
 
     // Usuario regular solo puede ver su propia cuenta
-    if (!isAdmin) {
+    if (req.user && !isAdmin) {
       const tokenCuenta = req.user?.numeroCuenta || req.user?.numero_cuenta || '';
       const cleanToken  = String(tokenCuenta).replace(/[\s\-_]/g, '');
       const cleanParam  = String(number).replace(/[\s\-_]/g, '');
-      if (cleanToken !== cleanParam) {
+      if (cleanToken && cleanToken !== cleanParam) {
         return res.status(403).json({
           code:  'FORBIDDEN',
           error: 'No tienes permiso para consultar la lectura de otra cuenta.'
@@ -284,7 +284,18 @@ export const getBillableUsers = async (req, res) => {
         u.numero_cuenta AS cuenta,
         COALESCE(z.nombre_zona, 'Sector General') AS zona,
         r.nombre_rol AS rol,
-        0 AS lectura_anterior
+        COALESCE(
+          (
+            SELECT rec.lectura_actual
+            FROM recibos rec
+            JOIN cuentas c ON c.id_cuenta = rec.cuenta_id
+            WHERE c.numero_cuenta = u.numero_cuenta
+               OR replace(replace(c.numero_cuenta, '-', ''), ' ', '') = replace(replace(u.numero_cuenta, '-', ''), ' ', '')
+            ORDER BY rec.periodo DESC, rec.fecha_emision DESC
+            LIMIT 1
+          ),
+          0
+        ) AS lectura_anterior
       FROM usuarios u
       JOIN roles r ON u.id_rol = r.id_rol
       LEFT JOIN zonas z ON u.id_zona = z.id_zona

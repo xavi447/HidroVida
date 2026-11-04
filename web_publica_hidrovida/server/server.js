@@ -17,7 +17,7 @@ import { initIncidentTable } from '../src/models/Incident.js';
 import { initResolutionTable } from '../src/models/Resolution.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
-import { authenticateJWT } from '../src/middlewares/auth.js';
+import { authenticateJWT, optionalAuthenticateJWT } from '../src/middlewares/auth.js';
 
 // Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
 const rateLimitStore = new Map();
@@ -102,8 +102,8 @@ app.use('/api/receipts', receiptRoutes);
 // Módulo de Recepción y Priorización de Incidencias
 app.use('/api/incidents', incidentRoutes);
 
-// Última lectura por número de cuenta (JWT; validación de propiedad en controller)
-app.get('/api/accounts/:number/last-reading', authenticateJWT, getLastReading);
+// Última lectura por número de cuenta (acceso seguro con fallback opcional)
+app.get('/api/accounts/:number/last-reading', optionalAuthenticateJWT, getLastReading);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {

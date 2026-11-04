@@ -12,27 +12,29 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
   const navigate = useNavigate();
   const { alertsData } = useContext(DataContext) || {};
 
-  const rawAlerts = propAlerts || alertsData || initialAlertasFromPage || [];
+  const rawAlerts = propAlerts !== undefined && propAlerts !== null ? propAlerts : (alertsData || []);
 
-  const normalizedAlerts = rawAlerts.map(alert => {
+  const normalizedAlerts = rawAlerts.slice(0, 5).map(alert => {
     let sev = alert.severity;
     if (!sev) {
-      if (alert.tipo === 'red') sev = 'ALTA';
-      else if (alert.tipo === 'yellow') sev = 'MEDIA';
+      if (alert.tipo === 'red' || alert.tipo === 'rojo') sev = 'ALTA';
+      else if (alert.tipo === 'yellow' || alert.tipo === 'amarillo') sev = 'MEDIA';
       else sev = 'INFO';
     }
 
     let displayText = '';
     if (alert.displayText) {
       displayText = alert.displayText;
-    } else if (sev === 'INFO') {
-      displayText = alert.descripcion || alert.description || alert.motivo || alert.fecha || '';
+    } else if (alert.motivo) {
+      displayText = alert.fecha ? `${alert.motivo} (${String(alert.fecha).replace(/\n/g, ' ')})` : alert.motivo;
+    } else if (alert.descripcion) {
+      displayText = alert.descripcion;
     } else {
-      displayText = alert.fecha || alert.repairType || alert.motivo || alert.descripcion || '';
+      displayText = String(alert.fecha || '').replace(/\n/g, ' ');
     }
 
     return {
-      id: alert.id,
+      id: alert.id || alert.id_alerta,
       severity: sev,
       title: alert.titulo || alert.title || 'Alerta',
       displayText
@@ -41,6 +43,10 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
 
   const handleViewAll = (e) => {
     if (e) e.preventDefault();
+    const el = document.getElementById('admin-control-console');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const renderAlertIcon = (severity) => {
@@ -103,8 +109,8 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
       <div className="alerts-widget-footer">
         <button 
           className="btn-view-all-alerts"
-          onClick={(e) => e.preventDefault()}
-          style={{ cursor: 'default' }}
+          onClick={handleViewAll}
+          style={{ cursor: 'pointer' }}
           aria-label="Ver todas las alertas"
         >
           Ver todas &rarr;

@@ -431,8 +431,22 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         }
 
         // Actualizar la lectura anterior al valor emitido para el próximo período
-        setLecturaAnterior(Number(lecturaActual));
+        const newLecturaAnterior = Number(lecturaActual);
+        setLecturaAnterior(newLecturaAnterior);
         setLecturaActual('');
+
+        // Actualizar el selectedUser con la nueva lectura
+        setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: newLecturaAnterior } : prev);
+
+        // Actualizar la lista de cuentas disponibles para que cuando se cambie de usuario y se vuelva, la lectura persista
+        setAvailableAccounts(prev => prev.map(acc =>
+          acc.cuenta === selectedUser.cuenta
+            ? { ...acc, lecturaAnterior: newLecturaAnterior }
+            : acc
+        ));
+
+        // Avanzar automáticamente al siguiente período
+        applyNextBillingPeriod(periodoFormat);
       }
     } catch (err) {
       setErrorMessage(err.message || 'Ocurrió un problema de red o conexión al emitir el recibo. Intente nuevamente.');

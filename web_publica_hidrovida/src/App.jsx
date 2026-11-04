@@ -103,7 +103,9 @@ function App() {
         </Route>
         <Route element={<AuthLayout />}>
           <Route path="Login" element={<Login />} />
+          <Route path="login" element={<Login />} />
           <Route path="Register" element={<Register />} />
+          <Route path="register" element={<Register />} />
         </Route>
         {/* Alias: /home → /usuario/inicio para compatibilidad */}
         <Route path="/home" element={<Navigate to="/usuario/inicio" replace />} />

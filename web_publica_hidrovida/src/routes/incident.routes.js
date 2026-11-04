@@ -17,8 +17,8 @@ const router = express.Router();
  * ─────────────────────────────────────────────────────────────
  */
 
-// POST /api/incidents — Reportar una nueva incidencia (Público o Autenticado)
-router.post('/', optionalAuthenticateJWT, createIncident);
+// POST /api/incidents — Reportar una nueva incidencia (Solo usuario registrado/autenticado)
+router.post('/', authenticateJWT, createIncident);
 
 // GET /api/incidents — Consultar incidencias ordenadas por prioridad
 // (Admin ve todas, Usuario regular solo ve las propias; soporte de ?estado y ?solo_pendientes)
