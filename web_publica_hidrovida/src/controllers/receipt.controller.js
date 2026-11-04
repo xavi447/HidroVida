@@ -118,11 +118,20 @@ export const generateReceipt = async (req, res) => {
       txExecutor
     );
 
+    const userRow = await client.query(
+      `SELECT u.nombre_completo AS titular 
+       FROM cuentas c 
+       LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id 
+       WHERE c.id_cuenta = $1`,
+      [cuenta_id]
+    );
+    const titular = userRow.rows[0]?.titular || null;
+
     await client.query('COMMIT');
 
     return res.status(201).json({
       message: 'Recibo generado exitosamente.',
-      recibo:  formatReceiptDTO({ ...newReceipt, numero_cuenta })
+      recibo:  formatReceiptDTO({ ...newReceipt, numero_cuenta, titular })
     });
 
   } catch (err) {

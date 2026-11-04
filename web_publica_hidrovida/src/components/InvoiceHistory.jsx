@@ -11,7 +11,7 @@ const InvoiceHistory = () => {
 
   const states = ['Todos los estados', 'Pagado', 'Pendiente', 'Vencido'];
 
-  useEffect(() => {
+  const fetchHistory = React.useCallback(() => {
     const token = localStorage.getItem('token');
     if (!token) {
       setLoading(false);
@@ -29,7 +29,7 @@ const InvoiceHistory = () => {
             lecturaAnt: `${r.lectura_anterior} m³`,
             lecturaAct: `${r.lectura_actual} m³`,
             consumo: `${r.consumo} m³`,
-            total: `$${Number(r.total).toFixed(2)}`,
+            total: `${Number(r.total).toFixed(2)}`,
             estado: r.estado || 'Pendiente'
           }));
           setHistoryData(mapped);
@@ -38,6 +38,26 @@ const InvoiceHistory = () => {
       .catch(err => console.warn('Error al cargar historial de recibos:', err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    fetchHistory();
+
+    const handleCreated = () => fetchHistory();
+    window.addEventListener('receipt-created', handleCreated);
+
+    const handleStorage = (e) => {
+      if (e.key === 'last_receipt_generated') fetchHistory();
+    };
+    window.addEventListener('storage', handleStorage);
+
+    const timer = setInterval(fetchHistory, 3000);
+
+    return () => {
+      window.removeEventListener('receipt-created', handleCreated);
+      window.removeEventListener('storage', handleStorage);
+      clearInterval(timer);
+    };
+  }, [fetchHistory]);
 
   const toggleDropdown = () => setIsDropdownOpen(!isDropdownOpen);
   

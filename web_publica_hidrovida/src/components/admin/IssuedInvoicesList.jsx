@@ -74,7 +74,7 @@ const IssuedInvoicesList = ({
           <table className="issued-table">
             <thead>
               <tr>
-                <th>Cuenta</th>
+                <th>Titular</th>
                 <th>Mes / Periodo</th>
                 <th>Lecturas (Ant / Act)</th>
                 <th>Consumo</th>
@@ -94,7 +94,7 @@ const IssuedInvoicesList = ({
                 </tr>
               ) : (
                 filteredInvoices.map((inv, index) => {
-                  const accountDisplay = inv.idDisplay || (inv.cuenta && inv.cuenta.startsWith('#') ? inv.cuenta : (inv.numero_cuenta ? `#${inv.numero_cuenta.slice(-4)}` : `#${inv.id || index + 1}`));
+                  const titularDisplay = inv.titular || inv.nombre || (inv.numero_cuenta ? `Cuenta ${inv.numero_cuenta}` : `Usuario ${inv.id || index + 1}`);
                   const readings = inv.lectura_anterior !== undefined && inv.lectura_actual !== undefined
                     ? `${Number(inv.lectura_anterior).toFixed(1)} / ${Number(inv.lectura_actual).toFixed(1)} m³`
                     : '--';
@@ -102,7 +102,7 @@ const IssuedInvoicesList = ({
                   return (
                     <tr key={inv.id || inv.id_recibo || index}>
                       <td className="td-account-id font-bold">
-                        {accountDisplay}
+                        {titularDisplay}
                       </td>
 
                       <td>

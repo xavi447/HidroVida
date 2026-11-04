@@ -105,7 +105,9 @@ export const generateReceiptHtml = (inv = {}) => {
   const cuotaBaseNum = Number(inv.cuota_base !== undefined ? inv.cuota_base : (inv.cuotaBase || 4.50));
   const precioM3Num = 1.50;
   const costoConsumoNum = Number(inv.costo_consumo !== undefined ? inv.costo_consumo : (consumoNum * precioM3Num));
-  const totalNum = Number(inv.total !== undefined ? inv.total : (inv.totalFacturado || (cuotaBaseNum + costoConsumoNum)));
+  const rawTotal = Number(inv.total !== undefined ? inv.total : (inv.totalFacturado !== undefined ? inv.totalFacturado : 0));
+  const calculatedTotal = cuotaBaseNum + costoConsumoNum;
+  const totalNum = rawTotal > 0 ? rawTotal : calculatedTotal;
 
   const cuotaBase = cuotaBaseNum.toFixed(2);
   const precioM3 = precioM3Num.toFixed(2);
@@ -288,12 +290,12 @@ export const generateReceiptHtml = (inv = {}) => {
     </div>
 
     <div class="data-row">
-      <span class="label">No. Cuenta / ID:</span>
-      <span class="value bold">${cuentaDisplay}</span>
-    </div>
-    <div class="data-row">
       <span class="label">Usuario:</span>
       <span class="value bold">${nombreUsuario}</span>
+    </div>
+    <div class="data-row">
+      <span class="label">No. Cuenta / ID:</span>
+      <span class="value bold">${cuentaDisplay}</span>
     </div>
     <div class="data-row">
       <span class="label">Periodo Facturado:</span>

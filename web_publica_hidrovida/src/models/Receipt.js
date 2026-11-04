@@ -127,8 +127,8 @@ export const ReceiptModel = {
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
       LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
-      WHERE  r.cuenta_id = $1
-      ORDER  BY r.periodo DESC, r.fecha_emision DESC
+      WHERE  r.cuenta_id = $1 OR replace(replace(c.numero_cuenta, '-', ''), ' ', '') = (SELECT replace(replace(numero_cuenta, '-', ''), ' ', '') FROM cuentas WHERE id_cuenta = $1)
+      ORDER  BY r.periodo DESC, r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql, [cuenta_id]);
     return result.rows;
@@ -143,7 +143,7 @@ export const ReceiptModel = {
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
       LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
-      ORDER  BY r.fecha_emision DESC
+      ORDER  BY r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql);
     return result.rows;

@@ -62,16 +62,6 @@ export const validateReceiptInput = (input = {}) => {
     errors.push('La "lectura_actual" debe ser un número no negativo.');
   }
 
-  // 4. lectura_actual >= lectura_anterior
-  if (
-    errors.length === 0 &&
-    Number(lectura_actual) < Number(lectura_anterior)
-  ) {
-    errors.push(
-      'La "lectura_actual" no puede ser menor que la "lectura_anterior".'
-    );
-  }
-
   const cleanData = {
     numero_cuenta:    String(numero_cuenta).trim(),
     periodo:          String(periodo).trim(),

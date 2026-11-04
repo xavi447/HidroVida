@@ -41,7 +41,7 @@ export const calculateReceipt = async ({ lectura_anterior, lectura_actual, tarif
   // NUMERIC seguro: operar con strings de 2 decimales
   const lanterior  = Number(lectura_anterior);
   const lactual   = Number(lectura_actual);
-  const consumo   = lactual - lanterior;                          // m³ consumidos
+  const consumo   = (lactual >= lanterior) ? (lactual - lanterior) : lactual;                          // m³ consumidos
 
   const cuota_base    = Number(activeTarifa.cuota_base);
   const precio_m3     = Number(activeTarifa.precio_m3);

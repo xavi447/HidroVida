@@ -155,7 +155,7 @@ const AdminIncidents = () => {
 
       <IncidentsList 
         incidents={sortedIncidents}
-        onOpenResolve={setResolvingIncident}
+        onOpenResolve={(inc) => { setSelectedIncident(null); setResolvingIncident(inc); }}
         onResolve={handleResolve}
         isLoading={isLoading}
         error={error}
@@ -163,7 +163,7 @@ const AdminIncidents = () => {
         onCardClick={setSelectedIncident}
       />
       
-      {selectedIncident && (
+      {selectedIncident && !resolvingIncident && (
         <IncidentDetailModal 
           incident={selectedIncident} 
           onClose={() => setSelectedIncident(null)}

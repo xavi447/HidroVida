@@ -32,7 +32,6 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
   // Lecturas
   const [lecturaAnterior, setLecturaAnterior] = useState(0);
-  const [allowManualLecturaAnt, setAllowManualLecturaAnt] = useState(false);
   const [lecturaActual, setLecturaActual] = useState('');
 
   // Estados de proceso y alertas de validación
@@ -303,18 +302,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       };
     }
 
-    if (act < ant) {
-      return {
-        consumo: 0,
-        cuotaBase,
-        costoConsumo: 0,
-        total: cuotaBase,
-        isValid: false,
-        error: 'La lectura actual no puede ser menor a la lectura anterior registrada.'
-      };
-    }
 
-    const consumo = Math.round((act - ant) * 100) / 100;
+
+    const consumo = (act >= ant) ? Math.round((act - ant) * 100) / 100 : Math.round(act * 100) / 100;
     const costoConsumo = Math.round((consumo * precioM3) * 100) / 100;
     const total = Math.round((cuotaBase + costoConsumo) * 100) / 100;
 
@@ -408,19 +398,22 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       }
 
       if (responseOk) {
-        const receiptItem = createdReceipt || {
-          id: Date.now(),
-          cuenta_id: selectedUser.id,
+        const titular = (createdReceipt && createdReceipt.titular) || selectedUser.nombre;
+        const receiptItem = {
+          id: createdReceipt?.id || createdReceipt?.id_recibo || Date.now(),
+          id_recibo: createdReceipt?.id_recibo || createdReceipt?.id || Date.now(),
+          cuenta_id: createdReceipt?.cuenta_id || selectedUser.id,
           idDisplay: selectedUser.idDisplay || `#${selectedUser.cuenta.slice(-4)}`,
           numero_cuenta: selectedUser.cuenta,
-          titular: selectedUser.nombre,
-          periodo: periodoDisplay,
+          titular: titular,
+          nombre: titular,
+          periodo: createdReceipt?.periodo || periodoDisplay,
           lectura_anterior: Number(lecturaAnterior),
           lectura_actual: Number(lecturaActual),
-          consumo: calculation.consumo,
-          total: calculation.total,
-          estado: 'Emitido',
-          fecha_emision: new Date().toISOString()
+          consumo: createdReceipt?.consumo !== undefined ? Number(createdReceipt.consumo) : calculation.consumo,
+          total: createdReceipt?.total !== undefined ? Number(createdReceipt.total) : calculation.total,
+          estado: createdReceipt?.estado || 'Emitido',
+          fecha_emision: createdReceipt?.fecha_emision || new Date().toISOString()
         };
 
         setGeneratedReceiptData(receiptItem);
@@ -429,6 +422,16 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         if (onReceiptGenerated) {
           onReceiptGenerated(receiptItem);
         }
+
+        // Emitir evento para actualización en tiempo real en la pantalla de usuario
+        window.dispatchEvent(new CustomEvent('receipt-created', { detail: receiptItem }));
+        try {
+          localStorage.setItem('last_receipt_generated', JSON.stringify({
+            timestamp: Date.now(),
+            numero_cuenta: selectedUser.cuenta,
+            ...receiptItem
+          }));
+        } catch (_) {}
 
         // Actualizar la lectura anterior al valor emitido para el próximo período
         const newLecturaAnterior = Number(lecturaActual);
@@ -545,7 +548,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       <form onSubmit={handleSubmit} className="gen-inv-form">
         {/* 1. SELECCIONAR USUARIO */}
         <div className="form-group-block">
-          <label className="form-label">Seleccionar Usuario (Número de Cuenta)</label>
+          <label className="form-label">Seleccionar Usuario</label>
 
           {/* Barra de búsqueda para filtrar la lista o ingresar cuenta directamente */}
           <div className="search-filter-input-wrap">
@@ -579,7 +582,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
                     <option value="">-- Seleccione un usuario / cuenta --</option>
                     {filteredUsers.map((user, idx) => (
                       <option key={user.id || user.cuenta || idx} value={user.cuenta}>
-                        {user.idDisplay ? `${user.idDisplay} - ` : ''}{user.nombre || user.cuenta} ({user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
+                        {user.nombre || user.cuenta} (Cuenta: {user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
                       </option>
                     ))}
                   </>
@@ -639,18 +642,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
         {/* 3. LECTURA ANTERIOR */}
         <div className="form-group-block">
-          <div className="label-with-toggle-row">
-            <label className="form-label">Lectura Anterior (m³)</label>
-            <label className="checkbox-toggle-label">
-              <input
-                type="checkbox"
-                checked={allowManualLecturaAnt}
-                onChange={(e) => setAllowManualLecturaAnt(e.target.checked)}
-                disabled={isSubmitting}
-              />
-              <span>Modificar manualmente</span>
-            </label>
-          </div>
+          <label className="form-label">Lectura Anterior (m³)</label>
 
           <div className="input-with-icon-wrap">
             <div className="square-prefix-icon prefix-anterior">
@@ -661,9 +653,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               min="0"
               step="0.01"
               value={lecturaAnterior}
-              onChange={(e) => setLecturaAnterior(e.target.value)}
-              disabled={!allowManualLecturaAnt || isSubmitting}
-              className={`styled-number-input ${!allowManualLecturaAnt ? 'read-only' : ''}`}
+              readOnly
+              disabled
+              className="styled-number-input read-only"
             />
           </div>
         </div>
@@ -758,8 +750,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
             {generatedReceiptData && (
               <div className="modal-receipt-summary">
                 <div className="summary-row">
+                  <span><strong>Usuario:</strong> {generatedReceiptData.titular || (selectedUser && selectedUser.nombre)}</span>
                   <span><strong>Cuenta:</strong> {generatedReceiptData.numero_cuenta}</span>
-                  <span><strong>Período:</strong> {generatedReceiptData.periodo}</span>
                 </div>
                 <div className="summary-row">
                   <span><strong>Consumo:</strong> {generatedReceiptData.consumo} m³</span>

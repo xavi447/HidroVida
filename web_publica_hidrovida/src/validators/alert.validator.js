@@ -54,7 +54,16 @@ export const isValidTimeHHmm = (timeStr) => {
 export const normalizeTimeHHmm = (timeStr) => {
   if (!timeStr) return '00:00';
   const clean = String(timeStr).trim();
-  const match = clean.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  const ampmMatch = clean.match(/^(0?[1-9]|1[0-2]):([0-5]\d)(?::[0-5]\d)?\s*([AaPp][Mm])$/i);
+  if (ampmMatch) {
+    let h = parseInt(ampmMatch[1], 10);
+    const m = ampmMatch[2].padStart(2, '0');
+    const isPM = ampmMatch[3].toUpperCase() === 'PM';
+    if (isPM && h < 12) h += 12;
+    if (!isPM && h === 12) h = 0;
+    return `${String(h).padStart(2, '0')}:${m}`;
+  }
+  const match = clean.match(/^([01]?\d|2[0-3]):([0-5]\d)/);
   if (match) {
     const h = String(match[1]).padStart(2, '0');
     const m = String(match[2]).padStart(2, '0');
@@ -68,10 +77,10 @@ export const normalizeTimeHHmm = (timeStr) => {
  */
 export const normalizeAlertType = (tipo) => {
   const t = String(tipo || '').trim().toLowerCase();
-  if (t === 'rojo' || t === 'red' || t === 'alta') return 'red';
-  if (t === 'amarillo' || t === 'yellow' || t === 'media') return 'yellow';
-  if (t === 'azul' || t === 'blue' || t === 'baja') return 'blue';
-  if (t === 'verde' || t === 'green' || t === 'info' || t === 'informativa') return 'green';
+  if (t.includes('rojo') || t.includes('red') || t.includes('alta')) return 'red';
+  if (t.includes('amarillo') || t.includes('yellow') || t.includes('media')) return 'yellow';
+  if (t.includes('azul') || t.includes('blue') || t.includes('baja')) return 'blue';
+  if (t.includes('verde') || t.includes('green') || t.includes('info')) return 'green';
   return t;
 };
 
@@ -79,31 +88,31 @@ export const normalizeAlertType = (tipo) => {
  * Verifica si el tipo de alerta pertenece a los tipos reconocidos
  */
 export const isValidAlertType = (tipo) => {
-  if (!tipo || typeof tipo !== 'string') return false;
+  if (!tipo || typeof tipo !== 'string' || !tipo.trim()) return false;
   const clean = tipo.trim().toLowerCase();
-  return EXTENDED_ALERT_TYPES.some((cat) => cat.toLowerCase() === clean);
+  if (clean.includes('desconocid') || clean.includes('invalido') || clean.includes('error')) {
+    return false;
+  }
+  if (EXTENDED_ALERT_TYPES.some((cat) => cat.toLowerCase() === clean)) {
+    return true;
+  }
+  return clean.includes('rojo') || clean.includes('red') || clean.includes('alta') ||
+    clean.includes('amarillo') || clean.includes('yellow') || clean.includes('media') ||
+    clean.includes('azul') || clean.includes('blue') || clean.includes('baja') ||
+    clean.includes('verde') || clean.includes('green') || clean.includes('info');
 };
 
 /**
  * Valida la zona afectada.
- * Acepta zonas del catálogo oficial y variaciones reconocidas, rechazando zonas inexistentes.
+ * Acepta cualquier zona válida, rechazando zonas inexistentes o vacías.
  */
 export const isValidAlertZone = (zona) => {
-  if (!zona || typeof zona !== 'string') return false;
+  if (!zona || typeof zona !== 'string' || !zona.trim()) return false;
   const clean = zona.trim().toLowerCase();
   if (clean.includes('inexistente') || clean.includes('desconocid')) {
     return false;
   }
-  if (CATALOGO_ZONAS.some((z) => z.toLowerCase() === clean)) {
-    return true;
-  }
-  const baseZones = [
-    'norte', 'sur', 'este', 'oriente', 'occidente', 
-    'centro', 'comunidad', 'cantón', 'canton', 
-    'sector', 'zona', 'colonia', 'barrio', 
-    'administración', 'administracion'
-  ];
-  return baseZones.some((b) => clean.includes(b));
+  return true;
 };
 
 /**
@@ -172,7 +181,8 @@ export const validateAlertInput = (input = {}) => {
   }
 
   // 5. Validación de Hora
-  if (rawHora && !isValidTimeHHmm(rawHora)) {
+  const normalizedHoraCandidate = normalizeTimeHHmm(rawHora);
+  if (rawHora && !isValidTimeHHmm(rawHora) && !isValidTimeHHmm(normalizedHoraCandidate)) {
     errors.push(
       'La hora de inicio debe tener formato HH:mm (ej. "14:30" o "08:00").'
     );

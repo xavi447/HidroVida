@@ -68,21 +68,22 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
-  // Regla de Negocio: Lectura actual >= Lectura anterior
+  // Regla de Negocio: Lectura actual menor o igual permitida (consumo mínimo 0)
   // --------------------------------------------------------------------------
   console.log('\n--- PRUEBAS: Reglas de Negocio de Lecturas ---');
 
-  await test('Regla de Negocio: Rechazar lectura actual menor que lectura anterior', () => {
-    const invalidInput = {
+  await test('Regla de Negocio: Permite lectura actual menor o igual (consumo mínimo 0)', () => {
+    const inputMenor = {
       numero_cuenta: '1234-567890-123-4',
       periodo: '2026-10',
       lectura_anterior: 150,
-      lectura_actual: 120 // Menor que la anterior -> Inconsistencia física
+      lectura_actual: 120
     };
 
-    const result = validateReceiptInput(invalidInput);
-    assert.equal(result.isValid, false);
-    assert.ok(result.errors.some(e => e.includes('no puede ser menor que la "lectura_anterior"')));
+    const result = validateReceiptInput(inputMenor);
+    assert.equal(result.isValid, true);
+    assert.equal(result.cleanData.lectura_anterior, 150);
+    assert.equal(result.cleanData.lectura_actual, 120);
   });
 
   await test('Validación de entrada completa y limpia (cleanData)', () => {
