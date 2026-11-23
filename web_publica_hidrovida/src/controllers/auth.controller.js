@@ -1,25 +1,15 @@
-import { query } from '../../server/db.js';
-import pg from 'pg';
+import { query, pool } from '../../server/db.js';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { normalizeAccount, validateAccountFormat } from '../utils/accountValidation.js';
 import { AccountModel } from '../models/Account.js';
-import { hashPassword, comparePassword, validatePasswordStrength } from '../utils/password.js';
+import { hashPassword, validatePasswordStrength } from '../utils/password.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 dotenv.config({ path: path.join(__dirname, '../../server/.env') });
-
-const { Pool } = pg;
-const pool = new Pool({
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  database: process.env.DB_NAME,
-});
 
 /**
  * Tarea 3: POST /api/auth/validate-account
@@ -84,7 +74,7 @@ export const checkAccountExists = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error en validate-account:', error);
+    console.error('Error en validate-account:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_SERVER_ERROR',
       message: 'Ocurrió un error interno al validar el número de cuenta.'
@@ -262,7 +252,7 @@ export const registerUser = async (req, res) => {
     if (client) {
       try { await client.query('ROLLBACK'); } catch (e) { /* ignore rollback error */ }
     }
-    console.error('Error en registerUser:', error);
+    console.error('Error en registerUser:', error.message);
 
     if (error.code === '23505') {
       return res.status(409).json({

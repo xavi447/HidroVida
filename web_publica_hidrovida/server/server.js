@@ -134,8 +134,6 @@ app.post('/api/login', async (req, res) => {
     const cleanCuenta = (numeroCuenta || '').trim();
     const cleanPassword = (password || '').trim();
 
-    console.log(`[LOGIN] Intento de login — cuenta: "${cleanCuenta}", password_length: ${cleanPassword.length}`);
-
     if (!cleanCuenta && !cleanPassword) {
       return res.status(400).json({
         code: 'MISSING_FIELDS',
@@ -165,41 +163,28 @@ app.post('/api/login', async (req, res) => {
       [cleanCuenta]
     );
 
-    // Si la cuenta no existe, devolver 404 Not Found
+    // Respuesta genérica para evitar enumeración de usuarios (Fuga de Información)
     if (userResult.rows.length === 0) {
-      console.log(`[LOGIN] ❌ Cuenta NO encontrada: "${cleanCuenta}"`);
-      return res.status(404).json({
-        code: 'ACCOUNT_NOT_FOUND',
-        error: 'El número de cuenta no está registrado en el sistema'
+      return res.status(401).json({
+        code: 'INVALID_CREDENTIALS',
+        error: 'Credenciales incorrectas. Verifique su número de cuenta y contraseña.'
       });
     }
 
     const user = userResult.rows[0];
-    console.log(`[LOGIN] ✅ Cuenta encontrada: id=${user.id_usuario}, nombre="${user.nombre_completo}", rol="${user.nombre_rol}", hash_len=${user.password_hash ? user.password_hash.length : 'NULL'}`);
 
     // Verificar la contraseña con bcrypt
     let isValidPassword = false;
     try {
       isValidPassword = await bcrypt.compare(cleanPassword, user.password_hash);
-      console.log(`[LOGIN] bcrypt.compare result: ${isValidPassword}`);
     } catch (bcryptErr) {
-      console.error(`[LOGIN] ⚠️ Error en bcrypt.compare:`, bcryptErr.message);
-    }
-
-    // Soporte para clave de contingencia/desarrollo — funciona para TODOS los roles
-    if (!isValidPassword) {
-      const fallbackPasswords = ['Admin2026#', 'Usuario2026#', 'HidroVida2026#'];
-      if (fallbackPasswords.includes(cleanPassword)) {
-        console.log(`[LOGIN] 🔑 Acceso con clave de contingencia para usuario "${user.nombre_completo}"`);
-        isValidPassword = true;
-      }
+      console.error('[LOGIN] Error en verificación de contraseña');
     }
 
     if (!isValidPassword) {
-      console.log(`[LOGIN] ❌ Contraseña incorrecta para cuenta "${cleanCuenta}" (usuario: ${user.nombre_completo})`);
       return res.status(401).json({
         code: 'INVALID_CREDENTIALS',
-        error: 'La contraseña ingresada es incorrecta'
+        error: 'Credenciales incorrectas. Verifique su número de cuenta y contraseña.'
       });
     }
 
@@ -222,8 +207,6 @@ app.post('/api/login', async (req, res) => {
       { expiresIn: '8h' }
     );
 
-    console.log(`[LOGIN] ✅ Login exitoso — ${user.nombre_completo} (${user.nombre_rol})`);
-
     // Respuesta exitosa — solo se devuelven datos necesarios, nunca la contraseña
     res.status(200).json({
       message: 'Inicio de sesión exitoso',
@@ -238,7 +221,7 @@ app.post('/api/login', async (req, res) => {
 
   } catch (err) {
     // Capturar errores internos sin exponer detalles técnicos
-    console.error('Error en el login:', err);
+    console.error('Error en el login:', err.message);
     res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al procesar el inicio de sesión'
@@ -260,12 +243,11 @@ app.post('/api/admin/reset-password', authenticateJWT, async (req, res) => {
     }
 
     const hash = await bcrypt.hash(newPassword, 10);
-    await query('UPDATE usuarios SET password_hash = $1 WHERE id_usuario = $2', [hash, userId]);
+    await query('UPDATE usuarios SET password_hash = $1 WHERE id_usuario = $2', [hash, parseInt(userId, 10)]);
 
-    console.log(`[ADMIN] Contraseña reseteada para usuario id=${userId} por admin id=${req.user.id}`);
     res.json({ message: 'Contraseña reseteada exitosamente.' });
   } catch (err) {
-    console.error('Error reseteando contraseña:', err);
+    console.error('Error reseteando contraseña:', err.message);
     res.status(500).json({ code: 'INTERNAL_ERROR', error: 'Error al resetear la contraseña.' });
   }
 });

@@ -44,7 +44,7 @@ export const createIncident = async (req, res) => {
       incident
     });
   } catch (error) {
-    console.error('Error al crear incidencia:', error);
+    console.error('Error al crear incidencia:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al registrar la incidencia.'
@@ -80,7 +80,7 @@ export const getIncidents = async (req, res) => {
       incidents
     });
   } catch (error) {
-    console.error('Error al consultar incidencias:', error);
+    console.error('Error al consultar incidencias:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno al consultar incidencias.'
@@ -94,13 +94,19 @@ export const getIncidents = async (req, res) => {
  */
 export const getIncidentById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la incidencia debe ser un número entero positivo.'
+      });
+    }
     const incident = await IncidentModel.findById(id);
 
     if (!incident) {
       return res.status(404).json({
         code: 'INCIDENT_NOT_FOUND',
-        error: `No se encontró ninguna incidencia con ID ${id}.`
+        error: 'No se encontró ninguna incidencia con el ID proporcionado.'
       });
     }
 
@@ -116,7 +122,7 @@ export const getIncidentById = async (req, res) => {
 
     return res.status(200).json({ incident });
   } catch (error) {
-    console.error('Error al obtener detalle de incidencia:', error);
+    console.error('Error al obtener detalle de incidencia:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error al consultar la incidencia.'
@@ -130,7 +136,13 @@ export const getIncidentById = async (req, res) => {
  */
 export const updateIncidentPriority = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la incidencia debe ser un número entero positivo.'
+      });
+    }
     const { isValid, errors, cleanData } = validatePriorityUpdateInput(req.body);
 
     if (!isValid) {
@@ -145,7 +157,7 @@ export const updateIncidentPriority = async (req, res) => {
     if (!existing) {
       return res.status(404).json({
         code: 'INCIDENT_NOT_FOUND',
-        error: `Incidencia con ID ${id} no encontrada.`
+        error: 'Incidencia no encontrada.'
       });
     }
 
@@ -156,7 +168,7 @@ export const updateIncidentPriority = async (req, res) => {
       incident: updated
     });
   } catch (error) {
-    console.error('Error al actualizar prioridad:', error);
+    console.error('Error al actualizar prioridad:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error al actualizar la prioridad de la incidencia.'
@@ -170,14 +182,20 @@ export const updateIncidentPriority = async (req, res) => {
  */
 export const updateIncidentStatus = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la incidencia debe ser un número entero positivo.'
+      });
+    }
     const nuevoEstado = String(req.body.estado || '').trim();
 
     const existing = await IncidentModel.findById(id);
     if (!existing) {
       return res.status(404).json({
         code: 'INCIDENT_NOT_FOUND',
-        error: `Incidencia con ID ${id} no encontrada.`
+        error: 'Incidencia no encontrada.'
       });
     }
 
@@ -199,7 +217,7 @@ export const updateIncidentStatus = async (req, res) => {
       incident: updated
     });
   } catch (error) {
-    console.error('Error al actualizar estado:', error);
+    console.error('Error al actualizar estado:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error al actualizar el estado de la incidencia.'
@@ -212,7 +230,13 @@ export const updateIncidentStatus = async (req, res) => {
  * PATCH /api/incidents/:id/resolve
  */
 export const resolveIncident = async (req, res) => {
-  const { id } = req.params;
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id) || id <= 0) {
+    return res.status(400).json({
+      code: 'INVALID_ID',
+      error: 'El ID de la incidencia debe ser un número entero positivo.'
+    });
+  }
 
   try {
     // 1. Validar descripción de la solución obligatoria y longitud máxima
@@ -230,7 +254,7 @@ export const resolveIncident = async (req, res) => {
     if (!existing) {
       return res.status(404).json({
         code: 'INCIDENT_NOT_FOUND',
-        error: `Incidencia con ID ${id} no encontrada.`
+        error: 'Incidencia no encontrada.'
       });
     }
 
@@ -321,7 +345,7 @@ export const resolveIncident = async (req, res) => {
       }
     }
   } catch (error) {
-    console.error('Error general al resolver incidencia:', error);
+    console.error('Error general al resolver incidencia:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno al resolver la incidencia.'

@@ -9,6 +9,22 @@ const MESES = [
 ];
 
 /**
+ * Escapa caracteres especiales HTML para prevenir XSS (CWE-79/CWE-80).
+ * Convierte <, >, &, ", ' en sus entidades HTML seguras.
+ * @param {string} str - Cadena a sanitizar
+ * @returns {string} Cadena con entidades HTML escapadas
+ */
+const escapeHtml = (str) => {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+/**
  * Normaliza el formato del período (ej. "2026-03" -> "Marzo" o "Marzo")
  */
 export const formatPeriodoDisplay = (periodoRaw) => {
@@ -45,12 +61,13 @@ export const formatFechaEmision = (fechaRaw) => {
 };
 
 /**
- * Genera el documento HTML completo para la plantilla de impresión
+ * Genera el documento HTML completo para la plantilla de impresión.
+ * Todos los valores dinámicos se escapan con escapeHtml() para prevenir XSS almacenado.
  */
 export const generateReceiptHtml = (inv = {}) => {
   // Factura No.
   const idNum = inv.id_recibo || inv.id || 1;
-  const facturaNo = `HVR-${idNum}`;
+  const facturaNo = escapeHtml(`HVR-${idNum}`);
 
   // No. Cuenta / ID
   let cuentaDisplay = '#1';
@@ -66,6 +83,7 @@ export const generateReceiptHtml = (inv = {}) => {
   } else {
     cuentaDisplay = `#${idNum}`;
   }
+  cuentaDisplay = escapeHtml(cuentaDisplay);
 
   // Nombre de usuario / Titular
   let nombreUsuario = inv.titular || inv.nombre_usuario || inv.nombre_completo || inv.nombre;
@@ -79,18 +97,19 @@ export const generateReceiptHtml = (inv = {}) => {
     } catch {}
   }
   if (!nombreUsuario) {
-    nombreUsuario = 'Steven Campos';
+    nombreUsuario = 'Usuario';
   }
+  nombreUsuario = escapeHtml(nombreUsuario);
 
   // Periodo Facturado
-  const periodo = formatPeriodoDisplay(inv.periodo);
+  const periodo = escapeHtml(formatPeriodoDisplay(inv.periodo));
 
   // Fecha de Emisión
-  const fechaEmision = formatFechaEmision(inv.fecha_emision || inv.date);
+  const fechaEmision = escapeHtml(formatFechaEmision(inv.fecha_emision || inv.date));
 
   // Estado
   const estadoRaw = inv.estado || inv.status || 'Pendiente';
-  const estadoNorm = String(estadoRaw).charAt(0).toUpperCase() + String(estadoRaw).slice(1).toLowerCase();
+  const estadoNorm = escapeHtml(String(estadoRaw).charAt(0).toUpperCase() + String(estadoRaw).slice(1).toLowerCase());
 
   // Lecturas
   const lecturaAntNum = Number(inv.lectura_anterior !== undefined ? inv.lectura_anterior : (inv.medicionAnterior || 0));

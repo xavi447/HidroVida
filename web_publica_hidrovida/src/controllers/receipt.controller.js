@@ -44,7 +44,7 @@ export const generateReceipt = async (req, res) => {
     if (!userResult.rows.length) {
       return res.status(404).json({
         code:  'ACCOUNT_NOT_FOUND',
-        error: `La cuenta "${numero_cuenta}" no está registrada en el sistema.`
+        error: 'La cuenta proporcionada no está registrada en el sistema.'
       });
     }
     // Insertar automáticamente en tabla cuentas para mantener consistencia
@@ -95,7 +95,7 @@ export const generateReceipt = async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(409).json({
         code:  'DUPLICATE_RECEIPT',
-        error: `Ya existe un recibo generado para la cuenta "${numero_cuenta}" en el período "${periodo}".`
+        error: 'Ya existe un recibo generado para esta cuenta en el período indicado.'
       });
     }
 
@@ -141,7 +141,7 @@ export const generateReceipt = async (req, res) => {
     if (err.code === '23505') {
       return res.status(409).json({
         code:  'DUPLICATE_RECEIPT',
-        error: `Ya existe un recibo para la cuenta "${numero_cuenta}" en el período "${periodo}".`
+        error: 'Ya existe un recibo para esta cuenta en el período indicado.'
       });
     }
 
@@ -329,10 +329,16 @@ export const getBillableUsers = async (req, res) => {
  */
 export const payReceipt = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID del recibo debe ser un número entero positivo.'
+      });
+    }
     const result = await pool.query(
       `UPDATE recibos SET estado = 'Pagado' WHERE id_recibo = $1 RETURNING *`,
-      [parseInt(id, 10)]
+      [id]
     );
     if (!result.rows.length) {
       return res.status(404).json({

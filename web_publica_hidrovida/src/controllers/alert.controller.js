@@ -58,7 +58,7 @@ export const createAlert = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error al publicar alerta:', error);
+    console.error('Error al publicar alerta:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al procesar la publicación de la alerta.'
@@ -92,7 +92,7 @@ export const getActiveAlerts = async (req, res) => {
     return res.status(200).json(activeList);
 
   } catch (error) {
-    console.error('Error al consultar alertas activas:', error);
+    console.error('Error al consultar alertas activas:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al consultar alertas activas.'
@@ -125,7 +125,7 @@ export const getPublicAlerts = async (req, res) => {
     return res.status(200).json(publicList);
 
   } catch (error) {
-    console.error('Error al consultar alertas públicas:', error);
+    console.error('Error al consultar alertas públicas:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al consultar alertas públicas.'
@@ -143,7 +143,7 @@ export const getAllAlerts = async (req, res) => {
     const list = rows.map((r) => formatAlertDTO(r, false));
     return res.status(200).json(list);
   } catch (error) {
-    console.error('Error al consultar todas las alertas:', error);
+    console.error('Error al consultar todas las alertas:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al consultar el listado de alertas.'
@@ -157,19 +157,25 @@ export const getAllAlerts = async (req, res) => {
  */
 export const getAlertById = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la alerta debe ser un número entero positivo.'
+      });
+    }
     const alert = await AlertModel.findById(id);
 
     if (!alert) {
       return res.status(404).json({
         code: 'ALERT_NOT_FOUND',
-        error: `No se encontró ninguna alerta con el ID ${id}.`
+        error: 'No se encontró ninguna alerta con el ID proporcionado.'
       });
     }
 
     return res.status(200).json(formatAlertDTO(alert, false));
   } catch (error) {
-    console.error('Error al consultar alerta por ID:', error);
+    console.error('Error al consultar alerta por ID:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor.'
@@ -184,13 +190,19 @@ export const getAlertById = async (req, res) => {
  */
 export const deactivateAlert = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la alerta debe ser un número entero positivo.'
+      });
+    }
 
     const existing = await AlertModel.findById(id);
     if (!existing) {
       return res.status(404).json({
         code: 'ALERT_NOT_FOUND',
-        error: `No se encontró la alerta con ID ${id} para desactivar.`
+        error: 'No se encontró la alerta para desactivar.'
       });
     }
 
@@ -205,7 +217,7 @@ export const deactivateAlert = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error al desactivar alerta:', error);
+    console.error('Error al desactivar alerta:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al procesar la desactivación.'
@@ -219,13 +231,19 @@ export const deactivateAlert = async (req, res) => {
  */
 export const deleteAlert = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID de la alerta debe ser un número entero positivo.'
+      });
+    }
 
     const existing = await AlertModel.findById(id);
     if (!existing) {
       return res.status(404).json({
         code: 'ALERT_NOT_FOUND',
-        error: `No se encontró la alerta con ID ${id} para eliminar.`
+        error: 'No se encontró la alerta para eliminar.'
       });
     }
 
@@ -240,7 +258,7 @@ export const deleteAlert = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error al eliminar alerta:', error);
+    console.error('Error al eliminar alerta:', error.message);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al procesar la eliminación.'
