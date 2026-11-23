@@ -261,7 +261,12 @@ app.get(/^(.*)$/, (req, res) => {
   res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
-// Iniciar servidor
-app.listen(port, () => {
-  console.log(`🚀 HidroVida corriendo en un solo link: http://localhost:${port}`);
-});
+// Exportar app para despliegues serverless (ej. Vercel) y pruebas
+export default app;
+
+// Iniciar servidor si no estamos en entorno serverless de Vercel
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`🚀 HidroVida corriendo en un solo link: http://localhost:${port}`);
+  });
+}

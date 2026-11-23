@@ -4,18 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "node server/server.js",
     "dev": "concurrently \"vite\" \"npm run server\"",
     "server": "node --watch server/server.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "seed": "node server/seed.js",
+    "seed:receipts": "node server/seed-receipts.js",
+    "seed:all": "node server/seed.js && node server/seed-receipts.js",
     "seed:cuentas": "node server/seed-cuentas.js",
-    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js",
+    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js && node server/test_security_fixes.js",
     "test:alerts": "node server/test_alerts.js",
     "test:incidents": "node server/test_incidents.js",
     "test:receipts": "node server/test_receipts.js",
-    "test:resolution": "node server/test_resolution.js"
+    "test:resolution": "node server/test_resolution.js",
+    "test:security": "node server/test_security_fixes.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

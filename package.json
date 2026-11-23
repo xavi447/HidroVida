@@ -1,0 +1,18 @@
+{
+  "name": "hidrovida-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de Gestión y Control de Agua Potable - HidroVida",
+  "type": "module",
+  "scripts": {
+    "postinstall": "cd web_publica_hidrovida && npm install",
+    "build": "cd web_publica_hidrovida && npm run build",
+    "start": "cd web_publica_hidrovida && npm start",
+    "dev": "cd web_publica_hidrovida && npm run dev",
+    "seed": "cd web_publica_hidrovida && npm run seed:all",
+    "test": "cd web_publica_hidrovida && npm test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

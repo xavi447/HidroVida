@@ -122,21 +122,71 @@ CREATE INDEX IF NOT EXISTS idx_resoluciones_incidencia ON resoluciones(incidenci
 CREATE INDEX IF NOT EXISTS idx_resoluciones_fecha ON resoluciones(fecha_resolucion DESC);
 CREATE INDEX IF NOT EXISTS idx_resoluciones_resuelto_por ON resoluciones(resuelto_por);
 
+-- 8. Tabla de Tarifas de Consumo (Configurable)
+CREATE TABLE IF NOT EXISTS tarifas (
+    id_tarifa SERIAL PRIMARY KEY,
+    vigente_desde DATE NOT NULL DEFAULT CURRENT_DATE,
+    cuota_base NUMERIC(10, 2) NOT NULL DEFAULT 4.50,
+    precio_m3 NUMERIC(10, 4) NOT NULL DEFAULT 1.50,
+    descripcion TEXT,
+    activa BOOLEAN NOT NULL DEFAULT TRUE,
+    creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_tarifas_activa ON tarifas(activa, vigente_desde DESC);
+
+-- 9. Tabla de Recibos de Facturación
+CREATE TABLE IF NOT EXISTS recibos (
+    id_recibo SERIAL PRIMARY KEY,
+    cuenta_id INT NOT NULL REFERENCES cuentas(id_cuenta) ON DELETE RESTRICT ON UPDATE CASCADE,
+    periodo VARCHAR(7) NOT NULL,
+    lectura_anterior NUMERIC(12, 2) NOT NULL,
+    lectura_actual NUMERIC(12, 2) NOT NULL,
+    consumo NUMERIC(12, 2) NOT NULL,
+    cuota_base NUMERIC(10, 2) NOT NULL,
+    costo_consumo NUMERIC(12, 2) NOT NULL,
+    total NUMERIC(12, 2) NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'Pagado')),
+    fecha_emision TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_tarifa INT REFERENCES tarifas(id_tarifa) ON DELETE RESTRICT,
+
+    CONSTRAINT uq_recibo_cuenta_periodo UNIQUE (cuenta_id, periodo)
+);
+
+CREATE INDEX IF NOT EXISTS idx_recibos_cuenta_id ON recibos(cuenta_id);
+CREATE INDEX IF NOT EXISTS idx_recibos_periodo ON recibos(periodo);
+CREATE INDEX IF NOT EXISTS idx_recibos_estado ON recibos(estado);
+
 -- -----------------------------------------------------
 -- Registros Iniciales (Seed Data)
 -- -----------------------------------------------------
 
--- Insertar roles iniciales requeridos para las pruebas
--- Según las reglas, el registro desde la HU debe quedar asociado al rol 'Usuario'
+-- Insertar roles iniciales requeridos
 INSERT INTO roles (nombre_rol, descripcion) VALUES 
 ('Usuario', 'Rol por defecto para nuevos registros de clientes'),
-('Administrador', 'Rol con acceso total al sistema');
+('Administrador', 'Rol con acceso total al sistema')
+ON CONFLICT (nombre_rol) DO NOTHING;
 
--- Insertar algunas zonas o sectores de ejemplo para poder probar el registro
+-- Insertar zonas o sectores autorizados
 INSERT INTO zonas (nombre_zona) VALUES 
+('Administración'),
 ('Centro'), 
 ('Norte'), 
 ('Sur'), 
 ('Oriente'), 
-('Occidente');
+('Occidente'),
+('Sector Norte'),
+('Sector Sur'),
+('Sector Este'),
+('Sector Centro'),
+('Sector Oriente'),
+('Sector Occidente'),
+('Comunidad Central')
+ON CONFLICT (nombre_zona) DO NOTHING;
+
+-- Insertar tarifa inicial base si no existe
+INSERT INTO tarifas (cuota_base, precio_m3, descripcion)
+SELECT 4.50, 1.50, 'Tarifa oficial del sistema HidroVida'
+WHERE NOT EXISTS (SELECT 1 FROM tarifas);
+
 
