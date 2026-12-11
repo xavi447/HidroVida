@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import ActivityItem from './ActivityItem';
 import './SystemActivityLog.css';
 
-// Datos iniciales estructurados con props específicas para cada tipo de evento (T-008)
 const INITIAL_ACTIVITIES = [
   {
     id: 1,
@@ -75,13 +74,11 @@ const SystemActivityLog = () => {
   const [activities, setActivities] = useState(INITIAL_ACTIVITIES);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Simulación de petición asíncrona (Mock con setTimeout)
   const handleRefresh = () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
 
     setTimeout(() => {
-      // Simular nuevos eventos con valores numéricos inyectados
       const now = new Date();
       const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
       const formattedTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -104,7 +101,6 @@ const SystemActivityLog = () => {
 
   return (
     <div className="system-activity-card">
-      {/* Header */}
       <div className="activity-card-header">
         <div className="activity-title-group">
           <h2 className="activity-main-title">Actividad del sistema</h2>
@@ -135,7 +131,6 @@ const SystemActivityLog = () => {
         </button>
       </div>
 
-      {/* Contenedor con altura fija y scroll vertical encapsulado */}
       <div className="activity-scroll-container">
         <ul className="activity-timeline-list">
           {activities.map((item, index) => (

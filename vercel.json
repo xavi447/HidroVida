@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "buildCommand": "cd web_publica_hidrovida && npm run build",
+  "outputDirectory": "web_publica_hidrovida/dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/web_publica_hidrovida/api/index.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

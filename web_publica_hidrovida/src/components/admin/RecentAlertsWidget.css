@@ -60,7 +60,6 @@
   transform: translateX(3px);
 }
 
-/* Lista de cápsulas de alertas */
 .alerts-pills-list {
   display: flex;
   flex-direction: column;
@@ -84,25 +83,21 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
-/* Severidad ALTA - Rojo */
 .alert-pill-card.pill-alta {
   background-color: #fff1f2;
   border: 1.5px solid #f87171;
 }
 
-/* Severidad MEDIA - Amarillo */
 .alert-pill-card.pill-media {
   background-color: #fefce8;
   border: 1.5px solid #facc15;
 }
 
-/* Severidad INFO - Gris/Azul */
 .alert-pill-card.pill-info {
   background-color: #f8fafc;
   border: 1.5px solid #1e293b;
 }
 
-/* Íconos */
 .alert-pill-icon-wrapper {
   flex-shrink: 0;
   display: flex;
@@ -143,7 +138,6 @@
   user-select: none;
 }
 
-/* Contenido de texto */
 .alert-pill-content {
   flex: 1;
   display: flex;
@@ -175,7 +169,6 @@
   white-space: pre-line;
 }
 
-/* Empty State */
 .alerts-empty-state {
   display: flex;
   flex-direction: column;

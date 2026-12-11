@@ -1,9 +1,3 @@
-/* ========================================================================== */
-/* HOJA DE ESTILOS UNIFICADA DE FACTURACIÓN Y RECIBOS (T-003)                  */
-/* Define los 4 estados: Normal, Procesamiento, Éxito y Error                  */
-/* ========================================================================== */
-
-/* ── 1. ESTADO NORMAL: Tokens y Componentes Base ── */
 :root {
   --inv-primary: #0070f3;
   --inv-primary-hover: #0051cc;
@@ -15,24 +9,20 @@
   --inv-text-muted: #64748b;
   --inv-text-light: #94a3b8;
   
-  /* Estado Éxito (Verde / Turquesa) */
   --inv-success-bg: #ecfdf5;
   --inv-success-border: #a7f3d0;
   --inv-success-text: #059669;
   --inv-success-accent: #10b981;
 
-  /* Estado Error (Rojo) */
   --inv-error-bg: #fef2f2;
   --inv-error-border: #fca5a5;
   --inv-error-text: #dc2626;
 
-  /* Estado Advertencia / Pendiente (Ámbar) */
   --inv-pending-bg: #fef3c7;
   --inv-pending-border: #fde68a;
   --inv-pending-text: #d97706;
 }
 
-/* ── 2. ESTADO DE PROCESAMIENTO (Loaders, Spinners, Disabled) ── */
 .inv-state-processing {
   pointer-events: none;
   opacity: 0.75;
@@ -69,7 +59,6 @@
   cursor: not-allowed !important;
 }
 
-/* ── 3. ESTADO DE ÉXITO (Check verde / turquesa y Confirmaciones) ── */
 .inv-state-success {
   background-color: var(--inv-success-bg);
   border: 1px solid var(--inv-success-border);
@@ -114,7 +103,6 @@
   margin: 0 auto 14px auto;
 }
 
-/* ── 4. ESTADO DE ERROR (Bordes y Alertas en Rojo) ── */
 .inv-state-error {
   background-color: var(--inv-error-bg);
   border: 1px solid var(--inv-error-border);
@@ -151,8 +139,6 @@
     transform: translateY(0);
   }
 }
-
-/* ── ESTILOS DEL LISTADO DE RECIBOS EMITIDOS (IssuedInvoicesList) ── */
 
 .issued-invoices-card {
   background-color: var(--inv-bg-card);
@@ -196,28 +182,28 @@
   letter-spacing: -0.2px;
 }
 
-/* ── Buscador de Recibos Emitidos ── */
 .issued-search-box {
   display: flex;
   align-items: center;
   background-color: #ffffff;
-  border: 1px solid var(--inv-border);
-  border-radius: 8px;
-  padding: 6px 10px;
-  gap: 6px;
-  width: 175px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 6px 12px;
+  gap: 8px;
+  width: 190px;
   transition: all 0.2s ease;
 }
 
 .issued-search-box:focus-within {
-  border-color: #0284c7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  border-color: #0066ff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
 }
 
 .issued-search-icon {
-  width: 13px;
-  height: 13px;
-  opacity: 0.5;
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+  filter: brightness(0);
 }
 
 .issued-search-input {
@@ -234,7 +220,6 @@
   color: var(--inv-text-light);
 }
 
-/* ── Deslizador Horizontal (Slide) ── */
 .issued-table-slider {
   width: 100%;
   overflow-x: auto;
@@ -264,25 +249,23 @@
   background: var(--inv-text-light);
 }
 
-/* ── Tabla de Facturas Emitidas ── */
 .issued-table {
-  min-width: 620px;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 12.5px;
+  font-size: 11.5px;
   text-align: left;
 }
 
 .issued-table thead tr {
-  background-color: #1e293b;
+  background-color: #111827;
   color: #ffffff;
 }
 
 .issued-table thead th {
-  padding: 11px 10px;
-  font-weight: 600;
-  font-size: 11.5px;
+  padding: 10px 6px;
+  font-weight: 700;
+  font-size: 11px;
   letter-spacing: 0.1px;
   white-space: nowrap;
 }
@@ -290,12 +273,14 @@
 .issued-table thead th:first-child {
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
+  padding-left: 10px;
 }
 
 .issued-table thead th:last-child {
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
   text-align: center;
+  padding-right: 10px;
 }
 
 .issued-table tbody tr {
@@ -308,16 +293,23 @@
 }
 
 .issued-table tbody td {
-  padding: 11px 10px;
+  padding: 9px 6px;
   border-bottom: 1px solid var(--inv-border-light);
   color: #334155;
   vertical-align: middle;
 }
 
-/* ── Celdas de Datos ── */
+.issued-table tbody td:first-child {
+  padding-left: 10px;
+}
+
+.issued-table tbody td:last-child {
+  padding-right: 10px;
+}
+
 .td-account-id {
   font-weight: 700;
-  color: var(--inv-text-main);
+  color: #111827;
   white-space: nowrap;
 }
 
@@ -332,41 +324,40 @@
 
 .td-period-pill {
   display: inline-block;
-  background-color: #f1f5f9;
-  border: 1px solid var(--inv-border-light);
-  color: #475569;
-  padding: 3px 9px;
-  border-radius: 12px;
-  font-size: 11px;
+  background-color: #e5e7eb;
+  border: none;
+  color: #374151;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .td-readings {
-  font-size: 12px;
-  color: var(--inv-text-muted);
+  font-size: 12.5px;
+  color: #374151;
   white-space: nowrap;
 }
 
 .td-consumption {
   font-weight: 600;
-  color: var(--inv-text-main);
+  color: #111827;
   white-space: nowrap;
 }
 
 .td-total-price {
-  font-weight: 800;
-  color: #0284c7;
+  font-weight: 700;
+  color: #0066ff;
   font-size: 13.5px;
   white-space: nowrap;
 }
 
-/* ── Badges de Estado ── */
 .inv-status-pill {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: 11px;
+  padding: 2px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
   font-weight: 600;
   text-align: center;
   white-space: nowrap;
@@ -374,31 +365,30 @@
 
 .inv-status-emitido,
 .inv-status-pagado {
-  background-color: var(--inv-success-bg);
-  color: var(--inv-success-text);
-  border: 1px solid var(--inv-success-border);
+  background-color: #ecfdf5;
+  color: #059669;
+  border: 1.5px solid #10b981;
 }
 
 .inv-status-pendiente {
-  background-color: var(--inv-pending-bg);
-  color: var(--inv-pending-text);
-  border: 1px solid var(--inv-pending-border);
+  background-color: #fffbeb;
+  color: #d97706;
+  border: 1.5px solid #f59e0b;
 }
 
-/* ── Acciones de Fila (Imprimir y Borrar) ── */
 .td-actions-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .btn-inv-circle-action {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 1px solid transparent;
-  background-color: transparent;
+  border: 1.5px solid transparent;
+  background-color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -408,42 +398,39 @@
 }
 
 .btn-inv-print {
-  border-color: #bfdbfe;
-  background-color: #eff6ff;
-  color: #2563eb;
+  border-color: #3b82f6;
+  background-color: #ffffff;
 }
 
 .btn-inv-print:hover {
-  background-color: #dbeafe;
-  border-color: #93c5fd;
-  transform: scale(1.05);
+  background-color: #eff6ff;
+  transform: scale(1.06);
 }
 
+.btn-inv-print .action-icon-img,
 .btn-inv-print img {
-  width: 13px;
-  height: 13px;
-  filter: brightness(0) saturate(100%) invert(32%) sepia(85%) saturate(1630%) hue-rotate(190deg) brightness(96%) contrast(98%);
+  width: 15px;
+  height: 15px;
+  filter: invert(36%) sepia(87%) saturate(1915%) hue-rotate(207deg) brightness(99%) contrast(93%);
 }
 
 .btn-inv-delete {
-  border-color: #fecaca;
-  background-color: #fef2f2;
-  color: var(--inv-error-text);
+  border-color: #ef4444;
+  background-color: #ffffff;
 }
 
 .btn-inv-delete:hover {
-  background-color: #fee2e2;
-  border-color: #fca5a5;
-  transform: scale(1.05);
+  background-color: #fef2f2;
+  transform: scale(1.06);
 }
 
+.btn-inv-delete .action-icon-svg,
 .btn-inv-delete svg {
-  width: 13px;
-  height: 13px;
-  stroke: var(--inv-error-text);
+  width: 15px;
+  height: 15px;
+  stroke: #ef4444;
 }
 
-/* ── Estados Vacíos y de Carga ── */
 .issued-empty-state-cell {
   text-align: center;
   padding: 32px 14px !important;

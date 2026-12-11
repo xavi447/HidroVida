@@ -21,6 +21,7 @@ import {
   updateIncidentPriority,
   updateIncidentStatus
 } from '../src/controllers/incident.controller.js';
+import { query } from './db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret_key_temporal_hidrovida';
 
@@ -65,8 +66,7 @@ const createMockRes = () => {
 
 async function runTests() {
   console.log('🧪 ========================================================');
-  console.log('🧪 HU-003: RECEPCIÓN Y PRIORIZACIÓN DE INCIDENCIAS');
-  console.log('🧪 BATERÍA COMPLETA DE PRUEBAS DE T-001 A T-005');
+  console.log('🧪 PRUEBAS: RECEPCIÓN Y PRIORIZACIÓN DE INCIDENCIAS');
   console.log('🧪 ========================================================\n');
 
   let passed = 0;
@@ -87,20 +87,20 @@ async function runTests() {
   resetInMemoryIncidents();
 
   // --------------------------------------------------------------------------
-  // T-001: Modelo de incidencias y endpoint de recepción
+  // Modelo de incidencias y endpoint de recepción
   // --------------------------------------------------------------------------
-  console.log('--- PRUEBAS T-001: Modelo de Incidencias y Recepción ---');
+  console.log('--- PRUEBAS: Modelo de Incidencias y Recepción ---');
 
-  await test('T-001.1: Catálogos de prioridad y estados definidos con pesos numéricos 1 a 4', () => {
+  await test('Catálogos de prioridad y estados definidos con pesos numéricos 1 a 4', () => {
     assert.deepEqual(Object.values(INCIDENT_PRIORITIES), ['Crítica', 'Alta', 'Media', 'Baja']);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Crítica'], 1);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Alta'], 2);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Media'], 3);
     assert.equal(INCIDENT_PRIORITY_WEIGHTS['Baja'], 4);
-    assert.deepEqual(Object.values(INCIDENT_STATUSES), ['Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Cerrada']);
+    assert.deepEqual(Object.values(INCIDENT_STATUSES), ['Nueva', 'Pendiente', 'En proceso', 'Atendida', 'Resuelta', 'Cerrada']);
   });
 
-  await test('T-001.2: Validador de DTO rechaza campos obligatorios faltantes o vacíos', () => {
+  await test('Validador de DTO rechaza campos obligatorios faltantes o vacíos', () => {
     const res1 = validateCreateIncidentInput({});
     assert.equal(res1.isValid, false);
     assert.ok(res1.errors.length >= 3);
@@ -117,7 +117,7 @@ async function runTests() {
     assert.equal(resValid.cleanData.tipo, 'Fuga de agua');
   });
 
-  await test('T-001.3: Endpoint POST /api/incidents crea incidencia con estado inicial "Nueva"', async () => {
+  await test('Endpoint POST /api/incidents crea incidencia con estado inicial "Nueva"', async () => {
     const req = {
       body: {
         tipo: 'Fuga menor',
@@ -138,11 +138,11 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
-  // T-002: Servicio de priorización automática
+  // Servicio de priorización automática
   // --------------------------------------------------------------------------
-  console.log('\n--- PRUEBAS T-002: Servicio de Priorización Automática ---');
+  console.log('\n--- PRUEBAS: Servicio de Priorización Automática ---');
 
-  await test('T-002.1: calculatePriority asocia cada incidencia a un único nivel de 4', async () => {
+  await test('calculatePriority asocia cada incidencia a un único nivel de 4', async () => {
     const res = await calculatePriority({
       tipo: 'Baja presión',
       zona_afectada: 'Sector Sur',
@@ -155,7 +155,7 @@ async function runTests() {
     assert.ok(res.factores);
   });
 
-  await test('T-002.2: Incidencias con características distintas reciben prioridades distintas', async () => {
+  await test('Incidencias con características distintas reciben prioridades distintas', async () => {
     // 1. Caso Crítico: Fuga mayor / rotura matriz en todo el cantón / hospital
     const critico = await calculatePriority({
       tipo: 'Fuga Mayor Tubería Rota',
@@ -198,7 +198,7 @@ async function runTests() {
     assert.notEqual(media.prioridad, baja.prioridad);
   });
 
-  await test('T-002.3: La recurrencia de reportes en la misma zona eleva el puntaje de priorización', async () => {
+  await test('La recurrencia de reportes en la misma zona eleva el puntaje de priorización', async () => {
     const mockModelConReincidencia = {
       countSimilarReports: async () => 5
     };
@@ -222,12 +222,17 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
-  // T-003: Endpoints de consulta y ordenamiento por prioridad
+  // Endpoints de consulta y ordenamiento por prioridad
   // --------------------------------------------------------------------------
-  console.log('\n--- PRUEBAS T-003: Endpoints de Consulta y Ordenamiento ---');
+  console.log('\n--- PRUEBAS: Endpoints de Consulta y Ordenamiento ---');
 
   // Insertar un conjunto controlado de incidencias con diferentes prioridades
   resetInMemoryIncidents();
+  try {
+    await query('DELETE FROM resoluciones; DELETE FROM incidencias;');
+  } catch (e) {
+    // ignorar si no hay conexión a BD física
+  }
 
   const incBaja = await IncidentModel.create({
     tipo: 'Consulta administrativa',
@@ -256,7 +261,7 @@ async function runTests() {
     prioridad_peso: 1
   });
 
-  await test('T-003.1: GET /api/incidents ordena por peso de prioridad ASC (Crítica -> Alta -> Baja)', async () => {
+  await test('GET /api/incidents ordena por peso de prioridad ASC (Crítica -> Alta -> Baja)', async () => {
     const req = { query: {}, user: adminUser };
     const res = createMockRes();
     await getIncidents(req, res);
@@ -278,7 +283,7 @@ async function runTests() {
     assert.ok(lista[0].estado);
   });
 
-  await test('T-003.2: PATCH /api/incidents/:id/priority reasigna prioridad y actualiza orden de consultas', async () => {
+  await test('PATCH /api/incidents/:id/priority reasigna prioridad y actualiza orden de consultas', async () => {
     // Reasignar la incidencia Baja a Crítica
     const req = {
       params: { id: incBaja.id_incidencia },
@@ -301,7 +306,7 @@ async function runTests() {
     assert.equal(resGet.body.incidents[1].prioridad, 'Crítica');
   });
 
-  await test('T-003.3: GET /api/incidents/:id devuelve detalle manteniendo inmutabilidad del reporte', async () => {
+  await test('GET /api/incidents/:id devuelve detalle manteniendo inmutabilidad del reporte', async () => {
     const req = { params: { id: incAlta.id_incidencia }, user: adminUser };
     const res = createMockRes();
     await getIncidentById(req, res);
@@ -314,11 +319,11 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
-  // T-004: Gestión de estados de la incidencia
+  // Gestión de estados de la incidencia
   // --------------------------------------------------------------------------
-  console.log('\n--- PRUEBAS T-004: Gestión de Estados y Transiciones ---');
+  console.log('\n--- PRUEBAS: Gestión de Estados y Transiciones ---');
 
-  await test('T-004.1: Validación de transiciones válidas: Nueva → Pendiente → En proceso → Atendida → Cerrada', async () => {
+  await test('Validación de transiciones válidas: Nueva → Pendiente → En proceso → Atendida → Cerrada', async () => {
     // Transición 1: Nueva -> Pendiente
     assert.equal(validateStatusTransition('Nueva', 'Pendiente').isValid, true);
 
@@ -332,7 +337,7 @@ async function runTests() {
     assert.equal(validateStatusTransition('Atendida', 'Cerrada').isValid, true);
   });
 
-  await test('T-004.2: Validación rechaza transiciones inválidas o saltos de estado', async () => {
+  await test('Validación rechaza transiciones inválidas o saltos de estado', async () => {
     // Salto inválido: Nueva -> Cerrada directo
     const salto = validateStatusTransition('Nueva', 'Cerrada');
     assert.equal(salto.isValid, false);
@@ -347,7 +352,7 @@ async function runTests() {
     assert.equal(mismo.isValid, false);
   });
 
-  await test('T-004.3: PATCH /api/incidents/:id/status actualiza el estado si la transición es permitida', async () => {
+  await test('PATCH /api/incidents/:id/status actualiza el estado si la transición es permitida', async () => {
     // incCritica está en 'Nueva'
     const req = {
       params: { id: incCritica.id_incidencia },
@@ -373,7 +378,7 @@ async function runTests() {
     assert.equal(resInvalido.body.code, 'INVALID_STATUS_TRANSITION');
   });
 
-  await test('T-004.4: Listado con filtro de pendientes excluye incidencias Atendidas y Cerradas', async () => {
+  await test('Listado con filtro de pendientes excluye incidencias Atendidas y Cerradas', async () => {
     // Llevar incCritica hasta 'Atendida'
     await IncidentModel.updateStatus(incCritica.id_incidencia, 'En proceso');
     await IncidentModel.updateStatus(incCritica.id_incidencia, 'Atendida');
@@ -400,11 +405,11 @@ async function runTests() {
   });
 
   // --------------------------------------------------------------------------
-  // T-005: Seguridad y control de acceso
+  // Seguridad y control de acceso
   // --------------------------------------------------------------------------
-  console.log('\n--- PRUEBAS T-005: Seguridad y Control de Propietario ---');
+  console.log('\n--- PRUEBAS: Seguridad y Control de Propietario ---');
 
-  await test('T-005.1: Usuario regular solo recibe sus propias incidencias en GET /api/incidents', async () => {
+  await test('Usuario regular solo recibe sus propias incidencias en GET /api/incidents', async () => {
     // Usuario A (id: 10) consulta
     const reqUserA = { query: {}, user: regularUserA };
     const resUserA = createMockRes();
@@ -427,7 +432,7 @@ async function runTests() {
     });
   });
 
-  await test('T-005.2: Usuario regular no puede consultar detalle de incidencia ajena (403 Forbidden)', async () => {
+  await test('Usuario regular no puede consultar detalle de incidencia ajena (403 Forbidden)', async () => {
     // incAlta pertenece a usuario 20; usuario 10 intenta consultarla
     const req = { params: { id: incAlta.id_incidencia }, user: regularUserA };
     const res = createMockRes();
@@ -437,7 +442,7 @@ async function runTests() {
     assert.equal(res.body.code, 'FORBIDDEN');
   });
 
-  await test('T-005.3: Administrador puede consultar cualquier incidencia sin restricción de propietario', async () => {
+  await test('Administrador puede consultar cualquier incidencia sin restricción de propietario', async () => {
     const req = { params: { id: incAlta.id_incidencia }, user: adminUser };
     const res = createMockRes();
     await getIncidentById(req, res);
@@ -447,7 +452,7 @@ async function runTests() {
   });
 
   console.log('\n========================================================');
-  console.log(`🎉 TODAS LAS PRUEBAS HU-003 COMPLETADAS EXITOSAMENTE: ${passed}/${total} PASARON (100%)`);
+  console.log(`🎉 TODAS LAS PRUEBAS COMPLETADAS EXITOSAMENTE: ${passed}/${total} PASARON (100%)`);
   console.log('========================================================\n');
 }
 

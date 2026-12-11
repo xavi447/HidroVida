@@ -31,7 +31,30 @@ export const AccountModel = {
       LIMIT 1
     `;
     const result = await executor(sql, [numeroCuenta, cleanNumber]);
-    return result.rows[0] || null;
+    if (result.rows[0]) {
+      return result.rows[0];
+    }
+
+    // Si no está en cuentas, buscar en usuarios y registrar automáticamente en cuentas
+    const userSql = `
+      SELECT id_usuario, numero_cuenta FROM usuarios 
+      WHERE numero_cuenta = $1 OR replace(replace(numero_cuenta, '-', ''), ' ', '') = $2
+      LIMIT 1
+    `;
+    const userResult = await executor(userSql, [numeroCuenta, cleanNumber]);
+    if (userResult.rows[0]) {
+      const u = userResult.rows[0];
+      const insertSql = `
+        INSERT INTO cuentas (numero_cuenta, tipo_formato, utilizada, usuario_id)
+        VALUES ($1, 'nueva', true, $2)
+        ON CONFLICT (numero_cuenta) DO UPDATE SET usuario_id = EXCLUDED.usuario_id
+        RETURNING *
+      `;
+      const inserted = await executor(insertSql, [u.numero_cuenta, u.id_usuario]);
+      return inserted.rows[0];
+    }
+
+    return null;
   },
 
   /**

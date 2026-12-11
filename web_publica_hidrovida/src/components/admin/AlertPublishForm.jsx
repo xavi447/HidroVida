@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import iconNotificacion from '../../assets/icon-notificacion.svg';
-import iconEnviar from '../../assets/Vector (1).svg'; // Usamos este como send
+import iconEnviar from '../../assets/Vector (1).svg';
 import './AlertPublishForm.css';
 
 const AlertPublishForm = ({ onPublish }) => {
@@ -23,9 +23,12 @@ const AlertPublishForm = ({ onPublish }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Limpiar error al cambiar
     if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: false }));
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
     }
     if (submitMessage) {
       setSubmitMessage(null);
@@ -39,10 +42,10 @@ const AlertPublishForm = ({ onPublish }) => {
     if (!formData.titulo.trim()) newErrors.titulo = 'El título es requerido';
     if (!formData.fecha) newErrors.fecha = 'La fecha es requerida';
     if (!formData.hora || formData.hora === 'Hora') newErrors.hora = 'Requerido';
-    if (!formData.minuto || formData.minuto === 'Min') newErrors.minuto = 'Requerido';
+    if (formData.minuto === '' || formData.minuto === undefined || formData.minuto === null || formData.minuto === 'Min') newErrors.minuto = 'Requerido';
     if (!formData.motivo.trim()) newErrors.motivo = 'El motivo es requerido';
     if (!formData.descripcion.trim()) newErrors.descripcion = 'La descripción es requerida';
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -55,17 +58,14 @@ const AlertPublishForm = ({ onPublish }) => {
     setSubmitMessage(null);
 
     try {
-      // Simular llamada al backend o pasarlo al padre
       if (onPublish) {
         await onPublish(formData);
       } else {
-        // Fallback simulation
         await new Promise(resolve => setTimeout(resolve, 1500));
       }
-      
+
       setSubmitMessage({ type: 'success', text: 'Alerta publicada exitosamente.' });
-      
-      // Limpiar formulario excepto campos no sensibles si se desea, pero usualmente se limpia todo
+
       setFormData({
         tipoAlerta: '',
         zonaAfectada: '',
@@ -78,7 +78,7 @@ const AlertPublishForm = ({ onPublish }) => {
         descripcion: ''
       });
     } catch (error) {
-      setSubmitMessage({ type: 'error', text: 'Error de conexión. No fue posible completar la operación. Intenta nuevamente.' });
+      setSubmitMessage({ type: 'error', text: error.message || 'Error al publicar la alerta. Intenta nuevamente.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +89,7 @@ const AlertPublishForm = ({ onPublish }) => {
       <h3 className="alert-publish-title">
         <img src={iconNotificacion} alt="Alerta" style={{ width: '20px', height: '20px' }} /> Publicar Nueva Alerta de Sistema
       </h3>
-      
+
       {submitMessage && (
         <div className={`alert-submit-message ${submitMessage.type}`}>
           {submitMessage.text}
@@ -99,10 +99,10 @@ const AlertPublishForm = ({ onPublish }) => {
       <form className="alert-form" onSubmit={handleSubmit}>
         <div className="alert-form-row">
           <div className="alert-form-group">
-            <label>Tipo de Alerta</label>
-            <select 
-              name="tipoAlerta" 
-              value={formData.tipoAlerta} 
+            <label>Tipo de Alerta <span className={`required-asterisk ${errors.tipoAlerta ? 'error' : ''}`}>*</span></label>
+            <select
+              name="tipoAlerta"
+              value={formData.tipoAlerta}
               onChange={handleChange}
               className={errors.tipoAlerta ? 'input-error' : ''}
             >
@@ -115,12 +115,12 @@ const AlertPublishForm = ({ onPublish }) => {
             {errors.tipoAlerta && <span className="error-text">{errors.tipoAlerta}</span>}
           </div>
           <div className="alert-form-group">
-            <label>Zona Afectada</label>
-            <input 
-              type="text" 
-              name="zonaAfectada" 
-              placeholder="Ej. Zona Norte" 
-              value={formData.zonaAfectada} 
+            <label>Zona Afectada <span className={`required-asterisk ${errors.zonaAfectada ? 'error' : ''}`}>*</span></label>
+            <input
+              type="text"
+              name="zonaAfectada"
+              placeholder="Ej. Zona Norte"
+              value={formData.zonaAfectada}
               onChange={handleChange}
               className={errors.zonaAfectada ? 'input-error' : ''}
             />
@@ -129,12 +129,12 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Título de Alerta</label>
-          <input 
-            type="text" 
-            name="titulo" 
-            placeholder="Ej. Corte de agua por mantenimiento" 
-            value={formData.titulo} 
+          <label>Título de Alerta <span className={`required-asterisk ${errors.titulo ? 'error' : ''}`}>*</span></label>
+          <input
+            type="text"
+            name="titulo"
+            placeholder="Ej. Corte de agua por mantenimiento"
+            value={formData.titulo}
             onChange={handleChange}
             className={errors.titulo ? 'input-error' : ''}
           />
@@ -143,43 +143,49 @@ const AlertPublishForm = ({ onPublish }) => {
 
         <div className="alert-form-row">
           <div className="alert-form-group">
-            <label>Fecha del Evento (Calendario)</label>
-            <input 
-              type="date" 
-              name="fecha" 
-              value={formData.fecha} 
+            <label>Fecha del Evento (Calendario) <span className={`required-asterisk ${errors.fecha ? 'error' : ''}`}>*</span></label>
+            <input
+              type="date"
+              name="fecha"
+              value={formData.fecha}
               onChange={handleChange}
               className={errors.fecha ? 'input-error' : ''}
             />
             {errors.fecha && <span className="error-text">{errors.fecha}</span>}
           </div>
           <div className="alert-form-group">
-            <label>Hora de Inicio (AM/PM)</label>
+            <label>Hora de Inicio (AM/PM) <span className={`required-asterisk ${errors.hora || errors.minuto ? 'error' : ''}`}>*</span></label>
             <div className="time-picker">
               <div className="time-select-wrapper">
-                <select 
-                  name="hora" 
-                  value={formData.hora} 
+                <select
+                  name="hora"
+                  value={formData.hora}
                   onChange={handleChange}
                   className={errors.hora ? 'input-error' : ''}
                 >
                   <option value="">Hora</option>
-                  {[...Array(12)].map((_, i) => (
-                    <option key={i+1} value={i+1}>{i+1}</option>
-                  ))}
+                  {[...Array(12)].map((_, i) => {
+                    const h = String(i + 1).padStart(2, '0');
+                    return (
+                      <option key={h} value={h}>{h}</option>
+                    );
+                  })}
                 </select>
               </div>
               <div className="time-select-wrapper">
-                <select 
-                  name="minuto" 
-                  value={formData.minuto} 
+                <select
+                  name="minuto"
+                  value={formData.minuto}
                   onChange={handleChange}
                   className={errors.minuto ? 'input-error' : ''}
                 >
                   <option value="">Min</option>
-                  {['00','15','30','45'].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
+                  {[...Array(60)].map((_, i) => {
+                    const m = String(i).padStart(2, '0');
+                    return (
+                      <option key={m} value={m}>{m}</option>
+                    );
+                  })}
                 </select>
               </div>
               <div className="time-select-wrapper">
@@ -194,12 +200,12 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Motivo</label>
-          <input 
-            type="text" 
-            name="motivo" 
-            placeholder="Ej. Reparación de tubería" 
-            value={formData.motivo} 
+          <label>Motivo <span className={`required-asterisk ${errors.motivo ? 'error' : ''}`}>*</span></label>
+          <input
+            type="text"
+            name="motivo"
+            placeholder="Ej. Reparación de tubería"
+            value={formData.motivo}
             onChange={handleChange}
             className={errors.motivo ? 'input-error' : ''}
           />
@@ -207,12 +213,12 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Descripción extendida</label>
-          <textarea 
-            name="descripcion" 
-            placeholder="Detalles de la alerta..." 
+          <label>Descripción extendida <span className={`required-asterisk ${errors.descripcion ? 'error' : ''}`}>*</span></label>
+          <textarea
+            name="descripcion"
+            placeholder="Detalles de la alerta..."
             rows="4"
-            value={formData.descripcion} 
+            value={formData.descripcion}
             onChange={handleChange}
             className={errors.descripcion ? 'input-error' : ''}
           />
@@ -220,9 +226,9 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-actions">
-          <button 
-            type="submit" 
-            className="btn-publish" 
+          <button
+            type="submit"
+            className="btn-publish"
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Publicando...' : (

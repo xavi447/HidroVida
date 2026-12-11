@@ -48,7 +48,7 @@ export const ZONE_WEIGHTS = [
 ];
 
 /**
- * T-002: Calcula la prioridad automática de una incidencia basada en:
+ * Calcula la prioridad automática de una incidencia basada en:
  * 1. Tipo de incidencia (severidad intrínseca)
  * 2. Alcance / Zona afectada (impacto poblacional o instituciones críticas)
  * 3. Cantidad de reportes similares en la misma zona (frecuencia/reincidencia)

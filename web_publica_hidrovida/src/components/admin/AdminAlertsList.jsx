@@ -6,18 +6,59 @@ import iconEliminar from '../../assets/ix_error.svg';
 import iconCampana from '../../assets/icon-notificacion.svg';
 import './AdminAlertsList.css';
 
+const SEVERITY_CONFIG = {
+  red: { label: 'ALTA', className: 'badge-red' },
+  rojo: { label: 'ALTA', className: 'badge-red' },
+  alta: { label: 'ALTA', className: 'badge-red' },
+  yellow: { label: 'MEDIA', className: 'badge-yellow' },
+  amarillo: { label: 'MEDIA', className: 'badge-yellow' },
+  media: { label: 'MEDIA', className: 'badge-yellow' },
+  blue: { label: 'BAJA', className: 'badge-blue' },
+  azul: { label: 'BAJA', className: 'badge-blue' },
+  baja: { label: 'BAJA', className: 'badge-blue' },
+  green: { label: 'INFORMATIVA', className: 'badge-green' },
+  verde: { label: 'INFORMATIVA', className: 'badge-green' },
+  info: { label: 'INFORMATIVA', className: 'badge-green' },
+  informativa: { label: 'INFORMATIVA', className: 'badge-green' }
+};
+
+const getSeverityMeta = (tipo) =>
+  SEVERITY_CONFIG[String(tipo || '').trim().toLowerCase()] || { label: 'INFORMATIVA', className: 'badge-gray' };
+
 const AdminAlertsList = ({ onAlertDeleted }) => {
-  const { alertsData, setAlertsData } = useContext(DataContext);
+  const { alertsData, setAlertsData, refreshAlerts } = useContext(DataContext);
   const [alertToDelete, setAlertToDelete] = useState(null);
 
   const handleDeleteClick = (alert) => {
     setAlertToDelete(alert);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (alertToDelete) {
-      const updatedAlerts = alertsData.filter(a => a.id !== alertToDelete.id);
+      const token = localStorage.getItem('token');
+      const idToDeactivate = alertToDelete.id_alerta || alertToDelete.id;
+
+      // Actualización reactiva inmediata en el estado compartido
+      const updatedAlerts = (alertsData || []).filter(a => a.id !== idToDeactivate && a.id_alerta !== idToDeactivate);
       setAlertsData(updatedAlerts);
+
+      try {
+        if (token && idToDeactivate) {
+          await fetch(`/api/alerts/${idToDeactivate}/deactivate`, {
+            method: 'PATCH',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Error al desactivar alerta:', err.message);
+      }
+
+      if (refreshAlerts) {
+        setTimeout(() => refreshAlerts(), 400);
+      }
+
       setAlertToDelete(null);
       if (onAlertDeleted) {
         onAlertDeleted();
@@ -27,34 +68,6 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
 
   const cancelDelete = () => {
     setAlertToDelete(null);
-  };
-
-  const getSeverityLabel = (tipo) => {
-    switch (tipo?.toLowerCase()) {
-      case 'red':
-      case 'rojo':
-        return 'ROJO';
-      case 'yellow':
-      case 'amarillo':
-        return 'AMARILLO';
-      case 'blue':
-      case 'azul':
-        return 'AZUL';
-      case 'green':
-      case 'verde':
-        return 'VERDE';
-      default:
-        return 'INFO';
-    }
-  };
-
-  const getSeverityClass = (tipo) => {
-    const t = tipo?.toLowerCase();
-    if (t === 'red' || t === 'rojo') return 'badge-red';
-    if (t === 'yellow' || t === 'amarillo') return 'badge-yellow';
-    if (t === 'blue' || t === 'azul') return 'badge-blue';
-    if (t === 'green' || t === 'verde') return 'badge-green';
-    return 'badge-gray';
   };
 
   return (
@@ -70,12 +83,14 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
             <p>No hay alertas activas en el sistema en este momento.</p>
           </div>
         ) : (
-          alertsData.map((alerta) => (
+          alertsData.map((alerta) => {
+            const severityMeta = getSeverityMeta(alerta.tipo || alerta.severity);
+            return (
             <div key={alerta.id} className="admin-alert-card">
               <div className="admin-alert-content">
                 <div className="admin-alert-header">
-                  <span className={`severity-badge ${getSeverityClass(alerta.tipo || alerta.severity)}`}>
-                    {getSeverityLabel(alerta.tipo || alerta.severity)}
+                  <span className={`severity-badge ${severityMeta.className}`}>
+                    {severityMeta.label}
                   </span>
                   <span className="admin-alert-title">{alerta.titulo}</span>
                 </div>
@@ -94,11 +109,11 @@ const AdminAlertsList = ({ onAlertDeleted }) => {
                 <img src={iconEliminar} alt="Eliminar" style={{ width: '16px', height: '16px' }} />
               </button>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
       {alertToDelete && (
         <div className="delete-modal-overlay">
           <div className="delete-modal-content">

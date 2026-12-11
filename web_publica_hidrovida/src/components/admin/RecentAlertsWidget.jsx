@@ -12,31 +12,29 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
   const navigate = useNavigate();
   const { alertsData } = useContext(DataContext) || {};
 
-  // Lista de alertas dinámica sincronizada con Alertas.jsx / DataContext
-  const rawAlerts = propAlerts || alertsData || initialAlertasFromPage || [];
+  const rawAlerts = propAlerts !== undefined && propAlerts !== null ? propAlerts : (alertsData || []);
 
-  // Normalizar estructura para ser 100% compatible con los campos de Alertas.jsx
-  const normalizedAlerts = rawAlerts.map(alert => {
+  const normalizedAlerts = rawAlerts.slice(0, 5).map(alert => {
     let sev = alert.severity;
     if (!sev) {
-      if (alert.tipo === 'red') sev = 'ALTA';
-      else if (alert.tipo === 'yellow') sev = 'MEDIA';
+      if (alert.tipo === 'red' || alert.tipo === 'rojo') sev = 'ALTA';
+      else if (alert.tipo === 'yellow' || alert.tipo === 'amarillo') sev = 'MEDIA';
       else sev = 'INFO';
     }
 
-    // Extraer dinámicamente el texto según la severidad y campos reales de Alertas.jsx
     let displayText = '';
     if (alert.displayText) {
       displayText = alert.displayText;
-    } else if (sev === 'INFO') {
-      displayText = alert.descripcion || alert.description || alert.motivo || alert.fecha || '';
+    } else if (alert.motivo) {
+      displayText = alert.fecha ? `${alert.motivo} (${String(alert.fecha).replace(/\n/g, ' ')})` : alert.motivo;
+    } else if (alert.descripcion) {
+      displayText = alert.descripcion;
     } else {
-      // Para ALTA y MEDIA, mostrar el horario/fecha del corte o reparación programada
-      displayText = alert.fecha || alert.repairType || alert.motivo || alert.descripcion || '';
+      displayText = String(alert.fecha || '').replace(/\n/g, ' ');
     }
 
     return {
-      id: alert.id,
+      id: alert.id || alert.id_alerta,
       severity: sev,
       title: alert.titulo || alert.title || 'Alerta',
       displayText
@@ -45,9 +43,12 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
 
   const handleViewAll = (e) => {
     if (e) e.preventDefault();
+    const el = document.getElementById('admin-control-console');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
-  // Renderizado del ícono correspondiente según severidad
   const renderAlertIcon = (severity) => {
     if (severity === 'ALTA') {
       return <img src={iconAlertRed} alt="Alerta activa" className="pill-icon-img red-icon" />;
@@ -55,7 +56,6 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
     if (severity === 'MEDIA') {
       return <img src={iconBellYellow} alt="Próximo corte" className="pill-icon-img yellow-icon" />;
     }
-    // Severidad INFO o informativa
     return <img src={iconInfoBlue} alt="Información" className="pill-icon-img info-icon" />;
   };
 
@@ -65,7 +65,6 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
         <h2 className="alerts-widget-title">Alertas recientes</h2>
       </div>
 
-      {/* Renderizado condicional del Empty State */}
       {normalizedAlerts.length === 0 ? (
         <div className="alerts-empty-state">
           <div className="empty-icon-circle">
@@ -97,7 +96,6 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
                     {alert.title}
                   </h4>
 
-                  {/* Texto dinámico sincronizado según severidad */}
                   <div className="alert-pill-text">
                     <span>{alert.displayText}</span>
                   </div>
@@ -108,12 +106,11 @@ const RecentAlertsWidget = ({ alerts: propAlerts }) => {
         </div>
       )}
 
-      {/* Botón Ver todas ubicado abajo en la esquina derecha */}
       <div className="alerts-widget-footer">
         <button 
           className="btn-view-all-alerts"
-          onClick={(e) => e.preventDefault()}
-          style={{ cursor: 'default' }}
+          onClick={handleViewAll}
+          style={{ cursor: 'pointer' }}
           aria-label="Ver todas las alertas"
         >
           Ver todas &rarr;

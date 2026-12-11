@@ -7,6 +7,11 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
 node_modules
 dist
 dist-ssr
@@ -22,3 +27,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+*.html
+dependency-check-report.html
+dependency-check-jenkins.html

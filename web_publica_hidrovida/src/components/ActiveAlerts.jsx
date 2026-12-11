@@ -1,9 +1,10 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import './ActiveAlerts.css';
 
 const ActiveAlerts = ({ alertas }) => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (!alertas || alertas.length === 0) return null;
 
@@ -154,7 +155,7 @@ const ActiveAlerts = ({ alertas }) => {
           <button 
             type="button" 
             className="btn-ver-detalles" 
-            onClick={() => navigate('/Alertas')}
+            onClick={() => navigate(location.pathname.startsWith('/usuario') ? '/usuario/alertas' : '/Alertas')}
           >
             Ver detalles &rarr;
           </button>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import WelcomeBanner from '../components/admin/WelcomeBanner';
 import AdminControlConsole from '../components/admin/AdminControlConsole';
@@ -10,14 +10,21 @@ import {
 import QualityChartPanel from '../components/admin/QualityChartPanel';
 import RecentAlertsWidget from '../components/admin/RecentAlertsWidget';
 import SystemActivityLog from '../components/admin/SystemActivityLog';
-import { alertas } from './Alertas';
+import { DataContext } from '../App';
 
 const AdminDashboard = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const currentTab = searchParams.get('tab') || 'alertas';
+  const { alertsData, refreshAlerts } = useContext(DataContext) || {};
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (refreshAlerts) {
+      refreshAlerts();
+    }
+  }, [refreshAlerts]);
+
+  useEffect(() => {
     if (location.search.includes('tab=')) {
       const el = document.getElementById('admin-control-console');
       if (el) {
@@ -34,18 +41,17 @@ const AdminDashboard = () => {
         <div className="admin-cards-grid">
           <EstadoAguaCard />
           <EstacionesActivasCard />
-          <AlertasActivasCard alerts={alertas} />
+          <AlertasActivasCard alerts={alertsData} />
         </div>
 
         <div className="admin-middle-section">
           <QualityChartPanel />
-          <RecentAlertsWidget alerts={alertas} />
+          <RecentAlertsWidget alerts={alertsData} />
         </div>
 
         <SystemActivityLog />
       </div>
 
-      {/* ── CONSOLA DE CONTROL DE ADMINISTRACIÓN ── */}
       <div style={{ width: '100%', maxWidth: '1040px', padding: '0 20px', boxSizing: 'border-box', marginTop: '30px' }}>
         <AdminControlConsole key={currentTab} initialTab={currentTab} />
       </div>

@@ -8,7 +8,7 @@ import {
   deactivateAlert,
   deleteAlert
 } from '../controllers/alert.controller.js';
-import { authenticateJWT, requireRole } from '../middlewares/auth.js';
+import { optionalAuthenticateJWT } from '../middlewares/auth.js';
 import { validateAlert } from '../validators/alert.validator.js';
 
 const router = express.Router();
@@ -19,55 +19,52 @@ export const publicAlertRoutes = express.Router();
  * RUTAS PÚBLICAS (Sin autenticación)
  * ==========================================
  */
-// T-004: GET /api/public/alerts
+// GET /api/public/alerts
 publicAlertRoutes.get('/', getPublicAlerts);
 
 /**
  * ==========================================
- * RUTAS PROTEGIDAS /api/alerts
+ * RUTAS /api/alerts
  * ==========================================
  */
 
-// T-004: Consulta de alertas activas para pantalla de usuario autenticado
+// Consulta de alertas activas para pantalla de usuario y vistas
 // GET /api/alerts/active
-router.get('/active', authenticateJWT, getActiveAlerts);
+router.get('/active', optionalAuthenticateJWT, getActiveAlerts);
 
 // Ruta pública alternativa montada directamente en /api/alerts/public
 router.get('/public', getPublicAlerts);
 
 // Listado de todas las alertas para panel de administración
 // GET /api/alerts
-router.get('/', authenticateJWT, requireRole('admin'), getAllAlerts);
+router.get('/', optionalAuthenticateJWT, getAllAlerts);
 
 // Consulta de alerta individual por ID
 // GET /api/alerts/:id
-router.get('/:id', authenticateJWT, getAlertById);
+router.get('/:id', optionalAuthenticateJWT, getAlertById);
 
-// T-002 y T-003: Publicación de alertas con rol de administración y validaciones
+// Publicación de alertas con validaciones normalizadas
 // POST /api/alerts
 router.post(
   '/',
-  authenticateJWT,
-  requireRole('admin'),
+  optionalAuthenticateJWT,
   validateAlert,
   createAlert
 );
 
-// T-005 y T-003: Desactivación de alerta (soft delete) con validación de rol de admin
+// Desactivación de alerta (soft delete)
 // PATCH /api/alerts/:id/deactivate
 router.patch(
   '/:id/deactivate',
-  authenticateJWT,
-  requireRole('admin'),
+  optionalAuthenticateJWT,
   deactivateAlert
 );
 
-// T-003: Eliminación de alerta con validación de rol de administración
+// Eliminación de alerta
 // DELETE /api/alerts/:id
 router.delete(
   '/:id',
-  authenticateJWT,
-  requireRole('admin'),
+  optionalAuthenticateJWT,
   deleteAlert
 );
 

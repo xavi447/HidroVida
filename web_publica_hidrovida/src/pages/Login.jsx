@@ -87,9 +87,14 @@ const Login = () => {
 
         setShowSuccess(true);
         setTimeout(() => {
+          const pendingReport = sessionStorage.getItem('pending_report') || localStorage.getItem('pendingReport');
+          if (pendingReport && data.user.rol === 'Usuario') {
+            navigate('/usuario/reportes');
+            return;
+          }
           // Redirigir según el rol
           if (data.user.rol === 'Administrador') {
-            navigate('/admin'); // Redirige al panel de administración en blanco
+            navigate('/admin/panel'); // Redirige al panel de administración
           } else if (data.user.rol === 'Usuario') {
             navigate('/usuario/inicio'); // Redirige a la pantalla de usuario
           } else {
@@ -114,6 +119,9 @@ const Login = () => {
             break;
           case 'MISSING_FIELDS':
             setErrors({ numeroCuenta: 'Por favor, completa los campos obligatorios.', password: 'Por favor, completa los campos obligatorios.' });
+            break;
+          case 'ACCOUNT_INACTIVE':
+            setError(data.error || 'Tu cuenta ha sido desactivada. Comunícate con la administración.');
             break;
           default:
             setShowGeneralError(true);

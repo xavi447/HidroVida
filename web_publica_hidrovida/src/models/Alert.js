@@ -50,6 +50,12 @@ export const CATALOGO_ZONAS = Object.freeze([
   'Sector Centro',
   'Sector Oriente',
   'Sector Occidente',
+  'Zona Norte',
+  'Zona Sur',
+  'Zona Este',
+  'Zona Centro',
+  'Zona Oriente',
+  'Zona Occidente',
   'Todo el cantón',
   'Comunidad Central'
 ]);
@@ -248,8 +254,8 @@ export const AlertModel = {
             WHEN UPPER(tipo_alerta) IN ('BAJA', 'BLUE') THEN 3
             ELSE 4
           END ASC,
-          fecha_evento ASC,
-          fecha_publicacion DESC
+          fecha_publicacion DESC,
+          fecha_evento DESC
       `;
       const result = await executor(sql);
       return result.rows;
@@ -260,7 +266,7 @@ export const AlertModel = {
           const prioA = LEVEL_PRIORITY[a.tipo_alerta] || LEVEL_PRIORITY[a.tipo_alerta.toUpperCase()] || 5;
           const prioB = LEVEL_PRIORITY[b.tipo_alerta] || LEVEL_PRIORITY[b.tipo_alerta.toUpperCase()] || 5;
           if (prioA !== prioB) return prioA - prioB;
-          return new Date(a.fecha_evento) - new Date(b.fecha_evento);
+          return new Date(b.fecha_publicacion || b.fecha_evento) - new Date(a.fecha_publicacion || a.fecha_evento);
         });
     }
   },
@@ -280,8 +286,8 @@ export const AlertModel = {
             WHEN UPPER(tipo_alerta) IN ('BAJA', 'BLUE') THEN 3
             ELSE 4
           END ASC,
-          fecha_evento ASC,
-          fecha_publicacion DESC
+          fecha_publicacion DESC,
+          fecha_evento DESC
       `;
       const result = await executor(sql);
       return result.rows;

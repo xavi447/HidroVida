@@ -10,7 +10,7 @@ export const RECEIPT_STATES = Object.freeze({
 
 /**
  * Inicializa la tabla de tarifas (configurable, no hardcoded) y la tabla de recibos.
- * T-001: modelo + migración con todas las columnas requeridas,
+ * Crea el modelo y migración con todas las columnas requeridas,
  * UNIQUE(cuenta_id, periodo) y FK a cuentas.
  */
 export const initReceiptTable = async (dbQuery = query) => {
@@ -45,7 +45,7 @@ export const initReceiptTable = async (dbQuery = query) => {
       fecha_emision    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       id_tarifa        INT REFERENCES tarifas(id_tarifa) ON DELETE RESTRICT,
 
-      -- T-001: sin recibos duplicados por cuenta y periodo
+      -- Evitar recibos duplicados por cuenta y periodo
       CONSTRAINT uq_recibo_cuenta_periodo UNIQUE (cuenta_id, periodo)
     );
 
@@ -76,9 +76,11 @@ export const initReceiptTable = async (dbQuery = query) => {
 export const formatReceiptDTO = (row) => {
   if (!row) return null;
   return {
-    id_recibo:        row.id_recibo,
+    id:               row.id_recibo || row.id,
+    id_recibo:        row.id_recibo || row.id,
     cuenta_id:        row.cuenta_id,
     numero_cuenta:    row.numero_cuenta || null,
+    titular:          row.titular || row.nombre_completo || row.nombre || null,
     periodo:          row.periodo,
     lectura_anterior: parseFloat(row.lectura_anterior),
     lectura_actual:   parseFloat(row.lectura_actual),
@@ -93,7 +95,7 @@ export const formatReceiptDTO = (row) => {
 
 export const ReceiptModel = {
   /**
-   * T-001 / T-004: Crea un recibo dentro de una transacción.
+   * Crea un recibo dentro de una transacción.
    * Devuelve el recibo creado o lanza error si ya existe (UNIQUE).
    */
   async create(
@@ -117,29 +119,31 @@ export const ReceiptModel = {
   },
 
   /**
-   * T-005: Recibos de una cuenta específica (usuario autenticado)
+   * Recibos de una cuenta específica (usuario autenticado)
    */
   async findByAccount(cuenta_id, executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
-      WHERE  r.cuenta_id = $1
-      ORDER  BY r.periodo DESC, r.fecha_emision DESC
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
+      WHERE  r.cuenta_id = $1 OR replace(replace(c.numero_cuenta, '-', ''), ' ', '') = (SELECT replace(replace(numero_cuenta, '-', ''), ' ', '') FROM cuentas WHERE id_cuenta = $1)
+      ORDER  BY r.periodo DESC, r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql, [cuenta_id]);
     return result.rows;
   },
 
   /**
-   * T-005: Todos los recibos (panel administrador)
+   * Todos los recibos (panel administrador)
    */
   async findAll(executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
-      ORDER  BY r.fecha_emision DESC
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
+      ORDER  BY r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql);
     return result.rows;
@@ -150,9 +154,10 @@ export const ReceiptModel = {
    */
   async findById(id_recibo, executor = query) {
     const sql = `
-      SELECT r.*, c.numero_cuenta
+      SELECT r.*, c.numero_cuenta, u.nombre_completo AS titular
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       WHERE  r.id_recibo = $1
       LIMIT  1
     `;
@@ -174,17 +179,48 @@ export const ReceiptModel = {
   },
 
   /**
-   * T-005: Última lectura registrada de una cuenta (para prellenar lectura_anterior)
+   * Actualiza un recibo existente para una cuenta y periodo
+   */
+  async updateForPeriod(
+    { cuenta_id, periodo, lectura_anterior, lectura_actual, consumo, cuota_base, costo_consumo, total, id_tarifa = null },
+    executor = query
+  ) {
+    const sql = `
+      UPDATE recibos
+      SET lectura_anterior = $1::NUMERIC,
+          lectura_actual   = $2::NUMERIC,
+          consumo          = $3::NUMERIC,
+          cuota_base       = $4::NUMERIC,
+          costo_consumo    = $5::NUMERIC,
+          total            = $6::NUMERIC,
+          id_tarifa        = $7,
+          fecha_emision    = CURRENT_TIMESTAMP
+      WHERE cuenta_id = $8 AND periodo = $9
+      RETURNING *
+    `;
+    const result = await executor(sql, [
+      lectura_anterior, lectura_actual,
+      consumo, cuota_base, costo_consumo, total,
+      id_tarifa,
+      cuenta_id, periodo
+    ]);
+    return result.rows[0];
+  },
+
+  /**
+   * Última lectura registrada de una cuenta (para prellenar lectura_anterior)
    */
   async getLastReading(numero_cuenta, executor = query) {
     const sql = `
       SELECT r.lectura_actual AS ultima_lectura, r.periodo AS ultimo_periodo
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       WHERE  c.numero_cuenta = $1
          OR  replace(replace(c.numero_cuenta, '-', ''), ' ', '') = replace(replace($1::text, '-', ''), ' ', '')
-      ORDER  BY r.periodo DESC, r.fecha_emision DESC
-      LIMIT  1
+         OR  u.numero_cuenta = $1
+         OR  replace(replace(u.numero_cuenta, '-', ''), ' ', '') = replace(replace($1::text, '-', ''), ' ', '')
+      ORDER  BY r.periodo DESC, r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql, [numero_cuenta]);
     return result.rows[0] || null;
@@ -207,7 +243,7 @@ export const ReceiptModel = {
 
 export const TarifaModel = {
   /**
-   * T-003: Obtiene la tarifa activa más reciente (configurable)
+   * Obtiene la tarifa activa más reciente (configurable)
    */
   async getActive(executor = query) {
     const sql = `

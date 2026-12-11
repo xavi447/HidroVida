@@ -2,8 +2,7 @@ import React, { useEffect } from 'react';
 import iconUbicacion from '../../assets/Vector.svg';
 import iconContacto from '../../assets/icon-perfil.svg';
 
-const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
-  // Cierre mediante tecla Escape
+const IncidentDetailModal = ({ incident, onClose, onResolve, onOpenResolve }) => {
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') onClose();
@@ -14,7 +13,6 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
 
   if (!incident) return null;
 
-  // Cierre al hacer clic en el backdrop
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) onClose();
   };
@@ -25,7 +23,6 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
     return 'inc-badge-blue';
   };
 
-  // Normalizar clase de estado
   const getStatusClass = (estado) => {
     if (!estado) return 'pendiente';
     return estado.toLowerCase().replace(' ', '-').replace('ó', 'o');
@@ -69,8 +66,18 @@ const IncidentDetailModal = ({ incident, onClose, onResolve }) => {
         
         <div className="inc-modal-footer">
           <button className="btn-modal-cancel" onClick={onClose}>Cerrar</button>
-          <button className="btn-modal-resolve" onClick={() => { onResolve(incident.id); onClose(); }}>
-            Resolver / Eliminar
+          <button 
+            className="btn-modal-resolve" 
+            onClick={() => { 
+              if (onOpenResolve) {
+                onOpenResolve(incident);
+              } else if (onResolve) {
+                onResolve(incident.id);
+              }
+              onClose(); 
+            }}
+          >
+            Resolver
           </button>
         </div>
       </div>

@@ -1,5 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { DataContext } from '../App';
 import alvertenciaIcon from '../assets/Alvertencia.svg';
 import notificacionIcon from '../assets/notificacion.svg';
@@ -53,9 +52,30 @@ export const alertas = [
   },
 ];
 
+export const getAlertColor = (alerta) => {
+  const raw = (alerta?.tipo || alerta?.tipo_alerta || alerta?.severity || 'blue').toLowerCase();
+  if (raw === 'alta' || raw === 'red' || raw === 'rojo') return 'red';
+  if (raw === 'media' || raw === 'yellow' || raw === 'amarillo') return 'yellow';
+  if (raw === 'baja' || raw === 'blue' || raw === 'azul') return 'blue';
+  if (raw === 'info' || raw === 'green' || raw === 'verde') return 'green';
+  return 'blue';
+};
+
+export const getAlertIcon = (alerta) => {
+  if (alerta?.icono) return alerta.icono;
+  const color = getAlertColor(alerta);
+  if (color === 'red') return alvertenciaIcon;
+  if (color === 'yellow') return notificacionIcon;
+  return infoIcon;
+};
+
 export default function Alertas() {
-  const { alertsData } = useContext(DataContext) || {};
+  const { alertsData, refreshAlerts } = useContext(DataContext) || {};
   const currentAlerts = alertsData || alertas;
+
+  useEffect(() => {
+    if (refreshAlerts) refreshAlerts();
+  }, [refreshAlerts]);
 
   return (
     <div className="alertas-page">
@@ -66,37 +86,51 @@ export default function Alertas() {
             <p>El servicio opera con normalidad en todas las zonas.</p>
           </div>
         ) : (
-          currentAlerts.map((alerta) => (
-            <div
-              key={alerta.id}
-              className={`alertas-card alert-card-${alerta.tipo}`}
-              id={`alerta-card-${alerta.id}`}
-            >
-              <div className="alertas-card-icon-wrap">
-                <img
-                  src={alerta.icono}
-                  alt={alerta.tipo === 'red' ? 'Advertencia' : alerta.tipo === 'blue' ? 'Información' : 'Notificación'}
-                  className="alertas-card-svg-icon"
-                />
-              </div>
+          currentAlerts.map((alerta) => {
+            const cardColor = getAlertColor(alerta);
+            const cardIcon = getAlertIcon(alerta);
+            const cardId = alerta.id || alerta.id_alerta || Math.random();
+            const altText = cardColor === 'red' ? 'Advertencia' : cardColor === 'blue' ? 'Información' : 'Notificación';
+            const displayDate = alerta.fecha || (alerta.fecha_evento ? `${String(alerta.fecha_evento).split('T')[0]}${alerta.hora_inicio ? ` | ${alerta.hora_inicio}` : ''}` : '');
+            const displayZone = alerta.zona || alerta.zona_afectada || 'General';
 
-              <div className="alertas-card-content">
-                <div className="alertas-card-title">{alerta.titulo}</div>
-                <div className="alertas-card-fecha">{alerta.fecha}</div>
-                <div className="alertas-card-meta">
-                  <span>
-                    <strong>Zona afectada:</strong> {alerta.zona}
-                  </span>
-                  <span>
-                    <strong>Motivo:</strong> {alerta.motivo}
-                  </span>
+            return (
+              <div
+                key={cardId}
+                className={`alertas-card alert-card-${cardColor}`}
+                id={`alerta-card-${cardId}`}
+              >
+                <div className="alertas-card-icon-wrap">
+                  <img
+                    src={cardIcon}
+                    alt={altText}
+                    className="alertas-card-svg-icon"
+                    onError={(e) => {
+                      if (cardColor === 'red') e.currentTarget.src = alvertenciaIcon;
+                      else if (cardColor === 'yellow') e.currentTarget.src = notificacionIcon;
+                      else e.currentTarget.src = infoIcon;
+                    }}
+                  />
                 </div>
-                {alerta.descripcion && (
-                  <p className="alertas-card-desc">{alerta.descripcion}</p>
-                )}
+
+                <div className="alertas-card-content">
+                  <div className="alertas-card-title">{alerta.titulo}</div>
+                  <div className="alertas-card-fecha">{displayDate}</div>
+                  <div className="alertas-card-meta">
+                    <span>
+                      <strong>Zona afectada:</strong> {displayZone}
+                    </span>
+                    <span>
+                      <strong>Motivo:</strong> {alerta.motivo}
+                    </span>
+                  </div>
+                  {alerta.descripcion && (
+                    <p className="alertas-card-desc">{alerta.descripcion}</p>
+                  )}
+                </div>
               </div>
-            </div>
-          )))}
+            );
+          }))}
       </div>
     </div>
   );

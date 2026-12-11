@@ -3,10 +3,7 @@ import calendarioIcon from '../../assets/calendario.svg';
 import './WelcomeBanner.css';
 
 const WelcomeBanner = () => {
-  // Estado local para el rango de fechas
   const [dateRange, setDateRange] = useState('1 Sep 2026 - 1 Oct 2026');
-
-  // En un entorno real, leeríamos esto del contexto de autenticación
   const adminName = "Administrador";
 
   return (

@@ -1,281 +1,178 @@
-/* ── FacturacionPanel.css ─────────────────────────────────────────────────── */
+/* ============================================================== */
+/* ESTILOS DEL PANEL DE FACTURACIÓN Y RECIBOS EMITIDOS            */
+/* ============================================================== */
 
-.facturacion-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 8px 0;
-}
-
-/* ── Estadísticas ── */
-.fac-stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.fac-stat-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.fac-stat-label {
-  font-size: 11.5px;
-  color: #64748b;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.fac-stat-value {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-.fac-stat-value small {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.fac-green {
-  color: #16a34a !important;
-}
-
-.fac-red {
-  color: #dc2626 !important;
-}
-
-.fac-blue {
-  color: #0284c7 !important;
-}
-
-/* ── Layout principal ── */
-.fac-main-layout {
+.facturacion-panel-layout {
   display: grid;
   grid-template-columns: 340px 1fr;
-  gap: 20px;
-  align-items: flex-start;
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-/* ── Tarjeta formulario ── */
-.fac-form-card,
-.fac-table-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
+@media (max-width: 1024px) {
+  .facturacion-panel-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fac-column-left,
+.fac-column-right {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Tarjeta de Recibos Emitidos ── */
+.recibos-emitidos-card {
+  background-color: #ffffff;
   border-radius: 12px;
-  padding: 20px 22px;
+  padding: 18px 16px;
+  box-sizing: border-box;
+  font-family: inherit;
+  color: #1e293b;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.fac-card-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0 0 18px 0;
+/* ── Header de Recibos Emitidos ── */
+.recibos-emitidos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.recibos-title-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.fac-title-icon {
-  width: 17px;
-  height: 17px;
-  color: #2563eb;
-  flex-shrink: 0;
+.recibos-header-icon {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) saturate(100%) invert(32%) sepia(85%) saturate(1630%) hue-rotate(190deg) brightness(96%) contrast(98%);
 }
 
-/* ── Feedback ── */
-.fac-feedback {
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  margin-bottom: 14px;
-  line-height: 1.45;
-}
-
-.fac-feedback-success {
-  background: #f0fdf4;
-  border: 1px solid #86efac;
-  color: #15803d;
-}
-
-.fac-feedback-error {
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  color: #b91c1c;
-}
-
-/* ── Formulario ── */
-.fac-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.fac-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.fac-form-group label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.fac-input {
-  border: 1.5px solid #d1d5db;
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 13.5px;
-  color: #1e293b;
-  background: #fff;
-  outline: none;
-  transition: border-color 0.18s;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.fac-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.fac-input:disabled {
-  background: #f1f5f9;
-  color: #94a3b8;
-}
-
-.fac-hint {
-  font-size: 11px;
-  color: #94a3b8;
-}
-
-.fac-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-/* ── Preview estimado ── */
-.fac-preview {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 10px 14px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-  color: #1d4ed8;
-}
-
-/* ── Botón generar ── */
-.fac-btn-generar {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  transition: opacity 0.18s, transform 0.12s;
-}
-
-.fac-btn-generar:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.fac-btn-generar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ── Spinner ── */
-.fac-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: fac-spin 0.7s linear infinite;
-}
-
-.fac-spinner-lg {
-  width: 22px;
-  height: 22px;
-  border-color: rgba(37, 99, 235, 0.2);
-  border-top-color: #2563eb;
-}
-
-@keyframes fac-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ── Tabla ── */
-.fac-table-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0;
-}
-
-.fac-btn-refresh {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 6px 8px;
-  cursor: pointer;
-  color: #475569;
-  display: flex;
-  align-items: center;
-  transition: background 0.15s;
-}
-
-.fac-btn-refresh:hover {
-  background: #e2e8f0;
-}
-
-.fac-table-wrapper {
-  overflow-x: auto;
-  margin-top: 4px;
-}
-
-.fac-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.fac-table th {
-  background: #f8fafc;
-  color: #64748b;
-  font-size: 11.5px;
+.recibos-section-title {
+  font-size: 15.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1.5px solid #e2e8f0;
+  color: #1e293b;
+  margin: 0;
+  letter-spacing: -0.2px;
 }
 
-.fac-table td {
-  padding: 10px 12px;
+/* ── Buscador de la tabla ── */
+.recibos-search-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  gap: 6px;
+  width: 175px;
+  transition: all 0.2s ease;
+}
+
+.recibos-search-wrap:focus-within {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.recibos-search-icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0.5;
+}
+
+.recibos-search-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  width: 100%;
+  color: #1e293b;
+}
+
+.recibos-search-input::placeholder {
+  color: #94a3b8;
+}
+
+/* ── Contenedor deslizable (slide/scroll) de la tabla ── */
+.recibos-table-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 8px;
+  box-sizing: border-box;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.recibos-table-scroll-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.recibos-table-scroll-container::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 4px;
+}
+
+.recibos-table-scroll-container::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.recibos-table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.recibos-table {
+  min-width: 580px;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  text-align: left;
+}
+
+/* ── Encabezado Oscuro redondeado de la tabla (según diseño) ── */
+.recibos-table thead tr {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+
+.recibos-table thead th {
+  padding: 11px 10px;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.recibos-table thead th:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+
+.recibos-table thead th:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+  text-align: center;
+}
+
+/* ── Filas de la tabla ── */
+.recibos-table tbody tr {
+  transition: background-color 0.15s ease;
   border-bottom: 1px solid #f1f5f9;
 }
 
@@ -288,107 +185,130 @@
   border-bottom: 1px solid #e2e8f0;
   color: #334155;
   vertical-align: middle;
-}
-
-.fac-table tbody tr:hover {
-  background: #f8fafc;
-}
-
-.fac-td-account {
-  font-family: monospace;
-  font-size: 12px;
-  color: #475569;
-}
-
-.fac-td-total {
-  font-weight: 700;
-}
-
-.table-empty-cell {
-  text-align: center;
-  padding: 45px 16px !important;
-  color: #64748b;
   font-size: 12.5px;
-  font-style: italic;
-  white-space: normal !important;
 }
 
-.fac-td-fecha {
-  font-size: 12px;
+.recibos-empty-cell {
+  text-align: center;
+  padding: 30px !important;
   color: #94a3b8;
+  font-style: italic;
 }
 
-/* ── Pills de estado ── */
-.fac-estado-pill {
+/* ── Celdas específicas ── */
+.cell-account-id {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.periodo-pill-badge {
   display: inline-block;
   background-color: #f1f5f9;
   border: 1px solid #e2e8f0;
   color: #475569;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 12px;
   font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.fac-pagado {
-  background: #dcfce7;
-  color: #15803d;
+.cell-lecturas {
+  font-size: 12.5px;
+  color: #64748b;
+  white-space: nowrap;
 }
 
-.fac-pendiente {
-  background: #fef9c3;
-  color: #854d0e;
+.cell-consumo {
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
 }
 
-/* ── Estados vacío / error / cargando ── */
-.fac-loading,
-.fac-empty-state,
-.fac-error-state {
+.cell-total-amount {
+  font-weight: 800;
+  color: #0284c7;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+/* ── Badges de Estado (Pendiente / Pagado) ── */
+.estado-pill-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.estado-pill-badge.badge-pendiente {
+  background-color: #fef3c7;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.estado-pill-badge.badge-pagado {
+  background-color: #dcfce7;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+/* ── Botones de Acciones Circulares (Imprimir / Eliminar) ── */
+.cell-actions-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 40px 20px;
-  color: #64748b;
-  font-size: 13px;
-  text-align: center;
+  gap: 8px;
 }
 
-.fac-empty-state p {
-  font-weight: 600;
-  color: #475569;
-  margin: 0;
-}
-
-.fac-empty-state small {
-  color: #94a3b8;
-}
-
-.fac-error-state p {
-  color: #dc2626;
-  font-weight: 500;
-  margin: 0;
-}
-
-.fac-btn-retry {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: none;
-  border-radius: 6px;
-  padding: 7px 14px;
-  font-size: 12.5px;
-  font-weight: 600;
+.btn-circle-action {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  padding: 0;
+  transition: all 0.2s ease;
 }
 
-/* ── Responsive ── */
-@media (max-width: 900px) {
-  .fac-stats-row {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.btn-print-circle {
+  border-color: #bfdbfe;
+  background-color: #eff6ff;
+  color: #2563eb;
+}
 
-  .fac-main-layout {
-    grid-template-columns: 1fr;
-  }
+.btn-print-circle:hover {
+  background-color: #dbeafe;
+  border-color: #93c5fd;
+  transform: scale(1.05);
+}
+
+.btn-print-circle .action-svg-icon {
+  width: 14px;
+  height: 14px;
+  filter: brightness(0) saturate(100%) invert(32%) sepia(85%) saturate(1630%) hue-rotate(190deg) brightness(96%) contrast(98%);
+}
+
+.btn-delete-circle {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+.btn-delete-circle:hover {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  transform: scale(1.05);
+}
+
+.btn-delete-circle .action-svg-icon {
+  width: 14px;
+  height: 14px;
+  stroke: #dc2626;
 }

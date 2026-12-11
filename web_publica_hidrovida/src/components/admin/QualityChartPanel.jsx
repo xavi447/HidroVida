@@ -10,16 +10,12 @@ import {
 import { DataContext } from '../../App';
 import './QualityChartPanel.css';
 
-// Nombres cortos de meses en español para formatear fechas
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
-// Generador de datos dinámicos basados en la fecha actual del sistema
-// Simula fluctuaciones realistas de pH dentro del rango seguro (6.6 a 7.6)
 const generateDynamicData = (daysCount, currentPh) => {
   const result = [];
   const today = new Date();
   
-  // Perfil base de variación para dar una curva natural y reconocible
   const variancePattern = [0.0, -0.4, -0.3, 0.1, 0.1, -0.4, -0.1, -0.1, 0.2, -0.1, 0.4, 0.3, 0.0, -0.3, 0.4];
 
   for (let i = daysCount - 1; i >= 0; i--) {
@@ -31,7 +27,6 @@ const generateDynamicData = (daysCount, currentPh) => {
     const fechaLabel = `${day} ${month}`;
 
     if (i === 0 && currentPh !== null && currentPh !== undefined) {
-      // El último punto siempre es el pH en tiempo real de la base de datos / sensor
       result.push({ fecha: fechaLabel, ph: Number(currentPh), timestamp: d.toISOString() });
     } else {
       const patternIdx = (daysCount - 1 - i) % variancePattern.length;
@@ -47,17 +42,9 @@ const generateDynamicData = (daysCount, currentPh) => {
   return result;
 };
 
-/**
- * QualityChartPanel
- * @param {Array} data - (Opcional) Arreglo de lecturas proveniente de la Base de Datos o API.
- *                       Estructura esperada: [{ fecha: '1 Sep', ph: 7.2 }, ...] o [{ timestamp, ph }, ...]
- * @param {Function} onRangeChange - (Opcional) Callback ejecutado al cambiar el filtro para consultar a la BD.
- */
 const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
-  // Sincronización en tiempo real con el contexto global
   const { phData } = useContext(DataContext) || {};
 
-  // Estado local para el filtro de rango de días
   const [rangeFilter, setRangeFilter] = useState('15d');
 
   const daysCount = useMemo(() => {
@@ -69,7 +56,6 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
     }
   }, [rangeFilter]);
 
-  // Manejar el cambio de rango (preparado para solicitar datos a una API/BD)
   const handleRangeChange = (newRange) => {
     setRangeFilter(newRange);
     if (onRangeChange) {
@@ -77,11 +63,8 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
     }
   };
 
-  // Datos reactivos: Si se pasan datos externos de la Base de Datos, se usan directamente;
-  // de lo contrario, se generan dinámicamente según la fecha actual del sistema.
   const chartData = useMemo(() => {
     if (data && Array.isArray(data) && data.length > 0) {
-      // Normalizar datos de la BD si traen timestamp o date
       return data.map((item) => {
         let label = item.fecha;
         if (!label && item.timestamp) {
@@ -95,11 +78,9 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
       });
     }
 
-    // Generar dinámicamente con fechas de hoy hacia atrás
     return generateDynamicData(daysCount, phData);
   }, [data, daysCount, phData]);
 
-  // Tooltip personalizado elegante y legible
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
@@ -114,7 +95,6 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
 
   return (
     <div className="quality-chart-panel">
-      {/* Encabezado con título, subtítulo y selector de rango */}
       <div className="quality-panel-header">
         <div className="quality-panel-titles">
           <h2 className="quality-panel-title">Calidad del agua - Resumen</h2>
@@ -135,14 +115,12 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
         </div>
       </div>
 
-      {/* Gráfico principal LineChart */}
       <div className="quality-chart-body" style={{ width: '100%', position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 340 }}>
         <ResponsiveContainer width="100%" height={340} minWidth={0} minHeight={0} debounce={50}>
           <LineChart 
             data={chartData} 
             margin={{ top: 25, right: 30, left: 10, bottom: 45 }}
           >
-            {/* Eje Y bloqueado estrictamente entre 4 y 10 con ticks enteros */}
             <YAxis 
               domain={[4, 10]} 
               ticks={[4, 5, 6, 7, 8, 9, 10]}
@@ -152,7 +130,6 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
               width={35}
             />
 
-            {/* Eje X distribuyendo y formateando fechas inclinadas a -45° */}
             <XAxis 
               dataKey="fecha" 
               axisLine={{ stroke: '#1e293b', strokeWidth: 1.5 }}
@@ -167,7 +144,6 @@ const QualityChartPanel = ({ data = null, onRangeChange = null }) => {
 
             <Tooltip content={<CustomTooltip />} />
 
-            {/* Línea con puntos circulares sólidos idénticos al diseño */}
             <Line
               type="linear"
               dataKey="ph"

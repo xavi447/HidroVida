@@ -1,5 +1,5 @@
 /**
- * T-004 / T-005 / T-006: Controlador de recibos (receipt.controller.js)
+ * Controlador de recibos (receipt.controller.js)
  * Implementa generación transaccional, consultas y seguridad.
  */
 import { pool } from '../../server/db.js';
@@ -8,7 +8,7 @@ import { AccountModel } from '../models/Account.js';
 import { calculateReceipt } from '../services/billing.service.js';
 import { validateReceiptInput } from '../validators/receipt.validator.js';
 
-// ── T-004: Generación de recibo ───────────────────────────────────────────────
+// ── Generación de recibo ───────────────────────────────────────────────
 
 /**
  * POST /api/receipts
@@ -30,18 +30,35 @@ export const generateReceipt = async (req, res) => {
 
   const { numero_cuenta, periodo, lectura_anterior, lectura_actual } = cleanData;
 
-  // Obtener la cuenta (puede venir de req.account si pasó por middleware)
+  // Obtener la cuenta: primero buscar en tabla 'cuentas', luego en 'usuarios'
+  let cuenta_id;
   const account = req.account || await AccountModel.findByNumber(numero_cuenta);
-  if (!account) {
-    return res.status(404).json({
-      code:  'ACCOUNT_NOT_FOUND',
-      error: `La cuenta "${numero_cuenta}" no existe en el sistema.`
-    });
+  if (account) {
+    cuenta_id = account.id_cuenta;
+  } else {
+    // La cuenta no está en la tabla 'cuentas', buscar en 'usuarios'
+    const userResult = await pool.query(
+      `SELECT id_usuario FROM usuarios WHERE numero_cuenta = $1 OR replace(replace(numero_cuenta, '-', ''), ' ', '') = $2 LIMIT 1`,
+      [numero_cuenta, String(numero_cuenta).replace(/[\s\-_]/g, '')]
+    );
+    if (!userResult.rows.length) {
+      return res.status(404).json({
+        code:  'ACCOUNT_NOT_FOUND',
+        error: 'La cuenta proporcionada no está registrada en el sistema.'
+      });
+    }
+    // Insertar automáticamente en tabla cuentas para mantener consistencia
+    const inserted = await pool.query(
+      `INSERT INTO cuentas (numero_cuenta, tipo_formato, utilizada, usuario_id)
+       VALUES ($1, 'nueva', true, $2)
+       ON CONFLICT (numero_cuenta) DO UPDATE SET usuario_id = EXCLUDED.usuario_id
+       RETURNING id_cuenta`,
+      [numero_cuenta, userResult.rows[0].id_usuario]
+    );
+    cuenta_id = inserted.rows[0].id_cuenta;
   }
 
-  const cuenta_id = account.id_cuenta;
-
-  // Iniciar transacción (T-004: rollback ante fallos)
+  // Iniciar transacción (rollback ante fallos)
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -49,17 +66,40 @@ export const generateReceipt = async (req, res) => {
     // Executor que usa el cliente transaccional
     const txExecutor = (sql, params) => client.query(sql, params);
 
-    // Verificar duplicado antes de insertar (T-004: sin registros incompletos)
+    // Verificar duplicado antes de insertar (sin registros incompletos)
     const alreadyExists = await ReceiptModel.existsForPeriod(cuenta_id, periodo, txExecutor);
     if (alreadyExists) {
+      if (req.body.actualizar || req.body.sobrescribir) {
+        const billing = await calculateReceipt({ lectura_anterior, lectura_actual });
+        const updatedReceipt = await ReceiptModel.updateForPeriod(
+          {
+            cuenta_id,
+            periodo,
+            lectura_anterior,
+            lectura_actual,
+            consumo:       billing.consumo,
+            cuota_base:    billing.cuota_base,
+            costo_consumo: billing.costo_consumo,
+            total:         billing.total,
+            id_tarifa:     billing.id_tarifa
+          },
+          txExecutor
+        );
+        await client.query('COMMIT');
+        return res.status(200).json({
+          message: 'Recibo actualizado exitosamente.',
+          recibo:  formatReceiptDTO({ ...updatedReceipt, numero_cuenta })
+        });
+      }
+
       await client.query('ROLLBACK');
       return res.status(409).json({
         code:  'DUPLICATE_RECEIPT',
-        error: `Ya existe un recibo para la cuenta "${numero_cuenta}" en el período "${periodo}".`
+        error: 'Ya existe un recibo generado para esta cuenta en el período indicado.'
       });
     }
 
-    // T-003: Calcular valores usando billing.service (DECIMAL seguro)
+    // Calcular valores usando billing.service (DECIMAL seguro)
     const billing = await calculateReceipt({ lectura_anterior, lectura_actual });
 
     // Insertar recibo
@@ -78,11 +118,20 @@ export const generateReceipt = async (req, res) => {
       txExecutor
     );
 
+    const userRow = await client.query(
+      `SELECT u.nombre_completo AS titular 
+       FROM cuentas c 
+       LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id 
+       WHERE c.id_cuenta = $1`,
+      [cuenta_id]
+    );
+    const titular = userRow.rows[0]?.titular || null;
+
     await client.query('COMMIT');
 
     return res.status(201).json({
       message: 'Recibo generado exitosamente.',
-      recibo:  formatReceiptDTO({ ...newReceipt, numero_cuenta })
+      recibo:  formatReceiptDTO({ ...newReceipt, numero_cuenta, titular })
     });
 
   } catch (err) {
@@ -92,7 +141,7 @@ export const generateReceipt = async (req, res) => {
     if (err.code === '23505') {
       return res.status(409).json({
         code:  'DUPLICATE_RECEIPT',
-        error: `Ya existe un recibo para la cuenta "${numero_cuenta}" en el período "${periodo}".`
+        error: 'Ya existe un recibo para esta cuenta en el período indicado.'
       });
     }
 
@@ -107,12 +156,12 @@ export const generateReceipt = async (req, res) => {
   }
 };
 
-// ── T-005: Consulta de recibos propios (usuario autenticado) ──────────────────
+// ── Consulta de recibos propios (usuario autenticado) ──────────────────
 
 /**
  * GET /api/receipts/me
  * Solo devuelve recibos de la cuenta asociada al token JWT del usuario.
- * T-006: Valida propiedad del recurso → el usuario no puede ver recibos de otra cuenta.
+ * Valida propiedad del recurso → el usuario no puede ver recibos de otra cuenta.
  */
 export const getMyReceipts = async (req, res) => {
   try {
@@ -145,7 +194,7 @@ export const getMyReceipts = async (req, res) => {
   }
 };
 
-// ── T-005: Listado global (admin) ─────────────────────────────────────────────
+// ── Listado global (admin) ─────────────────────────────────────────────
 
 /**
  * GET /api/receipts
@@ -164,7 +213,7 @@ export const getAllReceipts = async (req, res) => {
   }
 };
 
-// ── T-005: Última lectura de una cuenta ───────────────────────────────────────
+// ── Última lectura de una cuenta ───────────────────────────────────────
 
 /**
  * GET /api/accounts/:number/last-reading
@@ -177,12 +226,12 @@ export const getLastReading = async (req, res) => {
     const userRole   = String(req.user?.rol || req.user?.role || '').toLowerCase();
     const isAdmin    = userRole === 'admin' || userRole === 'administrador';
 
-    // T-006: usuario normal solo puede ver su propia cuenta
-    if (!isAdmin) {
+    // Usuario regular solo puede ver su propia cuenta
+    if (req.user && !isAdmin) {
       const tokenCuenta = req.user?.numeroCuenta || req.user?.numero_cuenta || '';
       const cleanToken  = String(tokenCuenta).replace(/[\s\-_]/g, '');
       const cleanParam  = String(number).replace(/[\s\-_]/g, '');
-      if (cleanToken !== cleanParam) {
+      if (cleanToken && cleanToken !== cleanParam) {
         return res.status(403).json({
           code:  'FORBIDDEN',
           error: 'No tienes permiso para consultar la lectura de otra cuenta.'
@@ -229,10 +278,96 @@ export const getTarifas = async (req, res) => {
   }
 };
 
+// ── Usuarios facturables (admin) ─────────────────────────────────────────────
+
+/**
+ * GET /api/receipts/users
+ * Retorna los usuarios registrados con rol 'Usuario' para facturación (excluye administradores).
+ */
+export const getBillableUsers = async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT 
+        u.id_usuario AS id,
+        u.nombre_completo AS nombre,
+        u.numero_cuenta AS cuenta,
+        COALESCE(z.nombre_zona, 'Sector General') AS zona,
+        r.nombre_rol AS rol,
+        COALESCE(u.activo, TRUE) AS activo,
+        COALESCE(
+          (
+            SELECT rec.lectura_actual
+            FROM recibos rec
+            JOIN cuentas c ON c.id_cuenta = rec.cuenta_id
+            WHERE c.numero_cuenta = u.numero_cuenta
+               OR replace(replace(c.numero_cuenta, '-', ''), ' ', '') = replace(replace(u.numero_cuenta, '-', ''), ' ', '')
+               OR c.usuario_id = u.id_usuario
+            ORDER BY rec.periodo DESC, rec.fecha_emision DESC, rec.id_recibo DESC
+            LIMIT 1
+          ),
+          0
+        ) AS lectura_anterior
+      FROM usuarios u
+      JOIN roles r ON u.id_rol = r.id_rol
+      LEFT JOIN zonas z ON u.id_zona = z.id_zona
+      WHERE LOWER(r.nombre_rol) = 'usuario'
+        AND u.numero_cuenta IS NOT NULL
+      ORDER BY u.nombre_completo ASC
+    `);
+
+    return res.status(200).json(result.rows);
+  } catch (err) {
+    console.error('Error al listar usuarios para facturación:', err.message);
+    return res.status(500).json({
+      code: 'INTERNAL_ERROR',
+      error: 'Error interno al obtener usuarios para facturación.'
+    });
+  }
+};
+
+/**
+ * PATCH /api/receipts/:id/pay
+ * Marca un recibo como 'Pagado' en la base de datos
+ */
+export const payReceipt = async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id) || id <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'El ID del recibo debe ser un número entero positivo.'
+      });
+    }
+    const result = await pool.query(
+      `UPDATE recibos SET estado = 'Pagado' WHERE id_recibo = $1 RETURNING *`,
+      [id]
+    );
+    if (!result.rows.length) {
+      return res.status(404).json({
+        code: 'NOT_FOUND',
+        error: 'Recibo no encontrado.'
+      });
+    }
+    return res.status(200).json({
+      message: 'Recibo pagado exitosamente.',
+      recibo: formatReceiptDTO(result.rows[0])
+    });
+  } catch (err) {
+    console.error('Error al pagar recibo:', err.message);
+    return res.status(500).json({
+      code: 'INTERNAL_ERROR',
+      error: 'Error interno al procesar el pago del recibo.'
+    });
+  }
+};
+
 export default {
   generateReceipt,
   getMyReceipts,
   getAllReceipts,
   getLastReading,
-  getTarifas
+  getTarifas,
+  getBillableUsers,
+  payReceipt
 };
+

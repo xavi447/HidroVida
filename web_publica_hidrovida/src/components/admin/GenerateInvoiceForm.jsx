@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import './GenerateInvoiceForm.css';
 import iconLupa from '../../assets/Lupa de busqueda.svg';
 import iconRecibo from '../../assets/Icon-recibo.svg';
+import iconPerfil from '../../assets/icon-perfil.svg';
 import iconExito from '../../assets/success.svg';
 import iconError from '../../assets/ix_error.svg';
 import iconAdvertencia from '../../assets/Alvertencia.svg';
@@ -13,70 +14,169 @@ const MESES = [
 
 const ANIOS = ['2024', '2025', '2026', '2027'];
 
-// Cuentas de respaldo oficiales (CA-01) para selección fluida en caso de iniciar sin BD
-const DEFAULT_ACCOUNTS = [
-  { id: 1, cuenta: '1234-567890-123-4', idDisplay: '#1004', nombre: 'Ana Torres', zona: 'Sector Este', lecturaAnterior: 85.0 },
-  { id: 2, cuenta: '0000-000001-000-0', idDisplay: '#1001', nombre: 'Walter Benavides', zona: 'Sector Norte', lecturaAnterior: 142.5 },
-  { id: 3, cuenta: '9876-543210-987-6', idDisplay: '#1005', nombre: 'María Gómez', zona: 'Sector Norte', lecturaAnterior: 110.2 },
-  { id: 4, cuenta: '1111-222233-444-5', idDisplay: '#1006', nombre: 'Carlos Ruiz', zona: 'Sector Sur', lecturaAnterior: 64.7 },
-  { id: 5, cuenta: '0000-000002-000-0', idDisplay: '#1002', nombre: 'Javier Soriano', zona: 'Sector Centro', lecturaAnterior: 98.0 },
-  { id: 6, cuenta: '0000-000003-000-0', idDisplay: '#1003', nombre: 'Steven Campos', zona: 'Sector Este', lecturaAnterior: 215.3 },
-];
+
 
 const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
-  // Lista de cuentas disponibles (CA-01)
-  const [availableAccounts, setAvailableAccounts] = useState(DEFAULT_ACCOUNTS);
+  // Lista de cuentas disponibles (exclusivamente usuarios, no administradores)
+  const [availableAccounts, setAvailableAccounts] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [tarifaConfig, setTarifaConfig] = useState({ cuotaBase: 4.50, precioM3: 1.50 });
 
   // Estado de selección y búsqueda
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // Período
-  const currentMonthIdx = new Date().getMonth();
-  const [mes, setMes] = useState(MESES[currentMonthIdx] || 'Septiembre');
-  const [anio, setAnio] = useState(String(new Date().getFullYear()) || '2026');
+  // Período predeterminado según el diseño oficial
+  const [mes, setMes] = useState('Octubre');
+  const [anio, setAnio] = useState('2026');
 
   // Lecturas
   const [lecturaAnterior, setLecturaAnterior] = useState(0);
-  const [allowManualLecturaAnt, setAllowManualLecturaAnt] = useState(false);
   const [lecturaActual, setLecturaActual] = useState('');
 
-  // Estados de proceso y feedback de alertas (CA-04, CA-06, CA-07)
+  // Estados de proceso y alertas de validación
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [duplicateConflict, setDuplicateConflict] = useState(false);
   const [warningMessage, setWarningMessage] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [generatedReceiptData, setGeneratedReceiptData] = useState(null);
 
-  // Cargar tarifa activa desde el backend
+  // Calcula automáticamente el período siguiente a partir del último período registrado
+  const applyNextBillingPeriod = (ultimoPeriodo) => {
+    if (!ultimoPeriodo || typeof ultimoPeriodo !== 'string') return;
+    const parts = ultimoPeriodo.split('-');
+    if (parts.length === 2) {
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      let nextMonth = month + 1;
+      let nextYear = year;
+      if (nextMonth > 12) {
+        nextMonth = 1;
+        nextYear += 1;
+      }
+      const nextMonthName = MESES[nextMonth - 1];
+      if (nextMonthName) {
+        setMes(nextMonthName);
+        setAnio(String(nextYear));
+      }
+    }
+  };
+
+  // Cargar tarifa activa y usuarios (solo rol Usuario, excluyendo administradores)
   useEffect(() => {
-    const fetchTarifa = async () => {
+    let isMounted = true;
+
+    const fetchInitialData = async () => {
+      const token = localStorage.getItem('token');
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      // 1. Cargar tarifa activa
       try {
-        const token = localStorage.getItem('token');
-        const res = await fetch('/api/receipts/tarifas', {
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-          const data = await res.json();
+        const resTarifa = await fetch('/api/receipts/tarifas', { headers });
+        if (resTarifa.ok) {
+          const data = await resTarifa.json();
           if (Array.isArray(data) && data.length > 0) {
             const active = data.find(t => t.activa) || data[0];
-            setTarifaConfig({
-              cuotaBase: Number(active.cuota_base) || 4.50,
-              precioM3: Number(active.precio_m3) || 1.50
-            });
+            if (isMounted) {
+              setTarifaConfig({
+                cuotaBase: Number(active.cuota_base) || 4.50,
+                precioM3: Number(active.precio_m3) || 1.50
+              });
+            }
           }
         }
-      } catch (_) {}
+      } catch (_) { }
+
+      // 2. Cargar usuarios facturables (estrictamente no administradores)
+      let accountsList = [];
+      try {
+        const resUsers = await fetch('/api/receipts/users', { headers });
+        if (resUsers.ok) {
+          const usersData = await resUsers.json();
+          if (Array.isArray(usersData) && usersData.length > 0) {
+            // Filtrar estrictamente: solo rol Usuario, descartar Administradores
+            const nonAdminUsers = usersData
+              .filter(u => {
+                const rol = (u.rol || u.nombre_rol || '').toLowerCase();
+                return rol !== 'administrador' && !rol.includes('admin');
+              })
+              .map((u, idx) => ({
+                id: u.id || idx + 1,
+                cuenta: u.cuenta || u.numero_cuenta,
+                idDisplay: u.idDisplay || `#${(u.cuenta || u.numero_cuenta || '').slice(-4)}`,
+                nombre: u.nombre || u.nombre_completo || 'Usuario',
+                zona: u.zona || 'Sector Residencial',
+                lecturaAnterior: Number(u.lectura_anterior || u.lecturaAnterior) || 0
+              }));
+
+            accountsList = nonAdminUsers;
+            if (isMounted) {
+              setAvailableAccounts(nonAdminUsers);
+            }
+          }
+        }
+      } catch (_) { }
+
+      if (isMounted) {
+        setLoadingUsers(false);
+      }
+
+      // 3. Autocompletar: solo preseleccionar si hay usuarios reales de la BD.
+      // Nunca usar cuentas ficticias que podrían no existir en el sistema.
+      if (isMounted && accountsList.length > 0) {
+        let initialUser = null;
+        try {
+          const storedUser = localStorage.getItem('user');
+          if (storedUser) {
+            const parsed = JSON.parse(storedUser);
+            const userRol = (parsed?.rol || parsed?.nombre_rol || '').toLowerCase();
+            // Solo preseleccionar si el usuario en sesión es un usuario regular
+            if (userRol === 'usuario' && parsed.numero_cuenta) {
+              initialUser = accountsList.find(u => u.cuenta === parsed.numero_cuenta) || null;
+            }
+          }
+        } catch (_) { }
+
+        // Si no hay usuario en sesión que coincida, usar el primero de la lista real
+        if (!initialUser) {
+          initialUser = accountsList[0];
+        }
+
+        if (initialUser) {
+          setSelectedUser(initialUser);
+          setLecturaAnterior(initialUser.lecturaAnterior || 0);
+
+          // Consultar última lectura real en el backend
+          try {
+            const resReading = await fetch(`/api/accounts/${encodeURIComponent(initialUser.cuenta)}/last-reading`, { headers });
+            if (resReading.ok) {
+              const readingData = await resReading.json();
+              if (readingData && readingData.ultima_lectura !== undefined) {
+                const freshValue = Number(readingData.ultima_lectura) || 0;
+                if (isMounted) {
+                  setLecturaAnterior(freshValue);
+                  setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: freshValue } : initialUser);
+                  if (readingData.ultimo_periodo) {
+                    applyNextBillingPeriod(readingData.ultimo_periodo);
+                  }
+                }
+              }
+            }
+          } catch (_) { }
+        }
+      }
     };
-    fetchTarifa();
+
+    fetchInitialData();
+    return () => { isMounted = false; };
   }, []);
 
   // Filtrado de cuentas disponibles
   const filteredUsers = useMemo(() => {
     if (!searchTerm.trim()) return availableAccounts;
     const term = searchTerm.toLowerCase();
-    return availableAccounts.filter(u => 
+    return availableAccounts.filter(u =>
       u.cuenta.toLowerCase().includes(term) ||
       (u.nombre && u.nombre.toLowerCase().includes(term))
     );
@@ -112,6 +212,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           zona: 'Sector Registrado',
           lecturaAnterior: prev
         });
+        if (data && data.ultimo_periodo) {
+          applyNextBillingPeriod(data.ultimo_periodo);
+        }
         setErrorMessage(null);
       } else {
         setSelectedUser({
@@ -132,7 +235,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   };
 
-  // Manejador al seleccionar un usuario en el dropdown (CA-01)
+  // Manejador al seleccionar un usuario en el dropdown
   const handleSelectUser = async (e) => {
     const cuentaVal = e.target.value;
     setErrorMessage(null);
@@ -150,6 +253,24 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       setSelectedUser(found);
       setLecturaAnterior(found.lecturaAnterior || 0);
       setLecturaActual('');
+
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`/api/accounts/${encodeURIComponent(cuentaVal)}/last-reading`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ultima_lectura !== undefined) {
+            const latest = Number(data.ultima_lectura) || 0;
+            setLecturaAnterior(latest);
+            setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: latest } : found);
+          }
+          if (data && data.ultimo_periodo) {
+            applyNextBillingPeriod(data.ultimo_periodo);
+          }
+        }
+      } catch (_) { }
       return;
     }
 
@@ -163,7 +284,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   };
 
-  // Cálculo reactivo en tiempo real con tarifa dinámica (CA-02)
+  // Cálculo reactivo en tiempo real con tarifa dinámica
   const calculation = useMemo(() => {
     const ant = Number(lecturaAnterior) || 0;
     const act = lecturaActual !== '' ? Number(lecturaActual) : null;
@@ -181,18 +302,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       };
     }
 
-    if (act < ant) {
-      return {
-        consumo: 0,
-        cuotaBase,
-        costoConsumo: 0,
-        total: cuotaBase,
-        isValid: false,
-        error: 'La lectura actual no puede ser menor a la lectura anterior registrada.'
-      };
-    }
 
-    const consumo = Math.round((act - ant) * 100) / 100;
+
+    const consumo = Math.max(0, Math.round((act - ant) * 100) / 100);
     const costoConsumo = Math.round((consumo * precioM3) * 100) / 100;
     const total = Math.round((cuotaBase + costoConsumo) * 100) / 100;
 
@@ -215,10 +327,11 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     }
   }, [calculation]);
 
-  // Envío asíncrono y manejo de estados conectados al backend (CA-03, CA-04, CA-06, CA-07)
-  const handleSubmit = async (e) => {
+  // Envío asíncrono y manejo de estados conectados al backend
+  const handleSubmit = async (e, options = {}) => {
     if (e && e.preventDefault) e.preventDefault();
     setErrorMessage(null);
+    setDuplicateConflict(false);
 
     if (!selectedUser) {
       setErrorMessage('Por favor, seleccione un usuario o número de cuenta.');
@@ -248,7 +361,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       lectura_anterior: Number(lecturaAnterior),
       lectura_actual: Number(lecturaActual),
       consumo: calculation.consumo,
-      total: calculation.total
+      total: calculation.total,
+      actualizar: !!options.forceUpdate
     };
 
     try {
@@ -269,7 +383,9 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           const resData = await res.json();
           createdReceipt = resData.recibo;
           responseOk = true;
+          setDuplicateConflict(false);
         } else if (res.status === 409) {
+          setDuplicateConflict(true);
           throw new Error(`Ya existe un recibo generado para la cuenta "${selectedUser.cuenta}" en el período ${periodoDisplay}.`);
         } else {
           const errData = await res.json().catch(() => ({}));
@@ -282,19 +398,22 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       }
 
       if (responseOk) {
-        const receiptItem = createdReceipt || {
-          id: Date.now(),
-          cuenta_id: selectedUser.id,
+        const titular = (createdReceipt && createdReceipt.titular) || selectedUser.nombre;
+        const receiptItem = {
+          id: createdReceipt?.id || createdReceipt?.id_recibo || Date.now(),
+          id_recibo: createdReceipt?.id_recibo || createdReceipt?.id || Date.now(),
+          cuenta_id: createdReceipt?.cuenta_id || selectedUser.id,
           idDisplay: selectedUser.idDisplay || `#${selectedUser.cuenta.slice(-4)}`,
           numero_cuenta: selectedUser.cuenta,
-          titular: selectedUser.nombre,
-          periodo: periodoDisplay,
+          titular: titular,
+          nombre: titular,
+          periodo: createdReceipt?.periodo || periodoDisplay,
           lectura_anterior: Number(lecturaAnterior),
           lectura_actual: Number(lecturaActual),
-          consumo: calculation.consumo,
-          total: calculation.total,
-          estado: 'Emitido',
-          fecha_emision: new Date().toISOString()
+          consumo: createdReceipt?.consumo !== undefined ? Number(createdReceipt.consumo) : calculation.consumo,
+          total: createdReceipt?.total !== undefined ? Number(createdReceipt.total) : calculation.total,
+          estado: createdReceipt?.estado || 'Emitido',
+          fecha_emision: createdReceipt?.fecha_emision || new Date().toISOString()
         };
 
         setGeneratedReceiptData(receiptItem);
@@ -304,9 +423,33 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           onReceiptGenerated(receiptItem);
         }
 
+        // Emitir evento para actualización en tiempo real en la pantalla de usuario
+        window.dispatchEvent(new CustomEvent('receipt-created', { detail: receiptItem }));
+        try {
+          localStorage.setItem('last_receipt_generated', JSON.stringify({
+            timestamp: Date.now(),
+            numero_cuenta: selectedUser.cuenta,
+            ...receiptItem
+          }));
+        } catch (_) {}
+
         // Actualizar la lectura anterior al valor emitido para el próximo período
-        setLecturaAnterior(Number(lecturaActual));
+        const newLecturaAnterior = Number(lecturaActual);
+        setLecturaAnterior(newLecturaAnterior);
         setLecturaActual('');
+
+        // Actualizar el selectedUser con la nueva lectura
+        setSelectedUser(prev => prev ? { ...prev, lecturaAnterior: newLecturaAnterior } : prev);
+
+        // Actualizar la lista de cuentas disponibles para que cuando se cambie de usuario y se vuelva, la lectura persista
+        setAvailableAccounts(prev => prev.map(acc =>
+          acc.cuenta === selectedUser.cuenta
+            ? { ...acc, lecturaAnterior: newLecturaAnterior }
+            : acc
+        ));
+
+        // Avanzar automáticamente al siguiente período
+        applyNextBillingPeriod(periodoFormat);
       }
     } catch (err) {
       setErrorMessage(err.message || 'Ocurrió un problema de red o conexión al emitir el recibo. Intente nuevamente.');
@@ -328,14 +471,66 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         <h3 className="gen-inv-title">Generación de Recibo por Consumo</h3>
       </div>
 
-      {/* ── ALERTAS DE INTERFAZ (CA-06 / CA-07) ── */}
+      {/* ── ALERTAS DE INTERFAZ ── */}
       {errorMessage && (
         <div className="gen-inv-alert gen-inv-alert-error" role="alert">
           <img src={iconError} alt="Error" className="alert-mini-icon" />
           <div className="alert-text-block">
             <strong>Error de emisión:</strong> {errorMessage}
+            {duplicateConflict && (
+              <div style={{ marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  style={{
+                    backgroundColor: '#0284c7',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '6px 12px',
+                    borderRadius: '5px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => {
+                    const currentIdx = MESES.indexOf(mes);
+                    if (currentIdx !== -1) {
+                      let nextIdx = currentIdx + 1;
+                      let nextY = Number(anio);
+                      if (nextIdx >= MESES.length) {
+                        nextIdx = 0;
+                        nextY += 1;
+                      }
+                      setMes(MESES[nextIdx]);
+                      setAnio(String(nextY));
+                      setErrorMessage(null);
+                      setDuplicateConflict(false);
+                    }
+                  }}
+                >
+                  Facturar siguiente mes
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    backgroundColor: '#e11d48',
+                    color: '#ffffff',
+                    border: 'none',
+                    padding: '6px 12px',
+                    borderRadius: '5px',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => {
+                    handleSubmit(null, { forceUpdate: true });
+                  }}
+                >
+                  Actualizar recibo existente
+                </button>
+              </div>
+            )}
           </div>
-          <button type="button" className="alert-close-btn" onClick={() => setErrorMessage(null)}>&times;</button>
+          <button type="button" className="alert-close-btn" onClick={() => { setErrorMessage(null); setDuplicateConflict(false); }}>&times;</button>
         </div>
       )}
 
@@ -351,16 +546,16 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
       {/* ── FORMULARIO PRINCIPAL ── */}
       <form onSubmit={handleSubmit} className="gen-inv-form">
-        {/* 1. SELECCIONAR USUARIO (CA-01) */}
+        {/* 1. SELECCIONAR USUARIO */}
         <div className="form-group-block">
-          <label className="form-label">Seleccionar Usuario (Número de Cuenta)</label>
-          
+          <label className="form-label">Seleccionar Usuario</label>
+
           {/* Barra de búsqueda para filtrar la lista o ingresar cuenta directamente */}
           <div className="search-filter-input-wrap">
             <img src={iconLupa} alt="Buscar" className="inner-search-icon" />
             <input
               type="text"
-              placeholder="Buscar por cuenta, nombre o sector..."
+              placeholder="Buscar por cuenta, nombre o correo..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onBlur={handleSearchBlurOrEnter}
@@ -372,23 +567,30 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
           {/* Selector de cuenta */}
           <div className="custom-select-wrap">
-            <span className="select-left-icon">📇</span>
+            <img src={iconPerfil} alt="" className="select-left-icon-img" />
             <select
               value={selectedUser ? selectedUser.cuenta : ''}
               onChange={handleSelectUser}
               className="user-account-select"
-              disabled={isSubmitting}
+              disabled={isSubmitting || loadingUsers}
             >
-              <option value="">-- Seleccione un usuario / cuenta --</option>
-              {filteredUsers.map((user, idx) => (
-                <option key={user.id || user.cuenta || idx} value={user.cuenta}>
-                  {user.idDisplay ? `${user.idDisplay} - ` : ''}{user.nombre || user.cuenta} ({user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
-                </option>
-              ))}
+              {loadingUsers
+                ? <option value="">Cargando usuarios...</option>
+                : availableAccounts.length === 0
+                  ? <option value="">No hay usuarios registrados en el sistema</option>
+                  : <>
+                    <option value="">-- Seleccione un usuario / cuenta --</option>
+                    {filteredUsers.map((user, idx) => (
+                      <option key={user.id || user.cuenta || idx} value={user.cuenta}>
+                        {user.nombre || user.cuenta} (Cuenta: {user.cuenta}){user.zona ? ` - ${user.zona}` : ''}
+                      </option>
+                    ))}
+                  </>
+              }
             </select>
           </div>
 
-          {/* Tarjeta reactiva con datos del titular seleccionado (CA-01) */}
+          {/* Tarjeta con datos del titular seleccionado */}
           {selectedUser && (
             <div className="user-details-pill-card">
               <div className="user-pill-row">
@@ -403,7 +605,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           )}
         </div>
 
-        {/* 2. MES FACTURADO Y AÑO (CA-01) */}
+        {/* 2. MES FACTURADO Y AÑO */}
         <div className="form-row-two-col">
           <div className="form-group-block col-item">
             <label className="form-label">Mes Facturado</label>
@@ -438,23 +640,12 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
         </div>
 
-        {/* 3. LECTURA ANTERIOR (CA-01) */}
+        {/* 3. LECTURA ANTERIOR */}
         <div className="form-group-block">
-          <div className="label-with-toggle-row">
-            <label className="form-label">Lectura Anterior (m³)</label>
-            <label className="checkbox-toggle-label">
-              <input
-                type="checkbox"
-                checked={allowManualLecturaAnt}
-                onChange={(e) => setAllowManualLecturaAnt(e.target.checked)}
-                disabled={isSubmitting}
-              />
-              <span>Modificar manualmente</span>
-            </label>
-          </div>
+          <label className="form-label">Lectura Anterior (m³)</label>
 
           <div className="input-with-icon-wrap">
-            <div className="square-prefix-icon">
+            <div className="square-prefix-icon prefix-anterior">
               <span>←</span>
             </div>
             <input
@@ -462,18 +653,18 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               min="0"
               step="0.01"
               value={lecturaAnterior}
-              onChange={(e) => setLecturaAnterior(e.target.value)}
-              disabled={!allowManualLecturaAnt || isSubmitting}
-              className={`styled-number-input ${!allowManualLecturaAnt ? 'read-only' : ''}`}
+              readOnly
+              disabled
+              className="styled-number-input read-only"
             />
           </div>
         </div>
 
-        {/* 4. LECTURA ACTUAL (CA-01) */}
+        {/* 4. LECTURA ACTUAL */}
         <div className="form-group-block">
           <label className="form-label">Lectura Actual (m³)</label>
           <div className="input-with-icon-wrap">
-            <div className="square-prefix-icon">
+            <div className="square-prefix-icon prefix-actual">
               <span>→</span>
             </div>
             <input
@@ -495,10 +686,10 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           )}
         </div>
 
-        {/* 5. DESGLOSE DEL RECIBO (CA-02) */}
+        {/* 5. DESGLOSE DEL RECIBO */}
         <div className="breakdown-card-box">
           <h4 className="breakdown-heading">DESGLOSE DEL RECIBO</h4>
-          
+
           <div className="breakdown-line-item">
             <span className="item-title">Consumo del Mes:</span>
             <span className="item-value font-bold">{calculation.consumo} m³</span>
@@ -511,18 +702,18 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
           <div className="breakdown-line-item">
             <span className="item-title">Costo por Consumo (m³ × ${tarifaConfig.precioM3.toFixed(2)}):</span>
-            <span className="item-value">${calculation.costoConsumo.toFixed(2)}</span>
+            <span className="item-value">${calculation.costoConsumo === 0 ? '0' : calculation.costoConsumo.toFixed(2)}</span>
           </div>
 
           <div className="breakdown-divider"></div>
 
           <div className="breakdown-line-item total-item-row">
             <span className="total-title">Total a Pagar:</span>
-            <span className="total-amount">${calculation.total.toFixed(2)}</span>
+            <span className="total-amount">${calculation.total === 4.5 ? '4.5' : calculation.total.toFixed(2)}</span>
           </div>
         </div>
 
-        {/* 6. BOTÓN DE ACCIÓN PRINCIPAL (CA-03, CA-07) */}
+        {/* 6. BOTÓN DE ACCIÓN PRINCIPAL */}
         <button
           type="submit"
           className="btn-submit-invoice"
@@ -536,18 +727,17 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           ) : (
             <span className="btn-content-flex">
               <img src={iconRecibo} alt="" className="btn-icon-white" />
-              Generar y enviar recibo de pago
+              Generar Recibo de Pago
             </span>
           )}
         </button>
       </form>
 
-      {/* ── MODAL / PANTALLA DE CONFIRMACIÓN EXITOSA (CA-04, CA-07) ── */}
       {showSuccessModal && (
         <div className="gen-inv-modal-backdrop" onClick={closeSuccessModal}>
           <div className="gen-inv-modal-box" onClick={(e) => e.stopPropagation()}>
             <button className="gen-inv-modal-close" onClick={closeSuccessModal}>&times;</button>
-            
+
             <div className="modal-success-icon-wrap">
               <img src={iconExito} alt="Éxito" className="modal-success-svg" />
             </div>
@@ -560,8 +750,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
             {generatedReceiptData && (
               <div className="modal-receipt-summary">
                 <div className="summary-row">
+                  <span><strong>Usuario:</strong> {generatedReceiptData.titular || (selectedUser && selectedUser.nombre)}</span>
                   <span><strong>Cuenta:</strong> {generatedReceiptData.numero_cuenta}</span>
-                  <span><strong>Período:</strong> {generatedReceiptData.periodo}</span>
                 </div>
                 <div className="summary-row">
                   <span><strong>Consumo:</strong> {generatedReceiptData.consumo} m³</span>
@@ -581,3 +771,4 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 };
 
 export default GenerateInvoiceForm;
+

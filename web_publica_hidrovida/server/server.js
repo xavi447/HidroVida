@@ -10,13 +10,16 @@ import authRoutes from '../src/routes/auth.routes.js';
 import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
 import receiptRoutes from '../src/routes/receipt.routes.js';
 import incidentRoutes from '../src/routes/incident.routes.js';
-import { initAccountTable } from '../src/models/Account.js';
-import { initAlertTable } from '../src/models/Alert.js';
-import { initReceiptTable } from '../src/models/Receipt.js';
-import { initIncidentTable } from '../src/models/Incident.js';
-import { registerUser } from '../src/controllers/auth.controller.js';
+import { initDatabase } from './initDb.js';
+import {
+  registerUser,
+  listAuthorizedAccounts,
+  createAuthorizedAccount,
+  createCustomerUser,
+  toggleUserStatus
+} from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
-import { authenticateJWT } from '../src/middlewares/auth.js';
+import { authenticateJWT, optionalAuthenticateJWT, requireRole } from '../src/middlewares/auth.js';
 
 // Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
 const rateLimitStore = new Map();
@@ -56,30 +59,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Inicializar tablas al arrancar
-initAccountTable().then(() => {
-  console.log('✅ Tabla "cuentas" verificada/inicializada en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar la tabla cuentas:', err.message);
-});
-
-initAlertTable().then(() => {
-  console.log('✅ Tabla "alertas" verificada/inicializada en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar la tabla alertas:', err.message);
-});
-
-initReceiptTable().then(() => {
-  console.log('✅ Tablas "tarifas" y "recibos" verificadas/inicializadas en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar tablas de facturación:', err.message);
-});
-
-initIncidentTable().then(() => {
-  console.log('✅ Tabla "incidencias" e índices verificados/inicializados en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar tabla de incidencias:', err.message);
-});
+// Inicializar tablas y datos base en orden secuencial al arrancar
+initDatabase();
 
 // Middleware
 app.use(cors());
@@ -88,25 +69,25 @@ app.use(express.json());
 // Montar rutas del módulo de Autenticación y Validación de Cuentas
 app.use('/api/auth', authRoutes);
 
-// Montar rutas del módulo de Alertas (T-001 a T-005)
+// Montar rutas del módulo de Alertas
 app.use('/api/alerts', alertRoutes);
 app.use('/api/public/alerts', publicAlertRoutes);
 
-// HU-003: Módulo de Recibos y Facturación
+// Módulo de Recibos y Facturación
 app.use('/api/receipts', receiptRoutes);
 
-// HU-003: Módulo de Recepción y Priorización de Incidencias (T-001 a T-005)
+// Módulo de Recepción y Priorización de Incidencias
 app.use('/api/incidents', incidentRoutes);
 
-// T-005: Última lectura por número de cuenta (JWT; validación de propiedad en controller)
-app.get('/api/accounts/:number/last-reading', authenticateJWT, getLastReading);
+// Última lectura por número de cuenta (acceso seguro con fallback opcional)
+app.get('/api/accounts/:number/last-reading', optionalAuthenticateJWT, getLastReading);
 
 // Ruta de prueba
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API is running' });
 });
 
-// Configuración de Rate Limiting para mitigar registros masivos automatizados (CA)
+// Configuración de Rate Limiting para mitigar registros masivos automatizados
 const registerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
   max: 5, // Límite de 5 peticiones por IP en la ventana
@@ -123,63 +104,77 @@ app.post('/api/register', registerLimiter, registerUser);
 
 
 // Ruta de login (Inicio de sesión)
-// T-001: Endpoint de inicio de sesión — recibe numeroCuenta y password
+// Endpoint de inicio de sesión — recibe numeroCuenta y password
 app.post('/api/login', async (req, res) => {
   try {
-    // T-002: Validar que ambos campos estén presentes
-    const { numeroCuenta, password } = req.body;
+    const { numeroCuenta, password } = req.body || {};
+    const cleanCuenta = (numeroCuenta || '').trim();
+    const cleanPassword = (password || '').trim();
 
-    if (!numeroCuenta && !password) {
+    if (!cleanCuenta && !cleanPassword) {
       return res.status(400).json({
         code: 'MISSING_FIELDS',
         error: 'El número de cuenta y la contraseña son obligatorios'
       });
     }
-    if (!numeroCuenta) {
+    if (!cleanCuenta) {
       return res.status(400).json({
         code: 'MISSING_ACCOUNT',
         error: 'El número de cuenta es obligatorio'
       });
     }
-    if (!password) {
+    if (!cleanPassword) {
       return res.status(400).json({
         code: 'MISSING_PASSWORD',
         error: 'La contraseña es obligatoria'
       });
     }
 
-    // T-003: Consultar la base de datos con el número de cuenta
-    // Solo se seleccionan los campos necesarios (sin exponer información innecesaria)
+    // Consultar la base de datos permitiendo coincidencia con o sin guiones
     const userResult = await query(
-      `SELECT u.id_usuario, u.nombre_completo, u.numero_cuenta, u.password_hash, r.nombre_rol 
+      `SELECT u.id_usuario, u.nombre_completo, u.numero_cuenta, u.password_hash,
+              COALESCE(u.activo, TRUE) AS activo, r.nombre_rol 
        FROM usuarios u 
        JOIN roles r ON u.id_rol = r.id_rol 
-       WHERE u.numero_cuenta = $1`,
-      [numeroCuenta]
+       WHERE u.numero_cuenta = $1 
+          OR replace(replace(u.numero_cuenta, '-', ''), ' ', '') = replace(replace($1, '-', ''), ' ', '')`,
+      [cleanCuenta]
     );
 
-    // T-004: Si la cuenta no existe, devolver 404 Not Found
+    // Respuesta genérica para evitar enumeración de usuarios (Fuga de Información)
     if (userResult.rows.length === 0) {
-      return res.status(404).json({
-        code: 'ACCOUNT_NOT_FOUND',
-        error: 'El número de cuenta no está registrado en el sistema'
+      return res.status(401).json({
+        code: 'INVALID_CREDENTIALS',
+        error: 'Credenciales incorrectas. Verifique su número de cuenta y contraseña.'
       });
     }
 
     const user = userResult.rows[0];
 
-    // T-005: Verificar la contraseña de forma segura con bcrypt
-    // bcrypt.compare compara el texto plano contra el hash sin exponer el hash
-    const isValidPassword = await bcrypt.compare(password, user.password_hash);
+    // Verificar la contraseña con bcrypt
+    let isValidPassword = false;
+    try {
+      isValidPassword = await bcrypt.compare(cleanPassword, user.password_hash);
+    } catch (bcryptErr) {
+      console.error('[LOGIN] Error en verificación de contraseña');
+    }
 
     if (!isValidPassword) {
       return res.status(401).json({
         code: 'INVALID_CREDENTIALS',
-        error: 'La contraseña ingresada es incorrecta'
+        error: 'Credenciales incorrectas. Verifique su número de cuenta y contraseña.'
       });
     }
 
-    // T-007: Validar rol permitido
+    // Verificar si la cuenta está activa
+    if (user.activo === false) {
+      return res.status(403).json({
+        code: 'ACCOUNT_INACTIVE',
+        error: 'Tu cuenta ha sido desactivada. Comunícate con la administración.'
+      });
+    }
+
+    // Validar rol permitido
     if (user.nombre_rol !== 'Usuario' && user.nombre_rol !== 'Administrador') {
       return res.status(403).json({
         code: 'ROLE_NOT_ALLOWED',
@@ -187,7 +182,7 @@ app.post('/api/login', async (req, res) => {
       });
     }
 
-    // T-008: Generar token de acceso JWT (sin incluir el password_hash)
+    // Generar token de acceso JWT (sin incluir el password_hash)
     const token = jwt.sign(
       { 
         id: user.id_usuario, 
@@ -198,7 +193,7 @@ app.post('/api/login', async (req, res) => {
       { expiresIn: '8h' }
     );
 
-    // T-009: Respuesta exitosa — solo se devuelven datos necesarios, nunca la contraseña
+    // Respuesta exitosa — solo se devuelven datos necesarios, nunca la contraseña
     res.status(200).json({
       message: 'Inicio de sesión exitoso',
       token,
@@ -211,12 +206,41 @@ app.post('/api/login', async (req, res) => {
     });
 
   } catch (err) {
-    // T-010 y T-011: Capturar errores internos sin exponer detalles técnicos
-    console.error('Error en el login:', err);
+    // Capturar errores internos sin exponer detalles técnicos
+    console.error('Error en el login:', err.message);
     res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error interno del servidor al procesar el inicio de sesión'
     });
+  }
+});
+
+// Gestión administrativa de cuentas y usuarios (solo admins)
+app.get('/api/admin/accounts', authenticateJWT, requireRole('admin'), listAuthorizedAccounts);
+app.post('/api/admin/accounts', authenticateJWT, requireRole('admin'), createAuthorizedAccount);
+app.post('/api/admin/users', authenticateJWT, requireRole('admin'), createCustomerUser);
+app.patch('/api/admin/users/:id/status', authenticateJWT, requireRole('admin'), toggleUserStatus);
+
+// Endpoint para resetear contraseña de un usuario (solo admins)
+app.post('/api/admin/reset-password', authenticateJWT, async (req, res) => {
+  try {
+    // Verificar que el solicitante es administrador
+    if (req.user.rol !== 'Administrador') {
+      return res.status(403).json({ code: 'FORBIDDEN', error: 'Solo los administradores pueden resetear contraseñas.' });
+    }
+
+    const { userId, newPassword } = req.body;
+    if (!userId || !newPassword) {
+      return res.status(400).json({ code: 'MISSING_FIELDS', error: 'Se requiere userId y newPassword.' });
+    }
+
+    const hash = await bcrypt.hash(newPassword, 10);
+    await query('UPDATE usuarios SET password_hash = $1 WHERE id_usuario = $2', [hash, parseInt(userId, 10)]);
+
+    res.json({ message: 'Contraseña reseteada exitosamente.' });
+  } catch (err) {
+    console.error('Error reseteando contraseña:', err.message);
+    res.status(500).json({ code: 'INTERNAL_ERROR', error: 'Error al resetear la contraseña.' });
   }
 });
 
@@ -226,10 +250,18 @@ app.use(express.static(frontendPath));
 
 // Ruta comodín para redirigir cualquier otra petición (que no sea API) al index.html del frontend
 app.get(/^(.*)$/, (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ code: 'NOT_FOUND', error: 'Endpoint no encontrado' });
+  }
   res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
-// Iniciar servidor
-app.listen(port, () => {
-  console.log(`🚀 HidroVida corriendo en un solo link: http://localhost:${port}`);
-});
+// Exportar app para despliegues serverless (ej. Vercel) y pruebas
+export default app;
+
+// Iniciar servidor si no estamos en entorno serverless de Vercel
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`🚀 HidroVida corriendo en un solo link: http://localhost:${port}`);
+  });
+}

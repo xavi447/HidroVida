@@ -4,15 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "node server/server.js",
     "dev": "concurrently \"vite\" \"npm run server\"",
-    "server": "node server/server.js",
+    "server": "node --watch server/server.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "seed": "node server/seed.js",
+    "seed:receipts": "node server/seed-receipts.js",
+    "seed:all": "node server/seed.js && node server/seed-receipts.js",
     "seed:cuentas": "node server/seed-cuentas.js",
+    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js && node server/test_security_fixes.js && node server/test_route_guards.js",
     "test:alerts": "node server/test_alerts.js",
-    "test:incidents": "node server/test_incidents.js"
+    "test:incidents": "node server/test_incidents.js",
+    "test:receipts": "node server/test_receipts.js",
+    "test:resolution": "node server/test_resolution.js",
+    "test:security": "node server/test_security_fixes.js && node server/test_route_guards.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -27,12 +34,12 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "^9.39.5",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "concurrently": "^10.0.5",
-    "eslint": "^10.3.0",
+    "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",

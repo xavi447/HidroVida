@@ -3,7 +3,7 @@ import iconUbicacion from '../../assets/Vector.svg';
 import iconContacto from '../../assets/icon-perfil.svg';
 import iconResolver from '../../assets/cuida_check-circle-outline.svg';
 
-const IncidentCard = ({ incident, onResolve, onClick }) => {
+const IncidentCard = ({ incident, onOpenResolve, onResolve, onClick }) => {
   const formatDate = (isoString) => {
     const date = new Date(isoString);
     const day = String(date.getDate()).padStart(2, '0');
@@ -43,8 +43,18 @@ const IncidentCard = ({ incident, onResolve, onClick }) => {
         </p>
       </div>
       <div className="inc-card-footer">
-        <button className="btn-resolve" onClick={(e) => { e.stopPropagation(); onResolve(incident.id); }}>
-          <img src={iconResolver} alt="Resolver" className="resolve-icon" /> Resolver / Eliminar
+        <button 
+          className="btn-resolve" 
+          onClick={(e) => { 
+            e.stopPropagation(); 
+            if (onOpenResolve) {
+              onOpenResolve(incident);
+            } else if (onResolve) {
+              onResolve(incident.id);
+            }
+          }}
+        >
+          <img src={iconResolver} alt="Resolver" className="resolve-icon" /> Resolver
         </button>
       </div>
     </div>

@@ -1,0 +1,22 @@
+databases:
+  - name: hidrovida-db
+    databaseName: hidrovida
+    user: hidrovida_user
+    plan: free
+
+services:
+  - type: web
+    name: hidrovida-app
+    env: node
+    plan: free
+    buildCommand: cd web_publica_hidrovida && npm install --include=dev && npm run build
+    startCommand: cd web_publica_hidrovida && npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hidrovida-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
