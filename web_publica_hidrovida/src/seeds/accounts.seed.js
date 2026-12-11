@@ -121,5 +121,8 @@ export async function seedAccounts() {
 
 // Ejecutar automáticamente si el script se llama directamente
 if (process.argv[1] && process.argv[1].endsWith('accounts.seed.js')) {
-  seedAccounts();
+  seedAccounts().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }

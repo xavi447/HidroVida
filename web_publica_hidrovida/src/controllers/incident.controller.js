@@ -94,8 +94,8 @@ export const getIncidents = async (req, res) => {
  */
 export const getIncidentById = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la incidencia debe ser un número entero positivo.'
@@ -136,8 +136,8 @@ export const getIncidentById = async (req, res) => {
  */
 export const updateIncidentPriority = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la incidencia debe ser un número entero positivo.'
@@ -182,8 +182,8 @@ export const updateIncidentPriority = async (req, res) => {
  */
 export const updateIncidentStatus = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la incidencia debe ser un número entero positivo.'
@@ -230,8 +230,8 @@ export const updateIncidentStatus = async (req, res) => {
  * PATCH /api/incidents/:id/resolve
  */
 export const resolveIncident = async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (isNaN(id) || id <= 0) {
+  const id = Number.parseInt(req.params.id, 10);
+  if (Number.isNaN(id) || id <= 0) {
     return res.status(400).json({
       code: 'INVALID_ID',
       error: 'El ID de la incidencia debe ser un número entero positivo.'

@@ -108,9 +108,7 @@ const InvoiceHistory = () => {
               {isDropdownOpen && (
                 <div className="dropdown-menu">
                   {states.map((state) => (
-                    <div key={state} className="dropdown-item" onClick={() => selectState(state)}>
-                      {state}
-                    </div>
+                    <button type="button" key={state} className="dropdown-item" onClick={() => selectState(state)} style={{ width: "100%", textAlign: "left", border: "none", background: "transparent" }}>{state}</button>
                   ))}
                 </div>
               )}

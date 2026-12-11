@@ -99,8 +99,9 @@ const AlertPublishForm = ({ onPublish }) => {
       <form className="alert-form" onSubmit={handleSubmit}>
         <div className="alert-form-row">
           <div className="alert-form-group">
-            <label>Tipo de Alerta <span className={`required-asterisk ${errors.tipoAlerta ? 'error' : ''}`}>*</span></label>
+            <label htmlFor="alert-tipo">Tipo de Alerta <span className={`required-asterisk ${errors.tipoAlerta ? 'error' : ''}`}>*</span></label>
             <select
+              id="alert-tipo"
               name="tipoAlerta"
               value={formData.tipoAlerta}
               onChange={handleChange}
@@ -115,8 +116,9 @@ const AlertPublishForm = ({ onPublish }) => {
             {errors.tipoAlerta && <span className="error-text">{errors.tipoAlerta}</span>}
           </div>
           <div className="alert-form-group">
-            <label>Zona Afectada <span className={`required-asterisk ${errors.zonaAfectada ? 'error' : ''}`}>*</span></label>
+            <label htmlFor="alert-zona">Zona Afectada <span className={`required-asterisk ${errors.zonaAfectada ? 'error' : ''}`}>*</span></label>
             <input
+              id="alert-zona"
               type="text"
               name="zonaAfectada"
               placeholder="Ej. Zona Norte"
@@ -129,8 +131,9 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Título de Alerta <span className={`required-asterisk ${errors.titulo ? 'error' : ''}`}>*</span></label>
+          <label htmlFor="alert-titulo">Título de Alerta <span className={`required-asterisk ${errors.titulo ? 'error' : ''}`}>*</span></label>
           <input
+            id="alert-titulo"
             type="text"
             name="titulo"
             placeholder="Ej. Corte de agua por mantenimiento"
@@ -143,8 +146,9 @@ const AlertPublishForm = ({ onPublish }) => {
 
         <div className="alert-form-row">
           <div className="alert-form-group">
-            <label>Fecha del Evento (Calendario) <span className={`required-asterisk ${errors.fecha ? 'error' : ''}`}>*</span></label>
+            <label htmlFor="alert-fecha">Fecha del Evento (Calendario) <span className={`required-asterisk ${errors.fecha ? 'error' : ''}`}>*</span></label>
             <input
+              id="alert-fecha"
               type="date"
               name="fecha"
               value={formData.fecha}
@@ -154,10 +158,11 @@ const AlertPublishForm = ({ onPublish }) => {
             {errors.fecha && <span className="error-text">{errors.fecha}</span>}
           </div>
           <div className="alert-form-group">
-            <label>Hora de Inicio (AM/PM) <span className={`required-asterisk ${errors.hora || errors.minuto ? 'error' : ''}`}>*</span></label>
+            <label htmlFor="alert-hora">Hora de Inicio (AM/PM) <span className={`required-asterisk ${errors.hora || errors.minuto ? 'error' : ''}`}>*</span></label>
             <div className="time-picker">
               <div className="time-select-wrapper">
                 <select
+                  id="alert-hora"
                   name="hora"
                   value={formData.hora}
                   onChange={handleChange}
@@ -200,8 +205,9 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Motivo <span className={`required-asterisk ${errors.motivo ? 'error' : ''}`}>*</span></label>
+          <label htmlFor="alert-motivo">Motivo <span className={`required-asterisk ${errors.motivo ? 'error' : ''}`}>*</span></label>
           <input
+            id="alert-motivo"
             type="text"
             name="motivo"
             placeholder="Ej. Reparación de tubería"
@@ -213,8 +219,9 @@ const AlertPublishForm = ({ onPublish }) => {
         </div>
 
         <div className="alert-form-group">
-          <label>Descripción extendida <span className={`required-asterisk ${errors.descripcion ? 'error' : ''}`}>*</span></label>
+          <label htmlFor="alert-descripcion">Descripción extendida <span className={`required-asterisk ${errors.descripcion ? 'error' : ''}`}>*</span></label>
           <textarea
+            id="alert-descripcion"
             name="descripcion"
             placeholder="Detalles de la alerta..."
             rows="4"

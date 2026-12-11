@@ -82,12 +82,12 @@ export const formatReceiptDTO = (row) => {
     numero_cuenta:    row.numero_cuenta || null,
     titular:          row.titular || row.nombre_completo || row.nombre || null,
     periodo:          row.periodo,
-    lectura_anterior: parseFloat(row.lectura_anterior),
-    lectura_actual:   parseFloat(row.lectura_actual),
-    consumo:          parseFloat(row.consumo),
-    cuota_base:       parseFloat(row.cuota_base),
-    costo_consumo:    parseFloat(row.costo_consumo),
-    total:            parseFloat(row.total),
+    lectura_anterior: Number.parseFloat(row.lectura_anterior),
+    lectura_actual:   Number.parseFloat(row.lectura_actual),
+    consumo:          Number.parseFloat(row.consumo),
+    cuota_base:       Number.parseFloat(row.cuota_base),
+    costo_consumo:    Number.parseFloat(row.costo_consumo),
+    total:            Number.parseFloat(row.total),
     estado:           row.estado,
     fecha_emision:    row.fecha_emision
   };
@@ -161,7 +161,7 @@ export const ReceiptModel = {
       WHERE  r.id_recibo = $1
       LIMIT  1
     `;
-    const result = await executor(sql, [parseInt(id_recibo, 10)]);
+    const result = await executor(sql, [Number.parseInt(id_recibo, 10)]);
     return result.rows[0] || null;
   },
 
@@ -236,7 +236,7 @@ export const ReceiptModel = {
       WHERE id_recibo = $1
       RETURNING *
     `;
-    const result = await executor(sql, [parseInt(id_recibo, 10)]);
+    const result = await executor(sql, [Number.parseInt(id_recibo, 10)]);
     return result.rows[0] || null;
   }
 };

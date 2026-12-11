@@ -47,8 +47,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     if (!ultimoPeriodo || typeof ultimoPeriodo !== 'string') return;
     const parts = ultimoPeriodo.split('-');
     if (parts.length === 2) {
-      const year = parseInt(parts[0], 10);
-      const month = parseInt(parts[1], 10);
+      const year = Number.parseInt(parts[0], 10);
+      const month = Number.parseInt(parts[1], 10);
       let nextMonth = month + 1;
       let nextYear = year;
       if (nextMonth > 12) {
@@ -168,7 +168,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       }
     };
 
-    fetchInitialData();
+    void fetchInitialData();
     return () => { isMounted = false; };
   }, []);
 
@@ -291,7 +291,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
     const cuotaBase = tarifaConfig.cuotaBase;
     const precioM3 = tarifaConfig.precioM3;
 
-    if (act === null || isNaN(act)) {
+    if (act === null || Number.isNaN(act)) {
       return {
         consumo: 0,
         cuotaBase,
@@ -338,7 +338,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       return;
     }
 
-    if (lecturaActual === '' || isNaN(Number(lecturaActual))) {
+    if (lecturaActual === '' || Number.isNaN(Number(lecturaActual))) {
       setErrorMessage('Por favor, ingrese una lectura actual válida.');
       return;
     }
@@ -522,7 +522,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
                     cursor: 'pointer'
                   }}
                   onClick={() => {
-                    handleSubmit(null, { forceUpdate: true });
+                    void handleSubmit(null, { forceUpdate: true });
                   }}
                 >
                   Actualizar recibo existente
@@ -548,7 +548,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       <form onSubmit={handleSubmit} className="gen-inv-form">
         {/* 1. SELECCIONAR USUARIO */}
         <div className="form-group-block">
-          <label className="form-label">Seleccionar Usuario</label>
+          <label htmlFor="invoice-user-select" className="form-label">Seleccionar Usuario</label>
 
           {/* Barra de búsqueda para filtrar la lista o ingresar cuenta directamente */}
           <div className="search-filter-input-wrap">
@@ -559,7 +559,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onBlur={handleSearchBlurOrEnter}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearchBlurOrEnter(); } }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleSearchBlurOrEnter(); } }}
               className="user-search-input"
               disabled={isSubmitting}
             />
@@ -569,6 +569,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           <div className="custom-select-wrap">
             <img src={iconPerfil} alt="" className="select-left-icon-img" />
             <select
+              id="invoice-user-select"
               value={selectedUser ? selectedUser.cuenta : ''}
               onChange={handleSelectUser}
               className="user-account-select"
@@ -608,9 +609,10 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
         {/* 2. MES FACTURADO Y AÑO */}
         <div className="form-row-two-col">
           <div className="form-group-block col-item">
-            <label className="form-label">Mes Facturado</label>
+            <label htmlFor="invoice-mes-select" className="form-label">Mes Facturado</label>
             <div className="select-simple-wrap">
               <select
+                id="invoice-mes-select"
                 value={mes}
                 onChange={(e) => setMes(e.target.value)}
                 className="simple-select"
@@ -624,9 +626,10 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
           </div>
 
           <div className="form-group-block col-item">
-            <label className="form-label">Año</label>
+            <label htmlFor="invoice-anio-select" className="form-label">Año</label>
             <div className="select-simple-wrap">
               <select
+                id="invoice-anio-select"
                 value={anio}
                 onChange={(e) => setAnio(e.target.value)}
                 className="simple-select"
@@ -642,7 +645,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
         {/* 3. LECTURA ANTERIOR */}
         <div className="form-group-block">
-          <label className="form-label">Lectura Anterior (m³)</label>
+          <label htmlFor="invoice-lectura-anterior" className="form-label">Lectura Anterior (m³)</label>
 
           <div className="input-with-icon-wrap">
             <div className="square-prefix-icon prefix-anterior">
@@ -652,6 +655,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               type="number"
               min="0"
               step="0.01"
+              id="invoice-lectura-anterior"
               value={lecturaAnterior}
               readOnly
               disabled
@@ -662,7 +666,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
         {/* 4. LECTURA ACTUAL */}
         <div className="form-group-block">
-          <label className="form-label">Lectura Actual (m³)</label>
+          <label htmlFor="invoice-lectura-actual" className="form-label">Lectura Actual (m³)</label>
           <div className="input-with-icon-wrap">
             <div className="square-prefix-icon prefix-actual">
               <span>→</span>
@@ -671,6 +675,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
               type="number"
               min="0"
               step="0.01"
+              id="invoice-lectura-actual"
               placeholder="Ingrese medición actual"
               value={lecturaActual}
               onChange={(e) => {
@@ -734,8 +739,8 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
       </form>
 
       {showSuccessModal && (
-        <div className="gen-inv-modal-backdrop" onClick={closeSuccessModal}>
-          <div className="gen-inv-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="gen-inv-modal-backdrop" role="presentation" onClick={closeSuccessModal} onKeyDown={(e) => { if (e.key === "Escape") closeSuccessModal(); }}>
+          <div className="gen-inv-modal-box" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
             <button className="gen-inv-modal-close" onClick={closeSuccessModal}>&times;</button>
 
             <div className="modal-success-icon-wrap">

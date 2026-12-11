@@ -157,8 +157,8 @@ export const getAllAlerts = async (req, res) => {
  */
 export const getAlertById = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la alerta debe ser un número entero positivo.'
@@ -190,8 +190,8 @@ export const getAlertById = async (req, res) => {
  */
 export const deactivateAlert = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la alerta debe ser un número entero positivo.'
@@ -231,8 +231,8 @@ export const deactivateAlert = async (req, res) => {
  */
 export const deleteAlert = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id) || id <= 0) {
+    const id = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(id) || id <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'El ID de la alerta debe ser un número entero positivo.'

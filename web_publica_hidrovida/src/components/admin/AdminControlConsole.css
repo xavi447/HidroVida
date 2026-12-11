@@ -1,14 +1,13 @@
 .admin-control-console {
   width: 100%;
   max-width: 1350px;
-  margin-top: 2rem;
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  margin: 15px auto 35px auto;
+  margin: 2rem auto 35px auto;
   box-sizing: border-box;
   font-family: inherit;
 }

@@ -376,7 +376,7 @@ export const IncidentModel = {
       `;
       const res = await dbQuery(sql, [zona_afectada, tipo]);
       if (res.rows && res.rows[0]) {
-        return parseInt(res.rows[0].total, 10) || 0;
+        return Number.parseInt(res.rows[0].total, 10) || 0;
       }
     } catch (err) {
       // Fallback a memoria
