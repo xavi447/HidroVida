@@ -57,13 +57,32 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
+app.disable('x-powered-by');
 const port = process.env.PORT || 3000;
 
 // Inicializar tablas y datos base en orden secuencial al arrancar
 void initDatabase();
 
-// Middleware
-app.use(cors());
+// Middleware CORS restringido a orígenes permitidos
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  'https://hidrovida-app.onrender.com,http://localhost:5173,http://localhost:3000'
+)
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origen no permitido por CORS'));
+    },
+    credentials: true
+  })
+);
 app.use(express.json());
 
 // Montar rutas del módulo de Autenticación y Validación de Cuentas

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import {
   normalizeRole,
@@ -30,7 +31,7 @@ const expiredToken = jwt.sign(
 
 const forgedAdminToken = jwt.sign(
   { id: 99, numeroCuenta: '9999-999999-999-9', rol: 'Administrador' },
-  'clave_falsa_atacante',
+  crypto.randomBytes(32).toString('hex'),
   { expiresIn: '1h' }
 );
 

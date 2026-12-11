@@ -168,7 +168,8 @@ export const updateIncidentPriority = async (req, res) => {
       incident: updated
     });
   } catch (error) {
-    console.error('Error al actualizar prioridad:', error.message);
+    const safeMsg = String(error?.message || '').replace(/[\r\n]/g, ' ');
+    console.error('Error al actualizar prioridad:', safeMsg);
     return res.status(500).json({
       code: 'INTERNAL_ERROR',
       error: 'Error al actualizar la prioridad de la incidencia.'
