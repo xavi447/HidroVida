@@ -127,14 +127,8 @@ const Reportes = () => {
       }));
     } catch { /* ignore */ }
 
-    // Redirección inmediata a /Login
+    // Redirección inmediata a /Login dentro del enrutador interno
     navigate('/Login');
-    // Fallback asegurado
-    setTimeout(() => {
-      if (!window.location.pathname.toLowerCase().includes('login')) {
-        window.location.href = '/Login';
-      }
-    }, 50);
   };
 
   const handleSend = async () => {

@@ -9,7 +9,7 @@ services:
     name: hidrovida-app
     env: node
     plan: free
-    buildCommand: cd web_publica_hidrovida && npm install && npm run build
+    buildCommand: cd web_publica_hidrovida && npm install --include=dev && npm run build
     startCommand: cd web_publica_hidrovida && npm start
     envVars:
       - key: DATABASE_URL

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
+import { clearAuthSession } from '../utils/authSession';
 import logoImg from '../assets/logo_blanco.svg';
 import logoBlancoPng from '../assets/logo_blanco.png';
 
@@ -62,6 +63,12 @@ const LayoutUsuarioAU = () => {
   };
 
   const displayName = getDisplayName();
+
+  const handleLogout = () => {
+    clearAuthSession();
+    setMobileMenuOpen(false);
+    navigate('/Login', { replace: true });
+  };
 
   const renderNavItems = () => (
     <>
@@ -153,6 +160,14 @@ const LayoutUsuarioAU = () => {
               <img src={iconPerfil} className="auth-profile-avatar" alt="Perfil" />
               <span className="auth-user-name" title={displayName}>{displayName}</span>
             </div>
+            <button
+              type="button"
+              className="btn-logout-nav"
+              onClick={handleLogout}
+              title="Cerrar sesión"
+            >
+              Cerrar sesión
+            </button>
           </div>
 
           <button
@@ -187,6 +202,15 @@ const LayoutUsuarioAU = () => {
         </div>
 
         {renderNavItems()}
+
+        <button
+          type="button"
+          className="btn-logout-nav"
+          onClick={handleLogout}
+          style={{ marginTop: '16px' }}
+        >
+          Cerrar sesión
+        </button>
       </div>
 
       <main className="main-content">

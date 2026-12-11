@@ -14,12 +14,12 @@
     "seed:receipts": "node server/seed-receipts.js",
     "seed:all": "node server/seed.js && node server/seed-receipts.js",
     "seed:cuentas": "node server/seed-cuentas.js",
-    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js && node server/test_security_fixes.js",
+    "test": "node server/test_alerts.js && node server/test_incidents.js && node server/test_receipts.js && node server/test_resolution.js && node server/test_security_fixes.js && node server/test_route_guards.js",
     "test:alerts": "node server/test_alerts.js",
     "test:incidents": "node server/test_incidents.js",
     "test:receipts": "node server/test_receipts.js",
     "test:resolution": "node server/test_resolution.js",
-    "test:security": "node server/test_security_fixes.js"
+    "test:security": "node server/test_security_fixes.js && node server/test_route_guards.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

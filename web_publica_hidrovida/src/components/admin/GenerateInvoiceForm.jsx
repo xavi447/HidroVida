@@ -304,7 +304,7 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 
 
 
-    const consumo = (act >= ant) ? Math.round((act - ant) * 100) / 100 : Math.round(act * 100) / 100;
+    const consumo = Math.max(0, Math.round((act - ant) * 100) / 100);
     const costoConsumo = Math.round((consumo * precioM3) * 100) / 100;
     const total = Math.round((cuotaBase + costoConsumo) * 100) / 100;
 
@@ -771,3 +771,4 @@ const GenerateInvoiceForm = ({ onReceiptGenerated }) => {
 };
 
 export default GenerateInvoiceForm;
+

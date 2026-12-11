@@ -131,6 +131,46 @@ async function runTests() {
     assert.equal(billing.id_tarifa, 1);
   });
 
+  await test('Regla de Coherencia: Lectura menor o igual cobra solo cuota base y nunca supera a una lectura mayor', async () => {
+    const mockTarifa = {
+      id_tarifa: 1,
+      cuota_base: '4.50',
+      precio_m3: '1.50',
+      activa: true
+    };
+
+    // Caso A: Lectura anterior = 10, lectura actual = 15 (consumo = 5 m³)
+    const billMayor = await calculateReceipt({
+      lectura_anterior: 10,
+      lectura_actual: 15,
+      tarifa: mockTarifa
+    });
+    assert.equal(billMayor.consumo, '5.00');
+    assert.equal(billMayor.total, '12.00'); // 4.50 + 5 * 1.50 = 12.00
+
+    // Caso B: Lectura anterior = 10, lectura actual = 10 (sin consumo de agua)
+    const billIgual = await calculateReceipt({
+      lectura_anterior: 10,
+      lectura_actual: 10,
+      tarifa: mockTarifa
+    });
+    assert.equal(billIgual.consumo, '0.00');
+    assert.equal(billIgual.total, '4.50'); // Solo cuota base fija
+
+    // Caso C: Lectura anterior = 10, lectura actual = 8 (lectura menor a la anterior)
+    const billMenor = await calculateReceipt({
+      lectura_anterior: 10,
+      lectura_actual: 8,
+      tarifa: mockTarifa
+    });
+    assert.equal(billMenor.consumo, '0.00');
+    assert.equal(billMenor.total, '4.50'); // Solo cuota base fija, nunca más caro que el caso A
+
+    // Monotonía: la lectura menor (8 o 10) NUNCA debe costar más que la lectura mayor (15)
+    assert.ok(Number(billMenor.total) <= Number(billMayor.total));
+    assert.ok(Number(billIgual.total) <= Number(billMayor.total));
+  });
+
   await test('DTO de Recibo enmascara/formatea adecuadamente', () => {
     const rawReceipt = {
       id_recibo: 42,

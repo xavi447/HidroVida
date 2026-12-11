@@ -1537,7 +1537,26 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 12px;
   min-width: auto;
+}
+
+.btn-logout-nav {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-logout-nav:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
 /* User Profile - Vertical Stacked (Photo 2) */

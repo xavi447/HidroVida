@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { clearAuthSession } from '../../utils/authSession';
 import logoImg from '../../assets/logo_blanco.svg';
 
 import iconInicio from '../../assets/Inicio_blanco.svg';
@@ -59,9 +60,9 @@ const AdminNavbar = () => {
   }, [mobileMenuOpen]);
 
   const handleLogout = () => {
-    localStorage.clear();
+    clearAuthSession();
     setMobileMenuOpen(false);
-    navigate('/Login');
+    navigate('/Login', { replace: true });
   };
 
   const renderNavItems = () => (
@@ -141,6 +142,14 @@ const AdminNavbar = () => {
                 <span className="auth-admin-name">{adminName}</span>
               </div>
             </div>
+            <button
+              type="button"
+              className="btn-logout-nav"
+              onClick={handleLogout}
+              title="Cerrar sesión"
+            >
+              Cerrar sesión
+            </button>
           </div>
 
           <button
@@ -178,6 +187,15 @@ const AdminNavbar = () => {
         </div>
 
         {renderNavItems()}
+
+        <button
+          type="button"
+          className="btn-logout-nav"
+          onClick={handleLogout}
+          style={{ marginTop: '16px' }}
+        >
+          Cerrar sesión
+        </button>
       </div>
     </>
   );

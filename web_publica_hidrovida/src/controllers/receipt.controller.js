@@ -300,7 +300,8 @@ export const getBillableUsers = async (req, res) => {
             JOIN cuentas c ON c.id_cuenta = rec.cuenta_id
             WHERE c.numero_cuenta = u.numero_cuenta
                OR replace(replace(c.numero_cuenta, '-', ''), ' ', '') = replace(replace(u.numero_cuenta, '-', ''), ' ', '')
-            ORDER BY rec.periodo DESC, rec.fecha_emision DESC
+               OR c.usuario_id = u.id_usuario
+            ORDER BY rec.periodo DESC, rec.fecha_emision DESC, rec.id_recibo DESC
             LIMIT 1
           ),
           0

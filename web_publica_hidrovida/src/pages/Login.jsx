@@ -88,13 +88,13 @@ const Login = () => {
         setShowSuccess(true);
         setTimeout(() => {
           const pendingReport = sessionStorage.getItem('pending_report') || localStorage.getItem('pendingReport');
-          if (pendingReport) {
+          if (pendingReport && data.user.rol === 'Usuario') {
             navigate('/usuario/reportes');
             return;
           }
           // Redirigir según el rol
           if (data.user.rol === 'Administrador') {
-            navigate('/admin'); // Redirige al panel de administración en blanco
+            navigate('/admin/panel'); // Redirige al panel de administración
           } else if (data.user.rol === 'Usuario') {
             navigate('/usuario/inicio'); // Redirige a la pantalla de usuario
           } else {

@@ -39,14 +39,18 @@ export const calculateReceipt = async ({ lectura_anterior, lectura_actual, tarif
   }
 
   // NUMERIC seguro: operar con strings de 2 decimales
-  const lanterior  = Number(lectura_anterior);
-  const lactual   = Number(lectura_actual);
-  const consumo   = (lactual >= lanterior) ? (lactual - lanterior) : lactual;                          // m³ consumidos
+  const lanterior  = Number(lectura_anterior) || 0;
+  const lactual   = Number(lectura_actual) || 0;
+
+  // Consumo = Medición Actual - Medición Anterior
+  // Si la lectura actual es menor o igual a la anterior (ej: poco o nulo uso de agua),
+  // el consumo facturable es 0 m³ y el usuario paga únicamente la cuota base fija.
+  const consumo   = Math.max(0, Math.round((lactual - lanterior) * 100) / 100);
 
   const cuota_base    = Number(activeTarifa.cuota_base);
   const precio_m3     = Number(activeTarifa.precio_m3);
-  const costo_consumo = consumo * precio_m3;
-  const total         = cuota_base + costo_consumo;
+  const costo_consumo = Math.round((consumo * precio_m3) * 100) / 100;
+  const total         = Math.round((cuota_base + costo_consumo) * 100) / 100;
 
   return {
     consumo:        toDecimal(consumo),

@@ -270,7 +270,58 @@ export const registerUser = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/auth/me
+ * Verifica la sesión JWT activa y devuelve los datos/rol reales del usuario.
+ */
+export const getCurrentUser = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        code: 'UNAUTHORIZED',
+        error: 'Sesión no válida.'
+      });
+    }
+
+    try {
+      const result = await query(
+        `SELECT u.id_usuario AS id, u.nombre_completo AS nombre, u.numero_cuenta AS cuenta, r.nombre_rol AS rol
+         FROM usuarios u
+         JOIN roles r ON u.id_rol = r.id_rol
+         WHERE u.id_usuario = $1`,
+        [userId]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(401).json({
+          code: 'USER_NOT_FOUND',
+          error: 'El usuario asociado a esta sesión ya no existe.'
+        });
+      }
+
+      return res.status(200).json({ user: result.rows[0] });
+    } catch (dbErr) {
+      // Si la BD no está disponible temporalmente, usar el payload ya verificado criptográficamente por authenticateJWT
+      return res.status(200).json({
+        user: {
+          id: req.user.id,
+          cuenta: req.user.numeroCuenta,
+          rol: req.user.rol
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Error en getCurrentUser:', error.message);
+    return res.status(500).json({
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'Error interno al verificar la sesión.'
+    });
+  }
+};
+
 export default {
   checkAccountExists,
-  registerUser
+  registerUser,
+  getCurrentUser
 };

@@ -215,10 +215,12 @@ export const ReceiptModel = {
       SELECT r.lectura_actual AS ultima_lectura, r.periodo AS ultimo_periodo
       FROM   recibos r
       JOIN   cuentas c ON c.id_cuenta = r.cuenta_id
+      LEFT JOIN usuarios u ON u.id_usuario = c.usuario_id
       WHERE  c.numero_cuenta = $1
          OR  replace(replace(c.numero_cuenta, '-', ''), ' ', '') = replace(replace($1::text, '-', ''), ' ', '')
-      ORDER  BY r.periodo DESC, r.fecha_emision DESC
-      LIMIT  1
+         OR  u.numero_cuenta = $1
+         OR  replace(replace(u.numero_cuenta, '-', ''), ' ', '') = replace(replace($1::text, '-', ''), ' ', '')
+      ORDER  BY r.periodo DESC, r.fecha_emision DESC, r.id_recibo DESC
     `;
     const result = await executor(sql, [numero_cuenta]);
     return result.rows[0] || null;

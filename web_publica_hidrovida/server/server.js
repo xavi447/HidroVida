@@ -10,11 +10,7 @@ import authRoutes from '../src/routes/auth.routes.js';
 import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
 import receiptRoutes from '../src/routes/receipt.routes.js';
 import incidentRoutes from '../src/routes/incident.routes.js';
-import { initAccountTable } from '../src/models/Account.js';
-import { initAlertTable } from '../src/models/Alert.js';
-import { initReceiptTable } from '../src/models/Receipt.js';
-import { initIncidentTable } from '../src/models/Incident.js';
-import { initResolutionTable } from '../src/models/Resolution.js';
+import { initDatabase } from './initDb.js';
 import { registerUser } from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
 import { authenticateJWT, optionalAuthenticateJWT } from '../src/middlewares/auth.js';
@@ -57,33 +53,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Inicializar tablas al arrancar
-initAccountTable().then(() => {
-  console.log('✅ Tabla "cuentas" verificada/inicializada en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar la tabla cuentas:', err.message);
-});
-
-initAlertTable().then(() => {
-  console.log('✅ Tabla "alertas" verificada/inicializada en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar la tabla alertas:', err.message);
-});
-
-initReceiptTable().then(() => {
-  console.log('✅ Tablas "tarifas" y "recibos" verificadas/inicializadas en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar tablas de facturación:', err.message);
-});
-
-initIncidentTable().then(() => {
-  console.log('✅ Tabla "incidencias" e índices verificados/inicializados en la BD.');
-  return initResolutionTable();
-}).then(() => {
-  console.log('✅ Tabla "resoluciones" e índices verificados/inicializados en la BD.');
-}).catch((err) => {
-  console.error('⚠️ No se pudo inicializar tabla de incidencias o resoluciones:', err.message);
-});
+// Inicializar tablas y datos base en orden secuencial al arrancar
+initDatabase();
 
 // Middleware
 app.use(cors());
@@ -258,6 +229,9 @@ app.use(express.static(frontendPath));
 
 // Ruta comodín para redirigir cualquier otra petición (que no sea API) al index.html del frontend
 app.get(/^(.*)$/, (req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ code: 'NOT_FOUND', error: 'Endpoint no encontrado' });
+  }
   res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
