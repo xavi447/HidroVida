@@ -54,7 +54,7 @@ const AdminIncidents = () => {
   };
 
   useEffect(() => {
-    fetchIncidents();
+    void fetchIncidents();
   }, []);
 
   const sortedIncidents = useMemo(() => {

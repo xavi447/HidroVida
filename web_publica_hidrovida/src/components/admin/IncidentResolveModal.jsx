@@ -66,8 +66,19 @@ const IncidentResolveModal = ({ incident, onClose, onConfirmResolve }) => {
   const contactTel = incident.usuario?.telefono || '0000-0000';
 
   return (
-    <div className="inc-modal-backdrop" onClick={handleBackdropClick}>
-      <div className="inc-resolve-container" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="inc-modal-backdrop"
+      role="presentation"
+      onClick={handleBackdropClick}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose?.(); }}
+    >
+      <div
+        className="inc-resolve-container"
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
         <button 
           className="inc-resolve-close-btn" 
           onClick={onClose} 
@@ -113,8 +124,9 @@ const IncidentResolveModal = ({ incident, onClose, onConfirmResolve }) => {
           </div>
 
           <div className="inc-resolve-input-group">
-            <label className="inc-resolve-label">Descripcion de la solucion:*</label>
+            <label htmlFor="inc-resolve-solucion" className="inc-resolve-label">Descripcion de la solucion:*</label>
             <textarea
+              id="inc-resolve-solucion"
               className={`inc-resolve-textarea ${errors.solucion ? 'field-error' : ''}`}
               placeholder="Describe las acciones realizadas para resolver la incidencia ..."
               value={solucion}
@@ -130,8 +142,9 @@ const IncidentResolveModal = ({ incident, onClose, onConfirmResolve }) => {
           </div>
 
           <div className="inc-resolve-input-group">
-            <label className="inc-resolve-label">Fecha de resolucion:*</label>
+            <label htmlFor="inc-resolve-fecha" className="inc-resolve-label">Fecha de resolucion:*</label>
             <input
+              id="inc-resolve-fecha"
               type="date"
               className={`inc-resolve-date-input ${errors.fecha ? 'field-error' : ''}`}
               value={fecha}
@@ -156,8 +169,14 @@ const IncidentResolveModal = ({ incident, onClose, onConfirmResolve }) => {
         </div>
 
         {showConfirm && (
-          <div className="inc-confirm-overlay">
-            <div className="inc-confirm-card" onClick={(e) => e.stopPropagation()}>
+          <div className="inc-confirm-overlay" role="presentation">
+            <div
+              className="inc-confirm-card"
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
               <h4 className="inc-confirm-title">¿Confirmar resolucion?</h4>
               <p className="inc-confirm-desc">
                 ¿Esta seguro que quiere marcar esta incidencia como resuelta?

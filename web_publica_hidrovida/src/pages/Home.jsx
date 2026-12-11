@@ -119,7 +119,14 @@ const Home = () => {
             </svg>
             <span>Cumplimos con las normativas de calidad establecidas por las Autoridades</span>
           </div>
-          <a onClick={() => navigate('/Monitoreo')} className="compliance-link" style={{ cursor: 'pointer' }}>Ver normativas de la<br />OMS y del MINSAL →</a>
+          <button
+            type="button"
+            onClick={() => navigate('/Monitoreo')}
+            className="compliance-link"
+            style={{ cursor: 'pointer', background: 'none', border: 'none', textAlign: 'left', font: 'inherit' }}
+          >
+            Ver normativas de la<br />OMS y del MINSAL →
+          </button>
         </div>
       </div>
     </>

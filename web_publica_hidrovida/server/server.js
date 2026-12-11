@@ -60,7 +60,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // Inicializar tablas y datos base en orden secuencial al arrancar
-initDatabase();
+void initDatabase();
 
 // Middleware
 app.use(cors());
@@ -235,7 +235,7 @@ app.post('/api/admin/reset-password', authenticateJWT, async (req, res) => {
     }
 
     const hash = await bcrypt.hash(newPassword, 10);
-    await query('UPDATE usuarios SET password_hash = $1 WHERE id_usuario = $2', [hash, parseInt(userId, 10)]);
+    await query('UPDATE usuarios SET password_hash = $1 WHERE id_usuario = $2', [hash, Number.parseInt(userId, 10)]);
 
     res.json({ message: 'Contraseña reseteada exitosamente.' });
   } catch (err) {

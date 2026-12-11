@@ -29,8 +29,13 @@ const IncidentDetailModal = ({ incident, onClose, onResolve, onOpenResolve }) =>
   };
 
   return (
-    <div className="inc-modal-backdrop" onClick={handleBackdropClick}>
-      <div className="inc-modal-content">
+    <div
+      className="inc-modal-backdrop"
+      role="presentation"
+      onClick={handleBackdropClick}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose?.(); }}
+    >
+      <div className="inc-modal-content" role="dialog" aria-modal="true">
         <button className="inc-modal-close" onClick={onClose} title="Cerrar">&times;</button>
         
         <div className="inc-modal-header">

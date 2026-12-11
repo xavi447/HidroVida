@@ -320,7 +320,7 @@ export const AlertModel = {
    * Busca alerta por ID
    */
   async findById(id, executor = query) {
-    const alertId = parseInt(id, 10);
+    const alertId = Number.parseInt(id, 10);
     try {
       const sql = `SELECT * FROM alertas WHERE id_alerta = $1 LIMIT 1`;
       const result = await executor(sql, [alertId]);
@@ -334,7 +334,7 @@ export const AlertModel = {
    * Desactiva una alerta (Soft Delete: cambia estado a 'inactiva')
    */
   async deactivate(id, executor = query) {
-    const alertId = parseInt(id, 10);
+    const alertId = Number.parseInt(id, 10);
     try {
       const sql = `
         UPDATE alertas 
@@ -363,7 +363,7 @@ export const AlertModel = {
    * Elimina una alerta por ID
    */
   async delete(id, executor = query) {
-    const alertId = parseInt(id, 10);
+    const alertId = Number.parseInt(id, 10);
     try {
       const sql = `DELETE FROM alertas WHERE id_alerta = $1 RETURNING *`;
       const result = await executor(sql, [alertId]);

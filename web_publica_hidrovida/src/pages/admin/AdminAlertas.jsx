@@ -23,7 +23,7 @@ const AdminAlertas = () => {
   };
 
   const handlePublish = async (formData) => {
-    let hourNum = parseInt(formData.hora, 10);
+    let hourNum = Number.parseInt(formData.hora, 10);
     if (formData.ampm === 'PM' && hourNum < 12) hourNum += 12;
     if (formData.ampm === 'AM' && hourNum === 12) hourNum = 0;
     const horaHHmm = `${String(hourNum).padStart(2, '0')}:${formData.minuto || '00'}`;
@@ -35,7 +35,7 @@ const AdminAlertas = () => {
         fechaISO = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
       } else {
         const d = new Date(formData.fecha);
-        fechaISO = !isNaN(d.getTime()) ? d.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+        fechaISO = !Number.isNaN(d.getTime()) ? d.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
       }
     } else {
       fechaISO = new Date().toISOString().split('T')[0];

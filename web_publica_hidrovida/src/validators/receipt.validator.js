@@ -18,7 +18,7 @@ export const isValidPeriod = (periodo) => {
  */
 export const isNonNegativeNumber = (value) => {
   const n = Number(value);
-  return !isNaN(n) && isFinite(n) && n >= 0;
+  return !Number.isNaN(n) && Number.isFinite(n) && n >= 0;
 };
 
 // ── Validador principal ──────────────────────────────────────────────────────

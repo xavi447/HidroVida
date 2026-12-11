@@ -211,8 +211,9 @@ const AdminUsersPanel = () => {
           <form className="admin-users-form" onSubmit={handleCreateUser}>
             <div className="admin-users-grid">
               <div className="admin-users-field">
-                <label>Nombre Completo *</label>
+                <label htmlFor="admin-user-fullname">Nombre Completo *</label>
                 <input
+                  id="admin-user-fullname"
                   type="text"
                   placeholder="Ej. María López"
                   value={nombreCompleto}
@@ -221,8 +222,9 @@ const AdminUsersPanel = () => {
                 />
               </div>
               <div className="admin-users-field">
-                <label>Número de Cuenta *</label>
+                <label htmlFor="admin-user-account">Número de Cuenta *</label>
                 <input
+                  id="admin-user-account"
                   type="text"
                   placeholder="Ej. 1001-200300-400-5 o 12345678"
                   value={numeroCuenta}
@@ -232,8 +234,9 @@ const AdminUsersPanel = () => {
                 />
               </div>
               <div className="admin-users-field">
-                <label>Zona / Sector *</label>
+                <label htmlFor="admin-user-zone">Zona / Sector *</label>
                 <input
+                  id="admin-user-zone"
                   type="text"
                   placeholder="Ej. Sector Norte"
                   value={sectorZona}
@@ -242,8 +245,9 @@ const AdminUsersPanel = () => {
                 />
               </div>
               <div className="admin-users-field">
-                <label>Contraseña *</label>
+                <label htmlFor="admin-user-password">Contraseña *</label>
                 <input
+                  id="admin-user-password"
                   type="password"
                   placeholder="Mín. 8 caracteres, Mayús, mín, núm y símbolo"
                   value={password}
@@ -262,8 +266,9 @@ const AdminUsersPanel = () => {
           <form className="admin-users-form" onSubmit={handleAuthorizeAccount}>
             <div className="admin-users-grid single-row">
               <div className="admin-users-field">
-                <label>Número de Cuenta a Autorizar *</label>
+                <label htmlFor="admin-authorize-account">Número de Cuenta a Autorizar *</label>
                 <input
+                  id="admin-authorize-account"
                   type="text"
                   placeholder="14 dígitos (0000-000000-000-0) o 6 a 10 dígitos (12345678)"
                   value={accountOnly}

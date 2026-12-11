@@ -26,7 +26,18 @@ const IncidentCard = ({ incident, onOpenResolve, onResolve, onClick }) => {
   };
 
   return (
-    <div className="inc-card" onClick={onClick}>
+    <div
+      className="inc-card"
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.(e);
+        }
+      }}
+    >
       <div className="inc-card-header">
         <span className={`inc-badge ${getPriorityClass(incident.prioridad)}`}>
           {incident.categoria.toUpperCase()}

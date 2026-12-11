@@ -534,8 +534,8 @@ export const createCustomerUser = async (req, res) => {
  */
 export const toggleUserStatus = async (req, res) => {
   try {
-    const userId = parseInt(req.params.id, 10);
-    if (isNaN(userId) || userId <= 0) {
+    const userId = Number.parseInt(req.params.id, 10);
+    if (Number.isNaN(userId) || userId <= 0) {
       return res.status(400).json({
         code: 'INVALID_ID',
         error: 'ID de usuario inválido.'

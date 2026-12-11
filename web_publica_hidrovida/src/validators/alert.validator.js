@@ -23,7 +23,7 @@ export const isValidISO8601Date = (dateStr) => {
   if (!isoRegex.test(dateStr.trim())) {
     // Intento con Date estándar
     const d = new Date(dateStr);
-    return !isNaN(d.getTime());
+    return !Number.isNaN(d.getTime());
   }
 
   const dateOnlyPart = dateStr.split('T')[0];
@@ -56,7 +56,7 @@ export const normalizeTimeHHmm = (timeStr) => {
   const clean = String(timeStr).trim();
   const ampmMatch = clean.match(/^(0?[1-9]|1[0-2]):([0-5]\d)(?::[0-5]\d)?\s*([AaPp][Mm])$/i);
   if (ampmMatch) {
-    let h = parseInt(ampmMatch[1], 10);
+    let h = Number.parseInt(ampmMatch[1], 10);
     const m = ampmMatch[2].padStart(2, '0');
     const isPM = ampmMatch[3].toUpperCase() === 'PM';
     if (isPM && h < 12) h += 12;

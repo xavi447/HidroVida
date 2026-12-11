@@ -30,8 +30,8 @@ const ActiveAlerts = ({ alertas }) => {
         const parts = rawDate.split('-');
         if (parts.length === 3) {
           const year = parts[0];
-          const monthIdx = parseInt(parts[1], 10) - 1;
-          const day = parseInt(parts[2], 10);
+          const monthIdx = Number.parseInt(parts[1], 10) - 1;
+          const day = Number.parseInt(parts[2], 10);
           const months = [
             'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
             'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
@@ -41,7 +41,7 @@ const ActiveAlerts = ({ alertas }) => {
           let timeStr = '';
           if (alert.hora_inicio) {
             const timeParts = String(alert.hora_inicio).split(':');
-            let hours = parseInt(timeParts[0], 10);
+            let hours = Number.parseInt(timeParts[0], 10);
             const minutes = timeParts[1] ? timeParts[1].padStart(2, '0') : '00';
             const ampm = hours >= 12 ? 'PM' : 'AM';
             hours = hours % 12 || 12;

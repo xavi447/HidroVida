@@ -32,8 +32,8 @@ export const formatPeriodoDisplay = (periodoRaw) => {
   const str = String(periodoRaw).trim();
   if (str.includes('-')) {
     const parts = str.split('-');
-    const m = parseInt(parts[1], 10);
-    if (!isNaN(m) && m >= 1 && m <= 12) {
+    const m = Number.parseInt(parts[1], 10);
+    if (!Number.isNaN(m) && m >= 1 && m <= 12) {
       return MESES[m - 1];
     }
   }
@@ -46,7 +46,7 @@ export const formatPeriodoDisplay = (periodoRaw) => {
 export const formatFechaEmision = (fechaRaw) => {
   try {
     const d = fechaRaw ? new Date(fechaRaw) : new Date();
-    if (isNaN(d.getTime())) return new Date().toLocaleString('es-SV');
+    if (Number.isNaN(d.getTime())) return new Date().toLocaleString('es-SV');
     return d.toLocaleString('es-SV', {
       day: '2-digit',
       month: '2-digit',

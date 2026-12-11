@@ -361,7 +361,7 @@ const Reportes = () => {
                 trapAndRedirectToLogin();
                 return;
               }
-              handleSend();
+              void handleSend();
             }}
           >
             {isSubmitting ? 'ENVIANDO...' : 'ENVIAR'}
