@@ -78,15 +78,23 @@ const ProtectedRoute = ({ allowedRoles = [] }) => {
           return;
         }
 
+        const verifiedRole = normalizeRole(serverUser.rol);
+        const sanitizedUser = {
+          id: Number.parseInt(serverUser.id, 10) || 0,
+          nombre: String(serverUser.nombre || '').replace(/[\r\n<>]/g, '').slice(0, 150),
+          cuenta: String(serverUser.cuenta || '').replace(/[^\d-]/g, '').slice(0, 30),
+          rol: verifiedRole === 'administrador' ? 'Administrador' : 'Usuario'
+        };
+
         try {
-          localStorage.setItem('user', JSON.stringify(serverUser));
+          localStorage.setItem('user', JSON.stringify(sanitizedUser));
         } catch {
           // Ignorar errores de almacenamiento
         }
 
         setVerifiedState({
           token,
-          role: normalizeRole(serverUser.rol),
+          role: verifiedRole,
           status: 'valid'
         });
       })

@@ -219,7 +219,7 @@ export const validateAlert = (req, res, next) => {
   const { isValid, errors, cleanData } = validateAlertInput(req.body);
 
   if (!isValid) {
-    console.warn('[VALIDATE_ALERT] ❌ Error de validación:', errors, 'Payload recibido:', req.body);
+    console.warn(`[VALIDATE_ALERT] ❌ Error de validación en la petición (${errors.length} errores).`);
     return res.status(400).json({
       code: 'VALIDATION_ERROR',
       error: 'Error de validación en los datos de la alerta.',

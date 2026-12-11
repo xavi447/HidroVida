@@ -51,7 +51,8 @@ setTimeout(async () => {
     const alerts = await testFetch('/api/public/alerts');
     assert.equal(alerts.status, 200);
     assert.ok(Array.isArray(alerts.json));
-    console.log(`✅ [PASS] /api/public/alerts responde 200 OK (${alerts.json.length} alertas)`);
+    const totalAlerts = Number.parseInt(alerts.json.length, 10) || 0;
+    console.log(`✅ [PASS] /api/public/alerts responde 200 OK (${totalAlerts} alertas)`);
 
     // 3. Probar Login con credenciales inexistentes (Debe retornar 401 genérico, NO 404 ni revelar si existe)
     console.log('\n--- 3. Probar /api/login con credenciales inexistentes ---');
