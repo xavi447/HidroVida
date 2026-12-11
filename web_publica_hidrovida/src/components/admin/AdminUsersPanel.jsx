@@ -14,6 +14,7 @@ const AdminUsersPanel = () => {
   const [accountOnly, setAccountOnly] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -123,6 +124,41 @@ const AdminUsersPanel = () => {
       setFeedback({ type: 'error', text: 'Error de conexión al autorizar la cuenta.' });
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleToggleUserStatus = async (user) => {
+    if (!user?.id || togglingId === user.id) return;
+    const isCurrentlyActive = user.activo !== false;
+    const nextActive = !isCurrentlyActive;
+
+    setTogglingId(user.id);
+    setFeedback(null);
+
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/status`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ activo: nextActive })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFeedback({ type: 'error', text: data.error || 'No se pudo cambiar el estado de la cuenta.' });
+        return;
+      }
+
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, activo: data.user?.activo ?? nextActive } : u))
+      );
+      setFeedback({
+        type: 'success',
+        text: data.message || (nextActive ? 'Cuenta activada.' : 'Cuenta inactivada.')
+      });
+    } catch {
+      setFeedback({ type: 'error', text: 'Error de conexión al cambiar el estado de la cuenta.' });
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -306,10 +342,20 @@ const AdminUsersPanel = () => {
                     </span>
                   </td>
                   <td>
-                    <span className="user-status-pill">
+                    <button
+                      type="button"
+                      className={`user-status-btn ${user.activo !== false ? 'active' : 'inactive'}`}
+                      onClick={() => handleToggleUserStatus(user)}
+                      disabled={togglingId === user.id}
+                      title={user.activo !== false ? 'Clic para inactivar cuenta' : 'Clic para activar cuenta'}
+                    >
                       <span className="status-dot"></span>
-                      Activo
-                    </span>
+                      {togglingId === user.id
+                        ? 'Actualizando...'
+                        : user.activo !== false
+                          ? 'Activo'
+                          : 'Inactivo'}
+                    </button>
                   </td>
                 </tr>
               ))}

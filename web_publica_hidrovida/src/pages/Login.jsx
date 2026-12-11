@@ -120,6 +120,9 @@ const Login = () => {
           case 'MISSING_FIELDS':
             setErrors({ numeroCuenta: 'Por favor, completa los campos obligatorios.', password: 'Por favor, completa los campos obligatorios.' });
             break;
+          case 'ACCOUNT_INACTIVE':
+            setError(data.error || 'Tu cuenta ha sido desactivada. Comunícate con la administración.');
+            break;
           default:
             setShowGeneralError(true);
         }

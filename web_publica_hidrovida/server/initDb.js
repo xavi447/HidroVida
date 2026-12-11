@@ -44,8 +44,11 @@ export const initDatabase = async () => {
         password_hash VARCHAR(255) NOT NULL,
         id_zona INT NOT NULL REFERENCES zonas(id_zona) ON DELETE RESTRICT ON UPDATE CASCADE,
         id_rol INT NOT NULL REFERENCES roles(id_rol) ON DELETE RESTRICT ON UPDATE CASCADE,
+        activo BOOLEAN NOT NULL DEFAULT TRUE,
         fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT TRUE;
     `);
 
     // 2. Roles y zonas iniciales (idempotente)

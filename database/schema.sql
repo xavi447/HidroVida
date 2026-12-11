@@ -24,6 +24,7 @@ CREATE TABLE usuarios (
     password_hash VARCHAR(255) NOT NULL, -- Destinado al hash de la contraseña (nunca texto plano)
     id_zona INT NOT NULL,
     id_rol INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     
     -- Claves foráneas (Relaciones)

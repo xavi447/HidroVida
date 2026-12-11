@@ -293,6 +293,7 @@ export const getBillableUsers = async (req, res) => {
         u.numero_cuenta AS cuenta,
         COALESCE(z.nombre_zona, 'Sector General') AS zona,
         r.nombre_rol AS rol,
+        COALESCE(u.activo, TRUE) AS activo,
         COALESCE(
           (
             SELECT rec.lectura_actual

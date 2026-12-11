@@ -286,7 +286,8 @@ export const getCurrentUser = async (req, res) => {
 
     try {
       const result = await query(
-        `SELECT u.id_usuario AS id, u.nombre_completo AS nombre, u.numero_cuenta AS cuenta, r.nombre_rol AS rol
+        `SELECT u.id_usuario AS id, u.nombre_completo AS nombre, u.numero_cuenta AS cuenta,
+                COALESCE(u.activo, TRUE) AS activo, r.nombre_rol AS rol
          FROM usuarios u
          JOIN roles r ON u.id_rol = r.id_rol
          WHERE u.id_usuario = $1`,
@@ -297,6 +298,13 @@ export const getCurrentUser = async (req, res) => {
         return res.status(401).json({
           code: 'USER_NOT_FOUND',
           error: 'El usuario asociado a esta sesión ya no existe.'
+        });
+      }
+
+      if (result.rows[0].activo === false) {
+        return res.status(403).json({
+          code: 'ACCOUNT_INACTIVE',
+          error: 'Tu cuenta ha sido desactivada. Comunícate con la administración.'
         });
       }
 
@@ -520,11 +528,77 @@ export const createCustomerUser = async (req, res) => {
   }
 };
 
+/**
+ * PATCH /api/admin/users/:id/status
+ * Activa o inactiva la cuenta de un usuario (rol Usuario).
+ */
+export const toggleUserStatus = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    if (isNaN(userId) || userId <= 0) {
+      return res.status(400).json({
+        code: 'INVALID_ID',
+        error: 'ID de usuario inválido.'
+      });
+    }
+
+    const existingRes = await query(
+      `SELECT u.id_usuario AS id, u.nombre_completo AS nombre, u.numero_cuenta AS cuenta,
+              COALESCE(u.activo, TRUE) AS activo, r.nombre_rol AS rol
+       FROM usuarios u
+       JOIN roles r ON u.id_rol = r.id_rol
+       WHERE u.id_usuario = $1`,
+      [userId]
+    );
+
+    if (existingRes.rows.length === 0) {
+      return res.status(404).json({
+        code: 'USER_NOT_FOUND',
+        error: 'No se encontró el usuario.'
+      });
+    }
+
+    const targetUser = existingRes.rows[0];
+    if (String(targetUser.rol || '').toLowerCase() === 'administrador') {
+      return res.status(403).json({
+        code: 'FORBIDDEN',
+        error: 'No se puede desactivar una cuenta de Administrador.'
+      });
+    }
+
+    const nextActive = typeof req.body?.activo === 'boolean'
+      ? req.body.activo
+      : !targetUser.activo;
+
+    const updatedRes = await query(
+      `UPDATE usuarios
+       SET activo = $1
+       WHERE id_usuario = $2
+       RETURNING id_usuario AS id, nombre_completo AS nombre, numero_cuenta AS cuenta, activo`,
+      [nextActive, userId]
+    );
+
+    return res.status(200).json({
+      message: nextActive
+        ? `Cuenta de ${updatedRes.rows[0].nombre} activada.`
+        : `Cuenta de ${updatedRes.rows[0].nombre} inactivada.`,
+      user: updatedRes.rows[0]
+    });
+  } catch (error) {
+    console.error('Error en toggleUserStatus:', error.message);
+    return res.status(500).json({
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'Error al actualizar el estado de la cuenta.'
+    });
+  }
+};
+
 export default {
   checkAccountExists,
   registerUser,
   getCurrentUser,
   listAuthorizedAccounts,
   createAuthorizedAccount,
-  createCustomerUser
+  createCustomerUser,
+  toggleUserStatus
 };

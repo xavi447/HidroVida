@@ -15,7 +15,8 @@ import {
   registerUser,
   listAuthorizedAccounts,
   createAuthorizedAccount,
-  createCustomerUser
+  createCustomerUser,
+  toggleUserStatus
 } from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
 import { authenticateJWT, optionalAuthenticateJWT, requireRole } from '../src/middlewares/auth.js';
@@ -131,7 +132,8 @@ app.post('/api/login', async (req, res) => {
 
     // Consultar la base de datos permitiendo coincidencia con o sin guiones
     const userResult = await query(
-      `SELECT u.id_usuario, u.nombre_completo, u.numero_cuenta, u.password_hash, r.nombre_rol 
+      `SELECT u.id_usuario, u.nombre_completo, u.numero_cuenta, u.password_hash,
+              COALESCE(u.activo, TRUE) AS activo, r.nombre_rol 
        FROM usuarios u 
        JOIN roles r ON u.id_rol = r.id_rol 
        WHERE u.numero_cuenta = $1 
@@ -161,6 +163,14 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({
         code: 'INVALID_CREDENTIALS',
         error: 'Credenciales incorrectas. Verifique su número de cuenta y contraseña.'
+      });
+    }
+
+    // Verificar si la cuenta está activa
+    if (user.activo === false) {
+      return res.status(403).json({
+        code: 'ACCOUNT_INACTIVE',
+        error: 'Tu cuenta ha sido desactivada. Comunícate con la administración.'
       });
     }
 
@@ -209,6 +219,7 @@ app.post('/api/login', async (req, res) => {
 app.get('/api/admin/accounts', authenticateJWT, requireRole('admin'), listAuthorizedAccounts);
 app.post('/api/admin/accounts', authenticateJWT, requireRole('admin'), createAuthorizedAccount);
 app.post('/api/admin/users', authenticateJWT, requireRole('admin'), createCustomerUser);
+app.patch('/api/admin/users/:id/status', authenticateJWT, requireRole('admin'), toggleUserStatus);
 
 // Endpoint para resetear contraseña de un usuario (solo admins)
 app.post('/api/admin/reset-password', authenticateJWT, async (req, res) => {

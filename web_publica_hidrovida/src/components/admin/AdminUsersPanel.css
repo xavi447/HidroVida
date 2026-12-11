@@ -188,6 +188,49 @@
   min-width: 240px;
 }
 
+.user-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s, background-color 0.2s, opacity 0.2s;
+}
+
+.user-status-btn.active {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.user-status-btn.active .status-dot {
+  background-color: #16a34a;
+}
+
+.user-status-btn.inactive {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.user-status-btn.inactive .status-dot {
+  background-color: #dc2626;
+}
+
+.user-status-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.user-status-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 640px) {
   .admin-users-grid.single-row {
     grid-template-columns: 1fr;
