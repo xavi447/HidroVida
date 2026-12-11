@@ -4,6 +4,7 @@ import './AdminControlConsole.css';
 import AdminAlertas from '../../pages/admin/AdminAlertas';
 import AdminIncidents from './AdminIncidents';
 import FacturacionPanel from './FacturacionPanel';
+import AdminUsersPanel from './AdminUsersPanel';
 
 import iconAlertas from '../../assets/icon-notificacion.svg';
 import iconUsuarios from '../../assets/icon-perfil.svg';
@@ -16,10 +17,6 @@ const AdminControlConsole = ({ initialTab = 'alertas' }) => {
   const tabFromUrl = searchParams.get('tab') || initialTab;
   const [activeTab, setActiveTab] = useState(tabFromUrl);
 
-  // Lista de usuarios cargada desde la BD
-  const [users, setUsers] = useState([]);
-  const [loadingUsers, setLoadingUsers] = useState(false);
-
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setSearchParams({ tab });
@@ -30,24 +27,6 @@ const AdminControlConsole = ({ initialTab = 'alertas' }) => {
     const tabParam = searchParams.get('tab') || initialTab;
     setActiveTab(tabParam);
   }, [searchParams]);
-
-  // Cargar usuarios reales cuando se abre esa pestaña
-  useEffect(() => {
-    if (activeTab !== 'usuarios') return;
-    setLoadingUsers(true);
-    const token = localStorage.getItem('token');
-    fetch('/api/receipts/users', {
-      headers: token ? { Authorization: `Bearer ${token}` } : {}
-    })
-      .then(r => r.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          setUsers(data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoadingUsers(false));
-  }, [activeTab]);
 
   return (
     <div className="admin-control-console" id="admin-control-console">
@@ -101,53 +80,7 @@ const AdminControlConsole = ({ initialTab = 'alertas' }) => {
       <div className="admin-console-content">
         {activeTab === 'alertas' && <AdminAlertas />}
         
-        {activeTab === 'usuarios' && (
-          <div className="gestion-usuarios-layout">
-            <div className="users-table-container">
-              {loadingUsers ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                  Cargando usuarios...
-                </div>
-              ) : users.length === 0 ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-                  No se encontraron usuarios registrados.
-                </div>
-              ) : (
-                <table className="users-table">
-                  <thead>
-                    <tr>
-                      <th>Nombre Completo</th>
-                      <th>Número de Cuenta</th>
-                      <th>Zona Asignada</th>
-                      <th>Rol</th>
-                      <th>Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users.map((user) => (
-                      <tr key={user.id || user.cuenta}>
-                        <td className="user-name-cell">{user.nombre}</td>
-                        <td className="user-account-cell">{user.cuenta}</td>
-                        <td>{user.zona || 'Sin zona'}</td>
-                        <td>
-                          <span className={`user-role-badge ${(user.rol || '').toLowerCase().includes('admin') ? 'badge-admin' : 'badge-user'}`}>
-                            {user.rol || 'Usuario'}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="user-status-pill">
-                            <span className="status-dot"></span>
-                            Activo
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </div>
-        )}
+        {activeTab === 'usuarios' && <AdminUsersPanel />}
 
         {activeTab === 'reportes' && <AdminIncidents />}
 

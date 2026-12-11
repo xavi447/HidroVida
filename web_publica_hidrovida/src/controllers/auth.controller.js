@@ -320,8 +320,211 @@ export const getCurrentUser = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/admin/accounts
+ * Lista las cuentas autorizadas en el sistema (disponibles y utilizadas).
+ */
+export const listAuthorizedAccounts = async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT id_cuenta, numero_cuenta, tipo_formato, utilizada, usuario_id, fecha_creacion
+       FROM cuentas
+       ORDER BY utilizada ASC, fecha_creacion DESC`
+    );
+    return res.status(200).json(result.rows);
+  } catch (error) {
+    console.error('Error en listAuthorizedAccounts:', error.message);
+    return res.status(500).json({
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'Error al consultar las cuentas autorizadas.'
+    });
+  }
+};
+
+/**
+ * POST /api/admin/accounts
+ * Autoriza un nuevo número de cuenta para que un cliente pueda registrarse.
+ */
+export const createAuthorizedAccount = async (req, res) => {
+  try {
+    const rawAccount = (req.body?.numeroCuenta || req.body?.numero_cuenta || '').trim();
+    const formatValidation = validateAccountFormat(rawAccount);
+    if (!formatValidation.isValid) {
+      return res.status(400).json({
+        code: formatValidation.code,
+        error: formatValidation.message
+      });
+    }
+
+    const normalized = formatValidation.normalized;
+    const formattedAccount = formatValidation.tipo_formato === 'nueva'
+      ? `${normalized.slice(0, 4)}-${normalized.slice(4, 10)}-${normalized.slice(10, 13)}-${normalized.slice(13, 14)}`
+      : normalized;
+
+    const existingAccount = await AccountModel.findByNumber(formattedAccount);
+    if (existingAccount) {
+      return res.status(409).json({
+        code: 'ACCOUNT_ALREADY_EXISTS',
+        error: 'Este número de cuenta ya existe en el sistema.'
+      });
+    }
+
+    const created = await AccountModel.create({
+      numero_cuenta: formattedAccount,
+      tipo_formato: formatValidation.tipo_formato,
+      utilizada: false,
+      usuario_id: null
+    });
+
+    return res.status(201).json({
+      message: 'Número de cuenta autorizado exitosamente.',
+      account: created
+    });
+  } catch (error) {
+    console.error('Error en createAuthorizedAccount:', error.message);
+    if (error.code === '23505') {
+      return res.status(409).json({
+        code: 'ACCOUNT_ALREADY_EXISTS',
+        error: 'Este número de cuenta ya existe en el sistema.'
+      });
+    }
+    return res.status(500).json({
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'Error al autorizar el número de cuenta.'
+    });
+  }
+};
+
+/**
+ * POST /api/admin/users
+ * Crea directamente una cuenta de cliente (rol Usuario) desde el panel administrativo.
+ */
+export const createCustomerUser = async (req, res) => {
+  let client;
+  try {
+    const nombreCompleto = (req.body?.nombreCompleto || req.body?.nombre || '').trim();
+    const rawAccount = (req.body?.numeroCuenta || req.body?.numero_cuenta || '').trim();
+    const sectorZona = (req.body?.sectorZona || req.body?.zona || '').trim();
+    const password = (req.body?.password || '').trim();
+
+    if (!nombreCompleto || !rawAccount || !sectorZona || !password) {
+      return res.status(400).json({
+        code: 'MISSING_FIELDS',
+        error: 'Nombre completo, número de cuenta, zona/sector y contraseña son obligatorios.'
+      });
+    }
+
+    const formatValidation = validateAccountFormat(rawAccount);
+    if (!formatValidation.isValid) {
+      return res.status(400).json({
+        code: formatValidation.code,
+        error: formatValidation.message
+      });
+    }
+
+    const passwordVal = validatePasswordStrength(password);
+    if (!passwordVal.isValid) {
+      return res.status(400).json({
+        code: 'WEAK_PASSWORD',
+        error: passwordVal.message
+      });
+    }
+
+    const normalized = formatValidation.normalized;
+    const formattedAccount = formatValidation.tipo_formato === 'nueva'
+      ? `${normalized.slice(0, 4)}-${normalized.slice(4, 10)}-${normalized.slice(10, 13)}-${normalized.slice(13, 14)}`
+      : normalized;
+
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    const userExistCheck = await client.query(
+      `SELECT id_usuario FROM usuarios
+       WHERE numero_cuenta = $1 OR replace(replace(numero_cuenta, '-', ''), ' ', '') = $2`,
+      [formattedAccount, normalized]
+    );
+    if (userExistCheck.rows.length > 0) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        code: 'ACCOUNT_ALREADY_REGISTERED',
+        error: 'Ya existe un usuario registrado con ese número de cuenta.'
+      });
+    }
+
+    let zonaResult = await client.query('SELECT id_zona FROM zonas WHERE nombre_zona = $1', [sectorZona]);
+    let id_zona;
+    if (zonaResult.rows.length === 0) {
+      const insertZona = await client.query(
+        'INSERT INTO zonas (nombre_zona) VALUES ($1) RETURNING id_zona',
+        [sectorZona]
+      );
+      id_zona = insertZona.rows[0].id_zona;
+    } else {
+      id_zona = zonaResult.rows[0].id_zona;
+    }
+
+    const rolResult = await client.query("SELECT id_rol FROM roles WHERE nombre_rol = 'Usuario'");
+    if (rolResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(500).json({
+        code: 'ROLE_ERROR',
+        error: 'Rol "Usuario" no encontrado en el sistema.'
+      });
+    }
+    const id_rol = rolResult.rows[0].id_rol;
+
+    const passwordHash = await hashPassword(password);
+    const insertUser = await client.query(
+      `INSERT INTO usuarios (nombre_completo, numero_cuenta, password_hash, id_zona, id_rol)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id_usuario AS id, nombre_completo AS nombre, numero_cuenta AS cuenta`,
+      [nombreCompleto, formattedAccount, passwordHash, id_zona, id_rol]
+    );
+    const newUser = insertUser.rows[0];
+
+    await client.query(
+      `INSERT INTO cuentas (numero_cuenta, tipo_formato, utilizada, usuario_id)
+       VALUES ($1, $2, TRUE, $3)
+       ON CONFLICT (numero_cuenta) DO UPDATE
+       SET utilizada = TRUE, usuario_id = EXCLUDED.usuario_id`,
+      [formattedAccount, formatValidation.tipo_formato, newUser.id]
+    );
+
+    await client.query('COMMIT');
+
+    return res.status(201).json({
+      message: 'Usuario creado exitosamente.',
+      user: {
+        ...newUser,
+        zona: sectorZona,
+        rol: 'Usuario'
+      }
+    });
+  } catch (error) {
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch { /* ignore */ }
+    }
+    console.error('Error en createCustomerUser:', error.message);
+    if (error.code === '23505') {
+      return res.status(409).json({
+        code: 'ACCOUNT_ALREADY_REGISTERED',
+        error: 'Ese número de cuenta ya está registrado.'
+      });
+    }
+    return res.status(500).json({
+      code: 'INTERNAL_SERVER_ERROR',
+      error: 'Error interno al crear el usuario.'
+    });
+  } finally {
+    if (client) client.release();
+  }
+};
+
 export default {
   checkAccountExists,
   registerUser,
-  getCurrentUser
+  getCurrentUser,
+  listAuthorizedAccounts,
+  createAuthorizedAccount,
+  createCustomerUser
 };

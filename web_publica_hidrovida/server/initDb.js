@@ -109,6 +109,18 @@ export const initDatabase = async () => {
         console.log('✅ Administradores iniciales verificados/creados en la BD.');
       }
     }
+
+    // 5. Si la tabla cuentas está vacía, autorizar números de cuenta iniciales para registro de clientes
+    const accountsCountRes = await query(`SELECT COUNT(*)::int AS total FROM cuentas`);
+    if ((accountsCountRes.rows[0]?.total || 0) === 0) {
+      await query(`
+        INSERT INTO cuentas (numero_cuenta, tipo_formato, utilizada) VALUES
+          ('1001-200300-400-5', 'nueva', FALSE),
+          ('2002-300400-500-6', 'nueva', FALSE)
+        ON CONFLICT (numero_cuenta) DO NOTHING
+      `);
+      console.log('✅ Cuentas iniciales autorizadas para registro de clientes.');
+    }
   } catch (error) {
     console.warn('⚠️ Inicialización de BD omitida o parcial (modo contingencia):', error.message);
   }

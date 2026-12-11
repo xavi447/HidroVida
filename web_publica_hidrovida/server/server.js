@@ -11,9 +11,14 @@ import alertRoutes, { publicAlertRoutes } from '../src/routes/alert.routes.js';
 import receiptRoutes from '../src/routes/receipt.routes.js';
 import incidentRoutes from '../src/routes/incident.routes.js';
 import { initDatabase } from './initDb.js';
-import { registerUser } from '../src/controllers/auth.controller.js';
+import {
+  registerUser,
+  listAuthorizedAccounts,
+  createAuthorizedAccount,
+  createCustomerUser
+} from '../src/controllers/auth.controller.js';
 import { getLastReading } from '../src/controllers/receipt.controller.js';
-import { authenticateJWT, optionalAuthenticateJWT } from '../src/middlewares/auth.js';
+import { authenticateJWT, optionalAuthenticateJWT, requireRole } from '../src/middlewares/auth.js';
 
 // Implementación nativa de Rate Limiting (sin dependencias externas para evitar crashes)
 const rateLimitStore = new Map();
@@ -199,6 +204,11 @@ app.post('/api/login', async (req, res) => {
     });
   }
 });
+
+// Gestión administrativa de cuentas y usuarios (solo admins)
+app.get('/api/admin/accounts', authenticateJWT, requireRole('admin'), listAuthorizedAccounts);
+app.post('/api/admin/accounts', authenticateJWT, requireRole('admin'), createAuthorizedAccount);
+app.post('/api/admin/users', authenticateJWT, requireRole('admin'), createCustomerUser);
 
 // Endpoint para resetear contraseña de un usuario (solo admins)
 app.post('/api/admin/reset-password', authenticateJWT, async (req, res) => {
